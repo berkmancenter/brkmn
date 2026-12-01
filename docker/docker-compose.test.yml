@@ -7,7 +7,6 @@ services:
       POSTGRES_USER: brkmn_test
       POSTGRES_PASSWORD: so_wow_much_secure
       POSTGRES_DB: brkmn_test
-    restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U brkmn_test"]
       interval: 5s
@@ -32,4 +31,3 @@ services:
       DATABASE_DB_NAME: brkmn_test
       DATABASE_HOST: db
       DATABASE_PORT: 5432
-    restart: always

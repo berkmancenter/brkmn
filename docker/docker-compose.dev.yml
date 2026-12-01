@@ -8,7 +8,6 @@ services:
       POSTGRES_USER: ${DATABASE_USERNAME}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: ${DATABASE_DB_NAME}
-    restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME}"]
       interval: 5s
@@ -29,7 +28,6 @@ services:
       - '8517:1080' # Mailcatcher
     volumes:
       - '..:/app'
-    restart: always
     environment:
       - APP_ENV=development
       # true loads the demo data on every start, see "Demo data" in README.md
