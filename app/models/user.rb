@@ -65,6 +65,10 @@ class User < ApplicationRecord
     foreign_key: :revoked_by_id,
     dependent: :nullify,
     inverse_of: :revoked_by
+  has_many :url_revisions,
+    foreign_key: :edited_by_id,
+    dependent: :nullify,
+    inverse_of: :edited_by
   has_many :updated_app_settings,
     class_name: "AppSetting",
     foreign_key: :updated_by_id,

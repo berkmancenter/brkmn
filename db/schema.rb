@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130519) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_144206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,6 +101,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130519) do
     t.index ["user_id"], name: "index_url_collaborators_on_user_id"
   end
 
+  create_table "url_revisions", force: :cascade do |t|
+    t.bigint "url_id", null: false
+    t.string "previous_to", limit: 10240, null: false
+    t.string "new_to", limit: 10240, null: false
+    t.bigint "edited_by_id"
+    t.datetime "created_at", null: false
+    t.index ["edited_by_id"], name: "index_url_revisions_on_edited_by_id"
+    t.index ["url_id", "created_at"], name: "index_url_revisions_on_url_id_and_created_at"
+    t.index ["url_id"], name: "index_url_revisions_on_url_id"
+  end
+
   create_table "url_tags", force: :cascade do |t|
     t.bigint "url_id", null: false
     t.bigint "tag_id", null: false
@@ -170,6 +181,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130519) do
   add_foreign_key "url_collaborators", "urls"
   add_foreign_key "url_collaborators", "users"
   add_foreign_key "url_collaborators", "users", column: "granted_by_id"
+  add_foreign_key "url_revisions", "urls"
+  add_foreign_key "url_revisions", "users", column: "edited_by_id"
   add_foreign_key "url_tags", "tags"
   add_foreign_key "url_tags", "urls"
   add_foreign_key "urls", "users", column: "last_edited_by_id"

@@ -20,6 +20,7 @@ class Url < ApplicationRecord
   has_many :url_collaborators, dependent: :destroy
   has_many :collaborators, through: :url_collaborators, source: :user
   has_many :url_access_requests, dependent: :destroy
+  has_many :url_revisions, dependent: :destroy
 
   before_create :generate_url
 
@@ -32,7 +33,7 @@ class Url < ApplicationRecord
 
   scope :auto, -> { where(auto: true) }
   scope :with_sharing, -> { includes(*SHARING_ASSOCIATIONS) }
-  scope :with_sharing_details, -> { with_sharing.includes(:last_edited_by) }
+  scope :with_sharing_details, -> { with_sharing.includes(:last_edited_by, {url_revisions: :edited_by}) }
 
   def self.mine(user)
     shared_url_ids = UrlCollaborator.where(user_id: user.id).select(:url_id)
@@ -73,14 +74,27 @@ class Url < ApplicationRecord
   def update_with_editor(attributes, editor:)
     assign_attributes(attributes)
     destination_changed = will_save_change_to_to?
+    previous_destination = to_was
     return false unless valid?
 
-    if destination_changed
-      self.last_edited_by = editor
-      self.last_edited_at = Time.current
-    end
+    transaction do
+      if destination_changed
+        self.last_edited_by = editor
+        self.last_edited_at = Time.current
+      end
 
-    save
+      save!
+      if destination_changed && previous_destination.present?
+        url_revisions.create!(previous_to: previous_destination, new_to: to, edited_by: editor)
+      end
+    end
+    true
+  rescue ActiveRecord::RecordInvalid
+    false
+  end
+
+  def revert_to_revision!(revision, editor:)
+    update_with_editor({to: revision.previous_to}, editor: editor)
   end
 
   # Don't let shortcodes be overwritten with blank data.

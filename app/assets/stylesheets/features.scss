@@ -188,6 +188,63 @@
   font-size: 0.9rem;
 }
 
+// Revision history
+.link_details__revision_list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link_details__revision_item {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid map.get($colors, light-border);
+  border-radius: 0.5rem;
+  background-color: #fafafa;
+  font-size: 0.85rem;
+}
+
+.link_details__revision_meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #666;
+  margin-bottom: 0.35rem;
+}
+
+.link_details__revision_diff {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  word-break: break-all;
+}
+
+.link_details__revision_old {
+  color: #8b2635;
+}
+
+.link_details__revision_new {
+  color: #1d6b38;
+}
+
+.link_details__revision_tag {
+  display: inline-block;
+  min-width: 2.5rem;
+  font-weight: bold;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.link_details__revision_actions {
+  margin-top: 0.5rem;
+
+  form {
+    display: inline-block;
+  }
+}
+
 // Site settings
 .admin-settings__form {
   display: flex;

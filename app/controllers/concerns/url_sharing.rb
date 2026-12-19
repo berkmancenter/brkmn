@@ -6,7 +6,8 @@ module UrlSharing
   REFRESHABLE_REGIONS = {
     access_request_footer: :url_access_requests,
     access_requests: :url_access_requests,
-    people_with_access: :url_collaborators
+    people_with_access: :url_collaborators,
+    revisions: :url_revisions
   }.freeze
 
   included do
@@ -17,7 +18,7 @@ module UrlSharing
   private
 
   def load_url
-    @url = Url.with_sharing.find(params[:url_id])
+    @url = Url.with_sharing_details.find(params[:url_id])
   end
 
   def render_modal_error(message)
@@ -32,7 +33,7 @@ module UrlSharing
     end
   end
 
-  def render_modal_update(message, refresh:)
+  def render_modal_update(message, refresh:, extra_streams: [])
     regions = Array(refresh)
     reset_associations_for(regions)
 
@@ -40,6 +41,7 @@ module UrlSharing
       format.turbo_stream do
         streams = [feedback_stream(message, type: :notice)]
         streams.concat(regions.map { |region| region_stream(region) })
+        streams.concat(Array(extra_streams))
         render turbo_stream: streams
       end
       format.html do

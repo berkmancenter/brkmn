@@ -60,6 +60,30 @@ RSpec.describe "Url extended model behavior", type: :model do
     end
   end
 
+  describe "destination revision history and revert" do
+    it "records revisions on destination edits and restores previous destinations" do
+      url = create(:url, user: owner, to: "https://example.org/v1")
+
+      expect(url.update_with_editor({to: "https://example.org/v2"}, editor: editor)).to be(true)
+      expect(url.url_revisions.count).to eq(1)
+      revision = url.url_revisions.first
+      expect(revision).to have_attributes(
+        previous_to: "https://example.org/v1",
+        new_to: "https://example.org/v2",
+        edited_by: editor
+      )
+
+      expect(url.revert_to_revision!(revision, editor: owner)).to be(true)
+      expect(url.reload.to).to eq("https://example.org/v1")
+      expect(url.url_revisions.count).to eq(2)
+      expect(url.url_revisions.recent.first).to have_attributes(
+        previous_to: "https://example.org/v2",
+        new_to: "https://example.org/v1",
+        edited_by: owner
+      )
+    end
+  end
+
   describe "configurable site rules" do
     it "enforces configurable reserved shortcodes, domain blocklist/allowlist, and case-insensitive mode" do
       AppSetting.current.update!(

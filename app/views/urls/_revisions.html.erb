@@ -1,0 +1,43 @@
+<div id="<%= dom_id(url, :revisions) %>">
+  <% if url.editable_by?(current_user) %>
+    <% revisions = url.url_revisions.sort_by { |rev| [-rev.created_at.to_i, -rev.id] }.first(15) %>
+    <% if revisions.any? %>
+      <section class="link_details__section link_details__revisions">
+        <h3>Destination history</h3>
+        <ul class="link_details__revision_list">
+          <% revisions.each do |revision| %>
+            <li class="link_details__revision_item">
+              <div class="link_details__revision_meta">
+                <span>
+                  <%= user_email_address(revision.edited_by, fallback: "Unknown user") %>
+                </span>
+                <time datetime="<%= revision.created_at.iso8601 %>">
+                  <%= time_ago_in_words(revision.created_at) %> ago
+                </time>
+              </div>
+              <div class="link_details__revision_diff">
+                <div class="link_details__revision_old">
+                  <span class="link_details__revision_tag">From</span>
+                  <span><%= revision.previous_to %></span>
+                </div>
+                <div class="link_details__revision_new">
+                  <span class="link_details__revision_tag">To</span>
+                  <span><%= revision.new_to %></span>
+                </div>
+              </div>
+              <% if revision.previous_to != url.to %>
+                <div class="link_details__revision_actions">
+                  <%= form_with url: revert_url_revision_path(url, revision),
+                        method: :post,
+                        data: {turbo_confirm: "Restore destination to #{revision.previous_to}?"} do |form| %>
+                    <%= form.button "Restore previous", class: "link_details__button" %>
+                  <% end %>
+                </div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  <% end %>
+</div>

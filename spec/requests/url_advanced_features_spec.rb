@@ -43,6 +43,42 @@ RSpec.describe "URL advanced web features", type: :request do
     end
   end
 
+  describe "destination revert" do
+    let(:url) { create(:url, user: user, to: "https://example.org/v1") }
+
+    it "doesn't let someone who can't edit the link revert it" do
+      someone_elses = create(:url, user: other_user, to: "https://example.org/v1")
+      someone_elses.update_with_editor({to: "https://example.org/v2"}, editor: other_user)
+
+      expect do
+        post revert_url_revision_path(someone_elses, someone_elses.url_revisions.first), headers: turbo_stream
+      end.to raise_error(CanCan::AccessDenied)
+      expect(someone_elses.reload.to).to eq("https://example.org/v2")
+    end
+
+    it "shows an error when the old destination is blocked now" do
+      url.update_with_editor({to: "https://other.example/v2"}, editor: user)
+      AppSetting.current.update!(blocked_domains: "example.org")
+
+      post revert_url_revision_path(url, url.url_revisions.first), headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("points to a blocked domain (example.org).")
+      expect(url.reload.to).to eq("https://other.example/v2")
+    end
+
+    it "reverts a destination change from revision history" do
+      url.update_with_editor({to: "https://example.org/v2"}, editor: user)
+      revision = url.url_revisions.first
+
+      post revert_url_revision_path(url, revision), headers: turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(url.reload.to).to eq("https://example.org/v1")
+      expect(url.url_revisions.count).to eq(2)
+    end
+  end
+
   describe "list filters" do
     it "filters the index by tag, clicks, code type, and ownership" do
       tagged = create(:url, user: user, shortened: "tagged-hit", clicks: 4, tag_list: "research")
