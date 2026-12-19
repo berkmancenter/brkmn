@@ -2,6 +2,192 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
+// Creation form enhancements
+.add-form__primary-row,
+.add-form__shortcode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.add-form__prefix {
+  color: #555;
+  font-family: monospace;
+  font-size: 0.95rem;
+}
+
+.add-form__details {
+  margin-top: 0.25rem;
+
+  summary {
+    cursor: pointer;
+    color: map.get($colors, secondary);
+    font-size: 0.9rem;
+    font-weight: bold;
+    user-select: none;
+  }
+}
+
+.add-form__optional-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.add-form__optional-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  input[type="text"],
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid map.get($colors, light-border);
+    background-color: #fff;
+    font: inherit;
+    @include rounded-corners(0.5rem);
+  }
+}
+
+.add-form__optional-field--full {
+  grid-column: 1 / -1;
+}
+
+// URL list filters bar
+.url-filters {
+  margin-bottom: 1rem;
+  @include box;
+}
+
+.url-filters__form {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.url-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  label {
+    font-size: 0.8rem;
+  }
+
+  select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid map.get($colors, light-border);
+    background-color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    @include rounded-corners(0.4rem);
+  }
+}
+
+.url-filters__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.url-filters__clear {
+  font-size: 0.9rem;
+  color: map.get($colors, secondary);
+}
+
+// URL destination cell metadata & tags
+.url-destination {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.url-destination__title {
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: map.get($colors, text);
+}
+
+.url-destination__note {
+  font-size: 0.82rem;
+  color: #555;
+}
+
+.url-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.url-tag {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #c7d9ec;
+  background-color: #eef5fc;
+  color: map.get($colors, secondary);
+  white-space: nowrap;
+}
+
+.url-tag--link {
+  text-decoration: none;
+
+  &:hover {
+    background-color: map.get($colors, secondary);
+    border-color: map.get($colors, secondary);
+    color: #fff;
+  }
+}
+
+// Details & edit dialog extensions
+.link_details__meta_title {
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+.link_details__meta_note {
+  color: #555;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+
+.link_edit__fields textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid map.get($colors, light-border);
+  font: inherit;
+  @include rounded-corners(0.5rem);
+}
+
+.edit-form textarea {
+  width: 100%;
+  max-width: 600px;
+  padding: 10px;
+  border: 1px solid map.get($colors, light-border);
+  font: inherit;
+  @include rounded-corners(0.5rem);
+}
+
+.edit-form__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #555;
+  font-size: 0.9rem;
+}
+
 // Site settings
 .admin-settings__form {
   display: flex;

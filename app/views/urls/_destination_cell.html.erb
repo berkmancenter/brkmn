@@ -1,0 +1,21 @@
+<td class="to" id="<%= dom_id(url, :destination_cell) %>">
+  <div class="url-destination">
+    <%= link_to(url.to, url.to, class: "url-destination__link") %>
+    <% if url.title.present? %>
+      <div class="url-destination__title"><%= url.title %></div>
+    <% end %>
+    <% if url.note.present? %>
+      <div class="url-destination__note"><%= truncate(url.note, length: 140) %></div>
+    <% end %>
+    <% if url.tag_names.any? %>
+      <div class="url-tags">
+        <% url.tag_names.each do |tag_name| %>
+          <%= link_to tag_name,
+                urls_path(params.permit(:search, :clicks, :code_type, :ownership, :per_page, :sort, :direction).merge(tag: tag_name)),
+                class: "url-tag url-tag--link",
+                title: "Filter by tag: #{tag_name}" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</td>

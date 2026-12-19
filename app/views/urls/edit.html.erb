@@ -10,31 +10,32 @@
       </div>
     <% end %>
 
-    <%= f.label :to, 'Full URL' %>
+    <%= f.label :to, "Full URL" %>
     <%= f.text_field :to %>
-    <br>
-    <br>
 
-    <%= f.label :shortened, 'Shortened URL' %>
-    <%= @url.shortened %>
-    <br>
-    <br>
+    <%= f.label :title, "Title (optional)" %>
+    <%= f.text_field :title, placeholder: "Short human-readable label", maxlength: 255 %>
 
-    <%= f.label :clicks, 'Clicks' %>
-    <%= @url.clicks %>
-    <br>
-    <br>
+    <%= f.label :note, "Note (optional)" %>
+    <%= f.text_area :note, rows: 3, placeholder: "Context or description for your team", maxlength: 2000 %>
 
-    <%= f.label :last_edited_at, "Last edit" %>
-    <% if @url.last_edited_at.present? %>
-      <%= user_display_name(@url.last_edited_by) %>,
-      <%= @url.last_edited_at.strftime("%Y-%m-%d %H:%M") %>
-    <% else %>
-      No edits recorded
-    <% end %>
-    <br>
-    <br>
+    <%= f.label :tag_list, "Tags (optional)" %>
+    <%= f.text_field :tag_list, placeholder: "Comma-separated, e.g. events, spring-2026" %>
 
-    <%= f.submit 'Update' %>
+    <div class="edit-form__meta">
+      <div><strong>Shortened URL:</strong> <%= @url.shortened %></div>
+      <div><strong>Clicks:</strong> <%= @url.clicks %></div>
+      <div>
+        <strong>Last edit:</strong>
+        <% if @url.last_edited_at.present? %>
+          <%= user_display_name(@url.last_edited_by) %>,
+          <%= @url.last_edited_at.strftime("%Y-%m-%d %H:%M") %>
+        <% else %>
+          No edits recorded
+        <% end %>
+      </div>
+    </div>
+
+    <%= f.submit "Update" %>
   <% end %>
 </div>

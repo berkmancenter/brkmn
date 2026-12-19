@@ -1,0 +1,75 @@
+<div class="url-filters">
+  <%= form_with url: (active_filters[:search].present? ? search_urls_path : urls_path),
+        method: :get,
+        class: "url-filters__form" do |f| %>
+    <% if active_filters[:search].present? %>
+      <%= hidden_field_tag :search, active_filters[:search] %>
+    <% end %>
+    <% if params[:per_page].present? %>
+      <%= hidden_field_tag :per_page, params[:per_page] %>
+    <% end %>
+    <% if params[:sort].present? %>
+      <%= hidden_field_tag :sort, params[:sort] %>
+    <% end %>
+    <% if params[:direction].present? %>
+      <%= hidden_field_tag :direction, params[:direction] %>
+    <% end %>
+
+    <div class="url-filters__field">
+      <%= f.label :ownership, "Show", for: "filter_ownership" %>
+      <%= f.select :ownership,
+            [
+              ["All lists", ""],
+              ["Owned by me", "owned"],
+              ["Shared with me", "shared"],
+              ["Orphaned (no owner)", "orphaned"]
+            ],
+            {selected: active_filters[:ownership].to_s},
+            {id: "filter_ownership"} %>
+    </div>
+
+    <div class="url-filters__field">
+      <%= f.label :clicks, "Clicks", for: "filter_clicks" %>
+      <%= f.select :clicks,
+            [
+              ["Any clicks", ""],
+              ["0 clicks (unused)", "zero"],
+              ["Has clicks", "positive"]
+            ],
+            {selected: active_filters[:clicks].to_s},
+            {id: "filter_clicks"} %>
+    </div>
+
+    <div class="url-filters__field">
+      <%= f.label :code_type, "Code", for: "filter_code_type" %>
+      <%= f.select :code_type,
+            [
+              ["Any code", ""],
+              ["Custom", "custom"],
+              ["Auto-generated", "auto"]
+            ],
+            {selected: active_filters[:code_type].to_s},
+            {id: "filter_code_type"} %>
+    </div>
+
+    <% if @available_tags.present? || active_filters[:tag].present? %>
+      <div class="url-filters__field">
+        <%= f.label :tag, "Tag", for: "filter_tag" %>
+        <% tag_options = [["All tags", ""]] + (@available_tags || []).map { |t| [t, t] } %>
+        <%= f.select :tag,
+              tag_options,
+              {selected: active_filters[:tag].to_s},
+              {id: "filter_tag"} %>
+      </div>
+    <% end %>
+
+    <div class="url-filters__actions">
+      <%= f.submit "Apply filters", name: nil %>
+      <% if any_filters_active? %>
+        <%= link_to "Clear filters",
+              (active_filters[:search].present? ? search_urls_path(search: active_filters[:search]) : urls_path),
+              class: "url-filters__clear" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

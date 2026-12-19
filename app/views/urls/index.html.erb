@@ -2,42 +2,48 @@
     JavaScript, ...) is a Turbo refresh: change only what changed and keep
     the scroll position. %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-<%= render partial: 'shared/add_url' %>
+<%= render partial: "shared/add_url" %>
 
 <hr>
 
-<%# No Turbo frame per list: a page or sort link reloads both lists, so each
-    link has the page of the other list and "back" shows both as they were. %>
-<div id="my_urls" data-controller="urls-table row-animations">
-  <h4 class="is-size-4">
-    <div>My URLs</div>
-  </h4>
+<%= render partial: "shared/url_filters" %>
 
-  <div class="urls-table-wrapper">
-    <% if @my_urls.present? %>
-      <%= render 'shared/url_list', urls: @my_urls, page_param: :my_page, list_id: "my_urls" %>
-    <% else %>
-      <div class="notification">
-        There are no URLs to display.
-      </div>
-    <% end %>
+<% unless @my_urls.nil? %>
+  <% my_heading = case active_filters[:ownership]
+                  when "owned" then "Owned by me"
+                  when "shared" then "Shared with me"
+                  else "My URLs"
+                  end %>
+  <%# No Turbo frame per list: a page or sort link reloads both lists, so each
+      link has the page of the other list and "back" shows both as they were. %>
+  <div id="my_urls" data-controller="urls-table row-animations">
+    <h4 class="is-size-4">
+      <div><%= my_heading %></div>
+    </h4>
+
+    <%= render "urls/my_urls_wrapper", urls: @my_urls %>
   </div>
-</div>
+<% end %>
 
-<hr>
+<% if !@my_urls.nil? && !@not_my_urls.nil? %>
+  <hr>
+<% end %>
 
-<div id="not_my_urls" data-controller="urls-table row-animations">
-  <h4 class="is-size-4">
-    <div>All URLs</div>
-  </h4>
+<% unless @not_my_urls.nil? %>
+  <% others_heading = active_filters[:ownership] == "orphaned" ? "Orphaned URLs (no owner)" : "All URLs" %>
+  <div id="not_my_urls" data-controller="urls-table row-animations">
+    <h4 class="is-size-4">
+      <div><%= others_heading %></div>
+    </h4>
 
-  <div class="urls-table-wrapper">
-    <% if @not_my_urls.present? %>
-      <%= render 'shared/url_list', urls: @not_my_urls, page_param: :others_page, list_id: "not_my_urls" %>
-    <% else %>
-      <div class="notification">
-        There are no URLs to display.
-      </div>
-    <% end %>
+    <div class="urls-table-wrapper">
+      <% if @not_my_urls.present? %>
+        <%= render "shared/url_list", urls: @not_my_urls, page_param: :others_page, list_id: "not_my_urls" %>
+      <% else %>
+        <div class="notification">
+          There are no URLs to display.
+        </div>
+      <% end %>
+    </div>
   </div>
-</div>
+<% end %>

@@ -1,15 +1,57 @@
-<div class="add-form">
+<% form_url = local_assigns[:new_url] || Url.new(to: new_url_destination) %>
+<% from_bookmarklet = local_assigns[:from_bookmarklet] %>
+<% has_optional_data = form_url.title.present? || form_url.note.present? || form_url.tag_list.present? || form_url.errors[:title].any? || form_url.errors[:note].any? || form_url.errors[:tags].any? %>
+<div id="add_url_form" class="add-form">
   <h4 class="is-size-4">Shorten a URL</h4>
 
-  <%= form_for(Url.new(to: new_url_destination)) do |f| %>
+  <% if local_assigns[:notice].present? %>
+    <div class="message" id="notice" role="status"><%= notice %></div>
+  <% end %>
+
+  <%= form_for(form_url) do |f| %>
+    <% if from_bookmarklet %>
+      <%= hidden_field_tag :from_bookmarklet, "1" %>
+    <% end %>
+    <%# The list's filters, so the list drawn again after a new link stays filtered. %>
+    <% active_filters.each do |key, value| %>
+      <%= hidden_field_tag key, value, id: nil %>
+    <% end %>
+    <% if params[:per_page].present? %>
+      <%= hidden_field_tag :per_page, params[:per_page], id: nil %>
+    <% end %>
+
+    <% if form_url.errors.any? %>
+      <div class="message" id="error" role="alert">
+        ERROR: <%= form_url.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+
     <div class="messages" style="display: none;"></div>
-    <div>
+    <div class="add-form__primary-row">
       <%= f.text_field(:to, placeholder: "URL to shorten", tabindex: 1) %>
-      <%= f.submit('Shorten', tabindex: 3, id: 'submit') %>
+      <%= f.submit("Shorten", tabindex: 3, id: "submit") %>
     </div>
-    <div>
-      <%= "#{root_url}" %>
+    <div class="add-form__shortcode-row">
+      <span class="add-form__prefix"><%= root_url %></span>
       <%= f.text_field(:shortened, placeholder: "OPTIONAL: shorten to. . . ", tabindex: 2) %>
     </div>
+
+    <details class="add-form__details" <%= "open" if has_optional_data %>>
+      <summary>Optional title, note &amp; tags</summary>
+      <div class="add-form__optional-fields">
+        <div class="add-form__optional-field">
+          <%= f.label :title, "Title" %>
+          <%= f.text_field :title, placeholder: "Human-readable label (optional)", maxlength: 255 %>
+        </div>
+        <div class="add-form__optional-field">
+          <%= f.label :tag_list, "Tags" %>
+          <%= f.text_field :tag_list, placeholder: "Comma-separated, e.g. events, research" %>
+        </div>
+        <div class="add-form__optional-field add-form__optional-field--full">
+          <%= f.label :note, "Note" %>
+          <%= f.text_area :note, rows: 2, placeholder: "Short description or context (optional)", maxlength: 2000 %>
+        </div>
+      </div>
+    </details>
   <% end %>
 </div>

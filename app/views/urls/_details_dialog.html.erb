@@ -19,6 +19,25 @@
 
   <%= render "urls/sharing_feedback", url: url, message: modal_error, type: :error %>
 
+  <% if url.title.present? || url.note.present? || url.tag_names.any? %>
+    <section class="link_details__section link_details__metadata">
+      <h3>Link details</h3>
+      <% if url.title.present? %>
+        <p class="link_details__meta_title"><%= url.title %></p>
+      <% end %>
+      <% if url.note.present? %>
+        <p class="link_details__meta_note"><%= url.note %></p>
+      <% end %>
+      <% if url.tag_names.any? %>
+        <div class="url-tags">
+          <% url.tag_names.each do |tag_name| %>
+            <span class="url-tag"><%= tag_name %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
   <% if can?(:share, url) %>
     <div class="link_details__share">
       <% email_id = "collaborator_email_#{url.id}" %>

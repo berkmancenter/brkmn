@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_101427) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_130519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,6 +67,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_101427) do
     t.index ["updated_at"], name: "index_sessions_on_updated_at"
   end
 
+  create_table "tags", force: :cascade do |t|
+    t.string "name", limit: 50, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_tags_on_name", unique: true
+  end
+
   create_table "url_access_requests", force: :cascade do |t|
     t.bigint "url_id", null: false
     t.bigint "user_id", null: false
@@ -94,6 +101,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_101427) do
     t.index ["user_id"], name: "index_url_collaborators_on_user_id"
   end
 
+  create_table "url_tags", force: :cascade do |t|
+    t.bigint "url_id", null: false
+    t.bigint "tag_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tag_id"], name: "index_url_tags_on_tag_id"
+    t.index ["url_id", "tag_id"], name: "index_url_tags_on_url_id_and_tag_id", unique: true
+    t.index ["url_id"], name: "index_url_tags_on_url_id"
+  end
+
   create_table "urls", id: :serial, force: :cascade do |t|
     t.string "shortened", limit: 255
     t.string "to", limit: 10240, null: false
@@ -104,8 +121,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_101427) do
     t.integer "clicks", default: 0
     t.bigint "last_edited_by_id"
     t.datetime "last_edited_at"
+    t.string "title", limit: 255
+    t.text "note"
+    t.datetime "last_clicked_at"
+    t.integer "bot_clicks", default: 0, null: false
+    t.index "lower((shortened)::text)", name: "index_urls_on_lower_shortened"
     t.index ["auto"], name: "index_urls_on_auto"
     t.index ["clicks"], name: "index_urls_on_clicks"
+    t.index ["last_clicked_at"], name: "index_urls_on_last_clicked_at"
     t.index ["last_edited_by_id"], name: "index_urls_on_last_edited_by_id"
     t.index ["shortened"], name: "index_urls_on_shortened", unique: true
     t.index ["to"], name: "index_urls_on_to"
@@ -147,5 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_101427) do
   add_foreign_key "url_collaborators", "urls"
   add_foreign_key "url_collaborators", "users"
   add_foreign_key "url_collaborators", "users", column: "granted_by_id"
+  add_foreign_key "url_tags", "tags"
+  add_foreign_key "url_tags", "urls"
   add_foreign_key "urls", "users", column: "last_edited_by_id"
 end

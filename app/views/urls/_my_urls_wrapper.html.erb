@@ -1,0 +1,13 @@
+<div id="my_urls_wrapper" class="urls-table-wrapper">
+  <% if urls.present? %>
+    <%= render "shared/url_list",
+          urls: urls,
+          page_param: :my_page,
+          list_id: "my_urls",
+          changed_id: local_assigns[:changed_id] %>
+  <% else %>
+    <div class="notification">
+      There are no URLs to display.
+    </div>
+  <% end %>
+</div>

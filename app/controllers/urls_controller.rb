@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 class UrlsController < ApplicationController
-  PER_PAGE_LIMIT = 100
-
-  helper_method :sort_column, :sort_direction
+  include UrlListing
 
   before_action :authenticate_user!
 
@@ -12,53 +10,41 @@ class UrlsController < ApplicationController
   end
 
   def show
-    @url = Url.find url_params[:id]
+    @url = Url.includes(:tags).find(url_params[:id])
   end
 
   def index
     @page_title = "Shorten a URL - #{REDIRECT_DOMAIN}"
 
-    search = url_params[:search]&.strip&.tr(' ', '-')
-    return redirect_to search_urls_path(search: search) if search.present?
+    search = url_params[:search]&.strip&.tr(" ", "-")
+    return redirect_to search_urls_path(active_filters.merge(search: search)) if search.present?
 
     hilite
-
-    @not_my_urls = organized(Url.not_mine(current_user), :others_page)
-    @my_urls = organized(Url.mine(current_user), :my_page)
+    load_url_lists
   end
 
   def search
     @page_title = "Shorten a URL - #{REDIRECT_DOMAIN}"
 
     hilite
-
-    @not_my_urls = organized(Url.not_mine(current_user).search(url_params[:search]), :others_page)
-    @my_urls = organized(Url.mine(current_user).search(url_params[:search]), :my_page)
-
-    render 'index'
+    load_url_lists
+    render "index"
   end
 
   def create
     @url = Url.new(create_url_params.merge(user: current_user))
+    saved = save_url
 
     respond_to do |f|
-      f.html do
-        if save_url
-          flash[:notice] = "Shortened URL (#{root_url}#{@url.shortened}) was successfully created."
-        else
-          logger.warn(@url.errors.inspect)
-          flash[:error] = "ERROR: #{@url.errors.full_messages.to_sentence}"
-        end
-      end
+      f.turbo_stream { render_create_turbo_stream(saved) }
+      f.html { render_create_html(saved) }
     end
-
-    redirect_to urls_path
   end
 
   # The Edit button loads the form as a dialog into the link's row (Turbo
   # Stream), the edit page is for links opened without JavaScript.
   def edit
-    @url = Url.includes(:url_collaborators, :last_edited_by).find(params[:id])
+    @url = Url.includes(:url_collaborators, :last_edited_by, :tags).find(params[:id])
     authorize! :update, @url
 
     respond_to do |format|
@@ -75,7 +61,7 @@ class UrlsController < ApplicationController
   end
 
   def update
-    @url = Url.includes(:url_collaborators).find(params[:id])
+    @url = Url.includes(:url_collaborators, :tags).find(params[:id])
     authorize! :update, @url
 
     saved = @url.update_with_editor(update_url_params, editor: current_user)
@@ -100,22 +86,67 @@ class UrlsController < ApplicationController
     url = Url.find(params[:id])
     png = ShortUrlQrCode.png(shortened_url(url.shortened))
 
-    send_data png, type: 'image/png', disposition: 'inline', filename: ShortUrlQrCode.filename(url)
+    send_data png, type: "image/png", disposition: "inline", filename: ShortUrlQrCode.filename(url)
   end
 
   private
 
-  def url_params
-    params.permit(:id, :search, :my_page, :others_page, :per_page, :sort, :direction)
-  end
-
   # A missing or malformed url param is a 400 Bad Request, not a crash.
   def create_url_params
-    params.expect(url: %i[shortened to])
+    params.expect(url: %i[shortened to title note tag_list])
   end
 
   def update_url_params
-    params.expect(url: [:to])
+    params.expect(url: %i[to title note tag_list])
+  end
+
+  def render_create_html(saved)
+    if saved
+      flash[:notice] = "Shortened URL (#{root_url}#{@url.shortened}) was successfully created."
+    else
+      logger.warn(@url.errors.inspect)
+      flash[:error] = "ERROR: #{@url.errors.full_messages.to_sentence}"
+    end
+    redirect_to urls_path
+  end
+
+  def render_create_turbo_stream(saved)
+    if saved && params[:from_bookmarklet].present?
+      flash[:notice] = "Shortened URL (#{root_url}#{@url.shortened}) was successfully created."
+      return redirect_to(urls_path, status: :see_other)
+    end
+
+    return render_created_url_streams if saved
+
+    logger.warn(@url.errors.inspect)
+    render(
+      turbo_stream: turbo_stream.replace(
+        "add_url_form",
+        partial: "shared/add_url",
+        locals: {new_url: @url, from_bookmarklet: params[:from_bookmarklet].present?}
+      ),
+      status: :unprocessable_content
+    )
+  end
+
+  # An empty form and the first list drawn again. The form sends the list's
+  # filters, so the list stays filtered (or isn't on the page at all).
+  def render_created_url_streams
+    hilite
+    notice = "Shortened URL (#{root_url}#{@url.shortened}) was successfully created."
+    streams = [
+      turbo_stream.replace("add_url_form", partial: "shared/add_url", locals: {new_url: Url.new, notice: notice})
+    ]
+    scope = my_urls_scope
+    if scope
+      @my_urls = organized(scope.apply_filters(active_filters), :my_page)
+      streams << turbo_stream.replace(
+        "my_urls_wrapper",
+        partial: "urls/my_urls_wrapper",
+        locals: {urls: @my_urls, changed_id: @url.id}
+      )
+    end
+    render turbo_stream: streams
   end
 
   def edit_dialog_stream
@@ -141,63 +172,4 @@ class UrlsController < ApplicationController
     @url.errors.add(:shortened, "(#{@url.shortened}) is already in use. Please choose another.")
     false
   end
-
-  # Nil means the will_paginate default. Capped so one request can't render
-  # every link at once.
-  def per_page
-    value = url_params[:per_page].to_i
-    [value, PER_PAGE_LIMIT].min if value.positive?
-  end
-
-  def sort_column
-    sort = url_params[:sort] || session[:sort]
-
-    session[:sort] = sort if url_params[:sort] != session[:sort]
-
-    %w[shortened "to" clicks created_at].include?(sort) ? sort : 'shortened'
-  end
-
-  def sort_direction
-    direction = url_params[:direction] || session[:direction]
-
-    session[:direction] = direction if url_params[:direction] != session[:direction]
-
-    %w[asc desc].include?(direction) ? direction : 'asc'
-  end
-
-  def organized(relation, page_indicator)
-    relation.with_sharing_details
-      .order(sort_column + ' ' + sort_direction)
-      .paginate(
-        page: url_params[page_indicator],
-        per_page: per_page
-      )
-  end
-
-  # rubocop:disable Metrics/MethodLength
-  def hilite
-    case url_params[:sort] || session[:sort]
-    when '"to"'
-      @to_header = 'to hilite'
-      @clicks_header = 'clicks'
-      @shortened_header = 'shortened'
-      @created_header = 'created_at'
-    when 'clicks'
-      @clicks_header = 'clicks hilite'
-      @to_header = 'to'
-      @shortened_header = 'shortened'
-      @created_header = 'created_at'
-    when 'created_at'
-      @clicks_header = 'clicks'
-      @to_header = 'to'
-      @shortened_header = 'shortened'
-      @created_header = 'created_at hilite'
-    else
-      @shortened_header = 'shortened hilite'
-      @clicks_header = 'clicks'
-      @to_header = 'to'
-      @created_header = 'created_at'
-    end
-  end
-  # rubocop:enable Metrics/MethodLength
 end

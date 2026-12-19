@@ -9,7 +9,8 @@ module ApplicationHelper
     css_class = column == sort_column ? "current #{sort_direction}" : nil
     direction = column == sort_column && sort_direction == 'asc' ? 'desc' : 'asc'
     link_to title,
-      params.permit(:search, :per_page).merge(sort: column, direction: direction, anchor: list),
+      params.permit(:search, :tag, :clicks, :code_type, :ownership, :per_page)
+        .merge(sort: column, direction: direction, anchor: list),
       class: css_class
   end
 

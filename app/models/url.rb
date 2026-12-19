@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 class Url < ApplicationRecord
+  include UrlTagging
+  include UrlFiltering
+
   SHARING_ASSOCIATIONS = [
     :user,
+    :tags,
     {url_collaborators: :user, url_access_requests: :user}
   ].freeze
 
@@ -21,6 +25,8 @@ class Url < ApplicationRecord
 
   validates :to, length: {maximum: 10.kilobytes}, allow_blank: false
   validates :to, presence: true
+  validates :title, length: {maximum: 255}
+  validates :note, length: {maximum: 2_000}
   validate :validate_destination
   validates :shortened, shortcode: true, on: %i[create update]
 
@@ -77,15 +83,6 @@ class Url < ApplicationRecord
     save
   end
 
-  def self.search(search)
-    if search
-      pattern = "%#{sanitize_sql_like(search.to_s)}%"
-      where('lower(shortened) like lower(?) OR lower("to") like lower(?)', pattern, pattern)
-    else
-      all
-    end
-  end
-
   # Don't let shortcodes be overwritten with blank data.
   def shortened=(value)
     return if value.blank?
@@ -99,6 +96,14 @@ class Url < ApplicationRecord
     value = normalize_destination(value) if value.is_a?(String) && value.present?
 
     super
+  end
+
+  def title=(value)
+    super(value.is_a?(String) ? value.strip.presence : value)
+  end
+
+  def note=(value)
+    super(value.is_a?(String) ? value.strip.presence : value)
   end
 
   private

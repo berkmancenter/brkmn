@@ -2,6 +2,9 @@
     once and removes itself when closed. data-turbo-temporary keeps it out of
     Turbo's page cache, so "back" doesn't open it again. %>
 <% field_id = "edit_url_to_#{url.id}" %>
+<% title_id = "edit_url_title_#{url.id}" %>
+<% note_id = "edit_url_note_#{url.id}" %>
+<% tags_id = "edit_url_tags_#{url.id}" %>
 <dialog
   class="link_details link_edit"
   aria-labelledby="link-edit-title-<%= url.id %>"
@@ -29,6 +32,16 @@
     <div class="link_edit__fields">
       <%= form.label :to, "Full URL", for: field_id %>
       <%= form.text_field :to, id: field_id, required: true, autofocus: true, autocomplete: "url" %>
+
+      <%= form.label :title, "Title (optional)", for: title_id %>
+      <%= form.text_field :title, id: title_id, placeholder: "Short human-readable label", maxlength: 255 %>
+
+      <%= form.label :note, "Note (optional)", for: note_id %>
+      <%= form.text_area :note, id: note_id, rows: 2, placeholder: "Context or description for your team", maxlength: 2000 %>
+
+      <%= form.label :tag_list, "Tags (optional)", for: tags_id %>
+      <%= form.text_field :tag_list, id: tags_id, placeholder: "Comma-separated, e.g. events, spring-2026" %>
+
       <p class="link_edit__meta">
         The short code stays the same, links already shared keep working.
         <%= pluralize(url.clicks, "click") %> so far.

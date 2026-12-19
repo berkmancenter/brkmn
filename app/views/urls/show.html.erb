@@ -1,18 +1,36 @@
 <fieldset>
   <legend>URL Details</legend>
   <%= form_for(@url) do |f| %>
-    <%= f.label :to, 'Full URL: ' %>
+    <%= f.label :to, "Full URL: " %>
     <%= @url.to %>
     <br>
     <br>
-    <%= f.label :shortened, 'Shortened URL: ' %>
+    <%= f.label :shortened, "Shortened URL: " %>
     <%= @url.shortened %>
     <br>
     <br>
-    <%= f.label :clicks, 'Clicks: ' %>
+    <% if @url.title.present? %>
+      <%= f.label :title, "Title: " %>
+      <%= @url.title %>
+      <br>
+      <br>
+    <% end %>
+    <% if @url.note.present? %>
+      <%= f.label :note, "Note: " %>
+      <%= @url.note %>
+      <br>
+      <br>
+    <% end %>
+    <% if @url.tag_names.any? %>
+      <%= f.label :tags, "Tags: " %>
+      <%= @url.tag_names.join(", ") %>
+      <br>
+      <br>
+    <% end %>
+    <%= f.label :clicks, "Clicks: " %>
     <%= @url.clicks %>
     <br>
     <br>
   <% end %>
-  <%= link_to "Home", urls_path, class: 'back' %>
+  <%= link_to "Home", urls_path, class: "back" %>
 </fieldset>
