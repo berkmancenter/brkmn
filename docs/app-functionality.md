@@ -1,9 +1,13 @@
 # Application functionality
 
 brkmn turns long HTTP or HTTPS destinations into short, shareable links. It is
-also a shared directory of links: authenticated users can browse destinations
-and click counts, owners can delegate editing, and superadmins can manage the
-whole installation.
+also a shared directory of links: authenticated users can organize links with
+titles, notes, and tags, inspect privacy-preserving click analytics, collaborate
+on destinations with revision history, transfer ownership, and manage everything
+from the website or the JSON API.
+
+For an illustrated walkthrough of every screen, see the
+[User manual](user-manual.md).
 
 ## Roles and permissions
 
@@ -12,139 +16,199 @@ superadmins.
 
 | Capability | Visitor | Signed-in user | Editor | Owner | Superadmin |
 | --- | --- | --- | --- | --- | --- |
-| Follow a short link | Yes | Yes | Yes | Yes | Yes |
-| Browse destinations and click counts | No | Yes | Yes | Yes | Yes |
-| Create a link | No | Yes | Yes | Yes | Yes |
-| Open a link's QR code | No | Yes | Yes | Yes | Yes |
+| Follow or preview a short link | Yes | Yes | Yes | Yes | Yes |
+| Browse destinations, metadata, and click stats | No | Yes | Yes | Yes | Yes |
+| Create links (single or bulk CSV) | No | Yes | Yes | Yes | Yes |
+| Open, download (PNG/SVG), or copy QR codes | No | Yes | Yes | Yes | Yes |
 | Request edit access | No | Yes | Already has access | Already has access | Already has access |
-| Change the destination | No | No | Yes | Yes | Yes |
+| Edit destination, title, note, and tags | No | No | Yes | Yes | Yes |
+| View edit history and restore previous destination | No | No | Yes | Yes | Yes |
 | Delete the link | No | No | No | Yes | Yes |
 | Share or remove edit access | No | No | No | Yes | Yes |
+| Transfer ownership | No | No | No | Yes | Yes |
 | Resolve access requests | No | No | No | Yes | Yes |
-| Manage every API token | No | No | No | No | Yes |
+| Manage every API token, user, orphan, and site setting | No | No | No | No | Yes |
 
 An **editor** is a user to whom the owner has granted edit access. Editing does
-not transfer ownership and does not grant permission to delete or reshare the
-link. A superadmin can manage links belonging to any user.
+not transfer ownership and does not grant permission to delete, reshare, or
+transfer the link. A superadmin can manage links belonging to any user,
+including orphaned links with no owner.
 
 ## Following short links
 
 A short link is public and does not require an account. Visiting
 `https://<brkmn-host>/<short-code>` redirects to its saved destination and
-increments its click count. Concurrent visits are counted atomically.
+records the hit atomically.
+
+- When **case-insensitive shortcode matching** is enabled in Site settings,
+  exact matches are checked first and case-insensitive matches resolve to the
+  same link.
+- When **bot & link-preview filtering** is enabled (default), `HEAD` requests
+  and known crawlers/link-preview unfurlers (such as Slackbot, Twitterbot,
+  LinkedInBot, Discordbot, WhatsApp, Googlebot, etc.) increment `bot_clicks`
+  separately instead of human `clicks`.
+- Human clicks atomically increment total `clicks`, update `last_clicked_at`,
+  record an aggregated daily count, and record the coarse referring hostname
+  (or `direct`), without storing visitor IPs, paths, or query parameters.
 
 An unknown code returns a not-found page instead of redirecting. Deleting a
 link makes its old short URL return that page immediately.
 
+### Public link preview
+
+Visitors can inspect where a short link leads without triggering a redirect or
+counting a click by visiting either:
+
+- `https://<brkmn-host>/<short-code>+`, or
+- `https://<brkmn-host>/preview/<short-code>`.
+
+The preview page displays the short link, highlighted destination domain, full
+destination URL, optional title, creation date, and a **Continue to
+destination** button. The note and tags are shown only to signed-in users.
+Owner emails and click statistics are never shown on preview pages.
+
 ## Managing links
 
-The main page is available to authenticated users and has a creation form plus
-two independently paginated lists:
+The main page is available to authenticated users and provides a quick-creation
+form, a filter toolbar, and two independently paginated lists:
 
 - **My URLs** contains links the current user owns and links shared with them
   as an editor.
 - **All URLs** contains the other links in the installation.
 
-Each row shows the short code, destination, creation time, and click count. The
-row actions let an eligible user copy the short URL, open its QR code, edit or
-delete the link, and open sharing and activity details.
+Each row displays the short code, destination URL, optional title, note excerpt,
+clickable tag pills, creation time, click total, and last-clicked time. Row
+actions let eligible users copy the short URL, open the QR code modal, edit or
+delete the link, and open sharing, history, and analytics details (with a count
+badge on the icon whenever pending edit-access requests await review).
 
 ### Create a link
 
-Enter a destination and, optionally, a custom short code.
+Enter a destination and, optionally, a custom short code, title, note, and
+comma-separated tags.
 
 - A destination must be an HTTP or HTTPS URL with a host and may be up to 10 KB.
 - If the scheme is omitted, brkmn adds `https://`.
 - Surrounding spaces and duplicate leading HTTP/HTTPS schemes are normalized.
-- Destinations pointing to `localhost` or the configured brkmn short domain are
-  rejected to avoid unsafe or recursive redirects.
+- Destinations pointing to `localhost`, the configured brkmn short domain, any
+  domain on the admin **blocked domains** list, or any domain outside an
+  optional admin **allowed domains** list are rejected.
 - A blank short code produces a random six-letter uppercase code.
-- A custom code is case-sensitive and must be unique. It may use letters,
-  digits, `-`, `_`, `.`, and `*`, and it cannot conflict with an application
-  route or public file.
+- A custom code may use letters, digits, `-`, `_`, `.`, and `*`, and cannot
+  conflict with an existing code, configured reserved shortcodes, application
+  routes, or public files. `sidekiq`, `settings`, `.` and `..` are always
+  reserved.
+- Typing in the custom code field checks availability live (`GET /urls/check_shortcode`).
+- Submitting via Turbo preserves form inputs on validation errors and inserts
+  newly created links into **My URLs** without a full reload.
 
 The user who creates the link becomes its owner.
 
-### Search, sort, and paginate
+### Bulk CSV import
 
-Search matches the short code or destination without regard to letter case and
-filters both lists. It treats `%` and `_` as ordinary text rather than wildcard
-characters.
+From **Shorten a URL → Bulk import** (`/urls/bulk`), users can create up to 200
+short links in one batch by uploading a CSV file or pasting URLs/CSV text:
 
-Both lists share the selected sort column and direction. Links can be sorted by
-short code, destination, creation time, or clicks. Each list keeps its own page,
-so paging through one does not move the other. Page, sort, and scroll state are
-preserved across normal edit and delete workflows.
+- Supported header columns: `to` (or `url`/`destination`), `shortened` (or
+  `code`), `title`, `note`, and `tags`. Plain headerless lines (one URL per
+  line, or positional CSV) are also supported.
+- A downloadable sample CSV template is available at `/urls/bulk_template`.
+- Each row is validated independently so valid rows succeed while any invalid
+  rows are reported in the per-row results table.
+
+### Search, filter, sort, and paginate
+
+- **Search** matches short codes, destinations, titles, notes, and tag names
+  case-insensitively and treats `%` and `_` as literal characters.
+- **Filters** narrow both lists by ownership (*All lists*, *Owned by me*,
+  *Shared with me*, *Orphaned*), click activity (*0 clicks*, *Has clicks*), code
+  type (*Custom*, *Auto-generated*), and tag (dropdown or clicking a tag pill).
+- Both lists share the selected sort column and direction (`shortened`, `to`,
+  `created_at`, `clicks`, or `last_clicked_at`), keep independent page numbers,
+  and preserve filters, sort, and scroll position across edits and deletes.
 
 ### Edit a link
 
-Owners, editors, and superadmins can change a destination. The short code stays
-fixed so previously shared links continue to work. brkmn records who made the
-latest destination change and when; this activity is visible in the details
-dialog to users who can edit the link.
-
-The website opens the edit form in a dialog when JavaScript is available and
-has a regular edit page as a fallback. Validation errors leave the saved
-destination unchanged.
+Owners, editors, and superadmins can change a link's destination, title, note,
+and tags. The short code stays fixed so previously shared links continue to
+work. The website opens the edit form in a dialog when JavaScript is available
+and falls back to `/urls/:id/edit` without JavaScript.
 
 ### Delete a link
 
-Only the owner or a superadmin can delete a link. The website asks for
-confirmation first. Deletion also removes its collaborator and access-request
-records.
+Only the owner or a superadmin can delete a link. Deletion asks for
+confirmation and removes its collaborators, access requests, tags, revisions,
+and click analytics records.
 
-### Copy and QR code
+### Copy and QR code dialog
 
-The copy action writes the full short URL to the browser clipboard. The QR
-action opens an approximately 400 by 400 pixel PNG that encodes the same short
-URL.
+- The copy action copies the full short URL to the clipboard.
+- Clicking the QR icon opens a modal dialog with a crisp inline **SVG** preview,
+  a **PNG size selector** (`200`, `400`, `800`, or `1200` px), **Download PNG**,
+  **Download SVG**, **Copy PNG image** (using the Clipboard API), and **Open PNG**
+  in a new tab. Without JavaScript, the link returns a 400 × 400 PNG directly.
 
 ### Bookmarklet
 
 The **Shorten on &lt;host&gt;** link in the header can be dragged to the browser's
-bookmarks toolbar. Running it from another page opens brkmn with that page's URL
-already filled into the creation form. The user must be signed in to complete
-the action.
+bookmarks toolbar. Running it from another page opens brkmn with that page's
+URL pre-filled in the creation form.
 
-## Sharing and access requests
+## Click analytics
 
-The sharing and details dialog is the center of the collaboration workflow.
+Inside the link details dialog (available to any signed-in user), brkmn shows
+privacy-preserving click analytics with zero IP storage or tracking cookies:
 
-### Grant edit access
+- **Total human clicks**, **Last 7 days**, **Last 30 days**, and **Bot / preview hits**.
+- **Last clicked** timestamp.
+- A **30-day daily clicks bar chart** (inline SVG with per-day tooltips).
+- **Top referrers** broken down by coarse normalized hostname (`direct`,
+  `linkedin.com`, `newsletter.example.org`, etc.) with counts and percentages.
+  At most 50 hosts are kept for each link, clicks from further new hosts are
+  counted as `other`.
 
-An owner or superadmin can enter the email address of an existing brkmn user.
-Granting access:
+## Sharing, ownership, and edit history
 
-- adds the link to the editor's **My URLs** list;
-- lets the editor change the destination but not the short code;
-- sends the editor an email notification; and
-- approves any existing access request from that user.
+The sharing and details dialog is the center of collaboration for each link.
 
-An address without an existing account cannot be added as an editor.
+### Grant and remove edit access
 
-### Remove edit access
-
-An owner or superadmin can remove an editor. The user loses edit permission and
-receives an email notification. Any pending request from the same user is
-denied.
+- Owners and superadmins can grant edit access to any existing user by email.
+  The link appears in the editor's **My URLs**, an email notification is sent,
+  and any pending request from that user is automatically approved.
+- Removing an editor revokes edit access immediately, emails the user, and
+  denies any pending request from that user.
 
 ### Request edit access
 
-A signed-in user who cannot edit a link can request access from its details
-dialog. The owner receives an email and can approve or deny the request.
+- Signed-in users who cannot edit a link can request access from its details
+  dialog. The owner receives an email and sees a count badge on the link row's
+  share icon.
+- Approving grants edit access and notifies the requester; denying notifies the
+  requester and enforces a 24-hour cooldown before asking again.
 
-- Approval grants editor access and emails the requester.
-- Denial emails the requester without granting access.
-- A pending request is not sent twice.
-- After a denial, the requester must wait 24 hours before asking again.
+### Ownership transfer & orphan reassignment
 
-Only an owner or superadmin can resolve requests; requesters cannot approve
-their own request.
+- Owners and superadmins can transfer a link's ownership to another user by
+  clicking **Make owner** next to a collaborator or submitting the **Transfer
+  ownership** form (with an option, checked by default, to keep the previous
+  owner as an editor). The new owner receives an email notification.
+- For orphaned links (where `user_id` is blank), superadmins can assign an
+  owner directly from the link's details dialog or bulk-reassign them from
+  **Settings → Users**.
+
+### Destination edit history & revert
+
+- Every time a link's destination changes (via the website, revert, or API),
+  brkmn records `last_edited_by` / `last_edited_at` and appends a revision
+  entry (`previous_to → new_to`, editor, timestamp).
+- Owners, editors, and superadmins see **Destination history** inside the
+  details dialog and can click **Restore previous** to revert to an earlier
+  destination in one click (recording the restore as a new revision).
 
 ## Accounts and sign-in
 
-An installation selects one website authentication mode with
-`DEVISE_AUTH_TYPE`.
+An installation selects one website authentication mode with `DEVISE_AUTH_TYPE`:
 
 | Mode | Behavior |
 | --- | --- |
@@ -154,9 +218,9 @@ An installation selects one website authentication mode with
 | `headers` | A trusted authenticating proxy supplies `X-Auth-Email` and `X-Auth-Name` on every website request. No website sign-out link is shown. |
 
 In database mode, passwords must contain at least 12 characters. An account is
-locked after 10 failed attempts and can be unlocked by email or automatically
-after one hour. Authentication form submissions are also rate-limited to 10
-attempts in three minutes.
+locked after 10 failed attempts and can be unlocked by email, automatically
+after one hour, or manually by a superadmin in **Settings → Users**.
+Authentication form submissions are rate-limited to 10 attempts in three minutes.
 
 API-only accounts created for external integrations cannot sign in to the
 website or request a password reset. If the same person later authenticates
@@ -165,67 +229,52 @@ website account without invalidating its API tokens.
 
 ## API tokens
 
-Every signed-in user can open **Settings → API tokens** and create tokens for
-their own account.
+Every signed-in user can open **Settings → API tokens** and create personal
+tokens (**Read-only** or **Read & write**, expiring after 7–365 days or never).
+Plaintext values are shown once; brkmn stores only a SHA-256 digest.
 
-- Tokens can be **Read-only** or **Read & write**.
-- A token can expire after 7, 30, 90, 180, or 365 days, or have no expiration.
-- The plaintext value is shown once. brkmn stores a SHA-256 fingerprint, not
-  the recoverable secret.
-- Regenerating a token invalidates the old value and restarts its configured
-  lifetime.
-- Revoking a token disables it permanently.
-- The token list shows its prefix, status, creation and last-use times, and
-  expiry.
+## Superadmin settings
 
-Read & write controls what the token may attempt; the account's normal link
-permissions still apply. For example, an editor with a read & write token can
-change a shared link but cannot delete it.
+Superadmins have four administrative tabs under **Settings**:
 
-### Superadmin token management
-
-Superadmins have two additional settings pages:
-
-- **All tokens** lists every token, with search and filters for status and user
-  type. A superadmin can revoke any token but cannot reveal its value.
-- **External users** creates an API-only account and emails a single-use token
-  claim link to a person who cannot sign in to the website.
-
-An external claim link expires after 72 hours. Opening it does not consume it;
-the recipient must press the reveal button. The API token's lifetime begins
-when it is collected. Sending a new claim link immediately invalidates any
-current token value.
-
-See the [API documentation](api/README.md) for token handling and integration
-details, and [tokens for external users](api/external-users.md) for the full
-administrative workflow.
+- **All tokens**: Lists every API token across users with search and status/type
+  filters; allows revoking any token or reissuing external claim links.
+- **External users**: Creates an API-only account and emails a single-use
+  72-hour token claim link.
+- **Users** (`/settings/admin/users`): Lists all accounts with search and
+  filters (*Superadmins*, *Regular users*, *External API-only*, *Locked*,
+  *Unconfirmed*), link and active token counts, one-click **Unlock** for locked
+  accounts, **Make/Remove superadmin** (with guards against self-demotion,
+  removing the last superadmin, or promoting API-only accounts), per-user bulk
+  link reassignment, and an **Orphaned links** section to view and bulk-assign
+  ownerless links.
+- **Site settings** (`/settings/admin/site_settings`): Configures reserved
+  shortcodes, optional destination domain blocklist and allowlist,
+  case-insensitive shortcode matching, and bot/link-preview click filtering.
 
 ## JSON API
 
 The versioned JSON API under `/api/v1` supports:
 
-- checking the account and token with `GET /api/v1/me`;
-- listing and searching links;
-- reading, creating, updating, and deleting links; and
-- downloading short-link QR codes.
-
-API requests use `Authorization: Bearer <token>` and do not use website cookies.
-Read operations accept either token access level. Mutations require a read &
-write token and the corresponding account permission. Requests are rate-limited
-per token; the default is 300 requests per five-minute fixed window.
+- checking the account and token (`GET /api/v1/me`);
+- listing, searching, and filtering links (including `ownership`, `tag`, `clicks`, and `code_type`);
+- reading, creating (with metadata/tags), bulk-importing (`POST /api/v1/urls/bulk`), updating, and deleting links;
+- downloading QR codes as PNG (configurable `size`) or SVG (`format=svg`);
+- reading aggregated click analytics (`GET /api/v1/urls/{id}/stats`);
+- managing collaborators (`GET/POST/DELETE /api/v1/urls/{url_id}/collaborators`);
+- transferring ownership (`PATCH /api/v1/urls/{url_id}/ownership`); and
+- inspecting and reverting destination history (`GET /api/v1/urls/{url_id}/revisions`, `POST .../revert`).
 
 Start with the [API quick start](api/README.md#quick-start), or use the
 [OpenAPI specification](api/openapi.yaml).
 
 ## Interface preferences and operational endpoints
 
-- Users can switch between the modern and classic themes. The choice is kept
-  in a browser cookie for one year.
-- On screens narrower than 1152 pixels the header shows only **Search** and a
-  **Menu** button. The menu holds the signed-in email, the bookmarklet, the
-  theme switch, **Settings** and **Sign out**.
-- The application publishes a web app manifest and icon metadata for browsers.
-- `GET /up` is a health endpoint for load balancers and uptime checks. It
-  returns success when Rails boots normally.
+- Users can switch between the modern and classic themes (saved in a cookie for
+  one year).
+- On screens narrower than 1152 pixels the header shows **Search** and a **Menu**
+  button holding the signed-in email, bookmarklet, theme switch, **Settings**,
+  and **Sign out**.
+- `GET /up` is a health endpoint for load balancers and uptime monitors.
 - When Sidekiq's web interface is enabled, it is mounted at `/sidekiq`; access
-  to that operational interface should be restricted by the deployment.
+  should be restricted by the deployment.

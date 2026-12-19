@@ -6,6 +6,7 @@
 
 ## Documentation
 
+- [User manual](docs/user-manual.md)
 - [Application functionality](docs/app-functionality.md)
 - [API documentation](docs/api/README.md)
 - [Documentation index](docs/README.md)
