@@ -144,6 +144,28 @@ RSpec.describe "API documentation (docs/api/openapi.yaml)", type: :request do
 
       patch api_v1_url_path(url), params: {url: {to: "https://example.org/edited"}}, headers: headers, as: :json
       expect_documented_response("/urls/{id}", "patch")
+
+      post bulk_api_v1_urls_path, params: {urls: [{to: "https://example.org/bulk-ok"}, {to: "https://"}]}, headers: headers, as: :json
+      expect_documented_response("/urls/bulk", "post")
+
+      get stats_api_v1_url_path(url), headers: headers
+      expect_documented_response("/urls/{id}/stats", "get")
+
+      post api_v1_url_collaborators_path(url), params: {email: editor.email}, headers: headers, as: :json
+      expect_documented_response("/urls/{url_id}/collaborators", "post")
+
+      get api_v1_url_collaborators_path(url), headers: headers
+      expect_documented_response("/urls/{url_id}/collaborators", "get")
+
+      get api_v1_url_revisions_path(url), headers: headers
+      expect_documented_response("/urls/{url_id}/revisions", "get")
+
+      revision = url.url_revisions.first
+      post revert_api_v1_url_revision_path(url, revision), headers: headers, as: :json
+      expect_documented_response("/urls/{url_id}/revisions/{id}/revert", "post")
+
+      patch api_v1_url_ownership_path(url), params: {email: editor.email}, headers: headers, as: :json
+      expect_documented_response("/urls/{url_id}/ownership", "patch")
     end
 
     it "match the schema for errors" do

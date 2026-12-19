@@ -3,7 +3,7 @@ info:
   title: brkmn API
   version: "1.0"
   description: |
-    Create, list, update, and delete short URLs.
+    Create, list, update, bulk-import, share, transfer, inspect, and delete short URLs.
 
     Every request needs an API token in the `Authorization: Bearer <token>` header.
     Tokens are created on the brkmn website under **Settings → API tokens**.
@@ -19,7 +19,9 @@ tags:
   - name: Account
     description: Check which account and token you are using.
   - name: URLs
-    description: Short URLs.
+    description: Short URLs, metadata, QR codes, bulk import, and analytics.
+  - name: Collaboration
+    description: Manage editors, transfer ownership, and inspect or revert destination history.
 
 paths:
   /me:
@@ -46,20 +48,36 @@ paths:
       tags: [URLs]
       operationId: listUrls
       summary: List URLs
-      description: Returns URLs, newest first.
+      description: Returns URLs, newest first, with optional search and filtering.
       parameters:
         - name: scope
           in: query
           description: "`mine`: URLs you own plus URLs shared with you as an editor. `all`: every URL on the site."
           schema: { type: string, enum: [mine, all], default: mine }
+        - name: ownership
+          in: query
+          description: Override `scope` with a narrower view (`owned`, `shared`, or `orphaned`).
+          schema: { type: string, enum: [owned, shared, orphaned] }
         - name: search
           in: query
-          description: Only URLs whose short code or destination contains this text (not case-sensitive).
+          description: Matches short code, destination, title, note, or tags (not case-sensitive).
           schema: { type: string }
         - name: shortened
           in: query
           description: Only the URL with exactly this short code.
           schema: { type: string }
+        - name: tag
+          in: query
+          description: Only URLs with this tag.
+          schema: { type: string }
+        - name: clicks
+          in: query
+          description: Filter by click activity (`zero` for unused links, `positive` for clicked links).
+          schema: { type: string, enum: [zero, positive] }
+        - name: code_type
+          in: query
+          description: Filter by custom vs. auto-generated short code.
+          schema: { type: string, enum: [custom, auto] }
         - name: page
           in: query
           description: Page number, starting at 1.
@@ -101,21 +119,7 @@ paths:
               type: object
               required: [url]
               properties:
-                url:
-                  type: object
-                  required: [to]
-                  properties:
-                    to:
-                      type: string
-                      maxLength: 10240
-                      description: The destination. If it has no `http://` or `https://`, `https://` is added.
-                      example: https://example.org/a/very/long/page
-                    shortened:
-                      type: string
-                      description: >-
-                        Your own short code (letters, digits, `-`, `_`, `.`, `*`; case-sensitive).
-                        Leave it out to get a random six-letter code.
-                      example: spring-report
+                url: { $ref: "#/components/schemas/UrlCreateInput" }
       responses:
         "201":
           description: The new URL.
@@ -126,6 +130,39 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/UrlEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/bulk:
+    post:
+      tags: [URLs]
+      operationId: bulkCreateUrls
+      summary: Bulk create URLs
+      description: >-
+        Creates up to 200 short URLs in one request. Each entry is validated independently so valid entries still succeed.
+        Needs a read & write token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [urls]
+              properties:
+                urls:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: { $ref: "#/components/schemas/UrlCreateInput" }
+      responses:
+        "200":
+          description: Per-row creation results and summary counts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BulkCreateResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -152,7 +189,7 @@ paths:
     patch:
       tags: [URLs]
       operationId: updateUrl
-      summary: Change a URL's destination
+      summary: Update a URL's destination or metadata
       description: >-
         Needs a read & write token, and the account must own the URL, be an editor of it, or be a superadmin.
         Short codes can't be changed.
@@ -166,12 +203,23 @@ paths:
               properties:
                 url:
                   type: object
-                  required: [to]
                   properties:
                     to:
                       type: string
                       maxLength: 10240
                       example: https://example.org/the/new/page
+                    title:
+                      type: string
+                      maxLength: 255
+                      nullable: true
+                    note:
+                      type: string
+                      maxLength: 2000
+                      nullable: true
+                    tags:
+                      description: Array of tag names (or comma-separated string).
+                      type: array
+                      items: { type: string }
       responses:
         "200":
           description: The updated URL.
@@ -205,16 +253,208 @@ paths:
       operationId: getUrlQrCode
       summary: Get a URL's QR code
       description: >-
-        A PNG image (about 400 × 400 pixels) of a QR code for the URL's `short_url`.
-        Needs the `Authorization` header like every other endpoint.
+        Returns a PNG image (default 400 × 400 px, configurable with `size`) or an SVG image (`format=svg`)
+        of a QR code for the URL's `short_url`. Needs the `Authorization` header like every other endpoint.
+      parameters:
+        - name: format
+          in: query
+          description: Output image format (`png` or `svg`).
+          schema: { type: string, enum: [png, svg], default: png }
+        - name: size
+          in: query
+          description: PNG image size in pixels (100–2000). Ignored for SVG.
+          schema: { type: integer, minimum: 100, maximum: 2000, default: 400 }
       responses:
         "200":
-          description: The QR code.
+          description: The QR code image.
           content:
             image/png:
               schema: { type: string, format: binary }
+            image/svg+xml:
+              schema: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/{id}/stats:
+    parameters:
+      - $ref: "#/components/parameters/UrlId"
+    get:
+      tags: [URLs]
+      operationId: getUrlStats
+      summary: Get click analytics for a URL
+      description: Returns privacy-preserving daily click counts, bot/preview hit totals, last-clicked time, and top referrer domains.
+      parameters:
+        - name: days
+          in: query
+          description: Number of recent days to include in `daily_clicks` (1–365).
+          schema: { type: integer, minimum: 1, maximum: 365, default: 30 }
+      responses:
+        "200":
+          description: Aggregated click analytics.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UrlStatsEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/{url_id}/collaborators:
+    parameters:
+      - $ref: "#/components/parameters/NestedUrlId"
+    get:
+      tags: [Collaboration]
+      operationId: listUrlCollaborators
+      summary: List a URL's owner and editors
+      description: Available to the owner, editors, and superadmins.
+      responses:
+        "200":
+          description: Owner and collaborator list.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollaboratorsResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Collaboration]
+      operationId: addUrlCollaborator
+      summary: Grant edit access to a user
+      description: Needs a read & write token and owner or superadmin permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: colleague@example.org
+      responses:
+        "200":
+          description: The user already had edit access.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollaboratorEnvelope" }
+        "201":
+          description: Edit access granted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollaboratorEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/{url_id}/collaborators/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NestedUrlId"
+      - name: id
+        in: path
+        required: true
+        description: The collaborator record's `id`.
+        schema: { type: integer }
+    delete:
+      tags: [Collaboration]
+      operationId: removeUrlCollaborator
+      summary: Revoke a collaborator's edit access
+      description: Needs a read & write token and owner or superadmin permission.
+      responses:
+        "204":
+          description: Removed.
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/{url_id}/ownership:
+    parameters:
+      - $ref: "#/components/parameters/NestedUrlId"
+    patch:
+      tags: [Collaboration]
+      operationId: transferUrlOwnership
+      summary: Transfer link ownership
+      description: >-
+        Transfers ownership to another user (or assigns an owner to an orphaned link).
+        Needs a read & write token and owner or superadmin permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: new-owner@example.org
+                keep_previous_owner_as_editor:
+                  type: boolean
+                  default: true
+      responses:
+        "200":
+          description: Ownership transferred.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UrlEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/{url_id}/revisions:
+    parameters:
+      - $ref: "#/components/parameters/NestedUrlId"
+    get:
+      tags: [Collaboration]
+      operationId: listUrlRevisions
+      summary: List destination edit history
+      description: Available to the owner, editors, and superadmins.
+      responses:
+        "200":
+          description: Destination edit history, newest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RevisionsResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /urls/{url_id}/revisions/{id}/revert:
+    parameters:
+      - $ref: "#/components/parameters/NestedUrlId"
+      - name: id
+        in: path
+        required: true
+        description: The revision's `id`.
+        schema: { type: integer }
+    post:
+      tags: [Collaboration]
+      operationId: revertUrlRevision
+      summary: Restore a previous destination from edit history
+      description: >-
+        Restores the URL's destination to the revision's `previous_to` value and records the restore as a new revision.
+        Needs a read & write token and edit permission.
+      responses:
+        "200":
+          description: Destination restored.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UrlEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
 components:
@@ -229,6 +469,12 @@ components:
   parameters:
     UrlId:
       name: id
+      in: path
+      required: true
+      description: The URL's `id`.
+      schema: { type: integer }
+    NestedUrlId:
+      name: url_id
       in: path
       required: true
       description: The URL's `id`.
@@ -256,15 +502,52 @@ components:
           format: email
           example: you@example.org
 
+    UrlCreateInput:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+          maxLength: 10240
+          description: The destination. If it has no `http://` or `https://`, `https://` is added.
+          example: https://example.org/a/very/long/page
+        shortened:
+          type: string
+          description: >-
+            Your own short code (letters, digits, `-`, `_`, `.`, `*`).
+            Leave it out to get a random six-letter code.
+          example: spring-report
+        title:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: Spring Report 2026
+        note:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: Published link for the communications team.
+        tags:
+          description: Array of tag names (or comma-separated string).
+          type: array
+          items: { type: string }
+          example: [reports, spring-2026]
+
     Url:
       type: object
       required:
         - id
         - shortened
         - short_url
+        - preview_url
         - to
+        - title
+        - note
+        - tags
         - auto_generated
         - clicks
+        - bot_clicks
+        - last_clicked_at
         - qr_code_url
         - owned_by_you
         - permissions
@@ -282,17 +565,45 @@ components:
           format: uri
           description: The full short link to share.
           example: https://brkmn.example.org/spring-report
+        preview_url:
+          type: string
+          format: uri
+          description: Public preview page URL where visitors can inspect the destination without counting a click.
+          example: https://brkmn.example.org/preview/spring-report
         to:
           type: string
           description: The destination.
           example: https://example.org/a/very/long/page
+        title:
+          type: string
+          nullable: true
+          description: Optional human-readable label.
+          example: Spring Report 2026
+        note:
+          type: string
+          nullable: true
+          description: Optional team description or note.
+        tags:
+          type: array
+          items: { type: string }
+          description: Normalized tag names attached to the link.
+          example: [reports, spring-2026]
         auto_generated:
           type: boolean
           description: "`true` if brkmn picked the short code."
         clicks:
           type: integer
-          description: How many times the short link has been followed.
+          description: How many human clicks the short link has received.
           example: 57
+        bot_clicks:
+          type: integer
+          description: Filtered bot and link-preview hits.
+          example: 4
+        last_clicked_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the short link was most recently followed by a human visitor.
         qr_code_url:
           type: string
           format: uri
@@ -323,6 +634,116 @@ components:
       required: [url]
       properties:
         url: { $ref: "#/components/schemas/Url" }
+
+    BulkCreateItem:
+      type: object
+      required: [row, status]
+      properties:
+        row: { type: integer, example: 1 }
+        status: { type: string, enum: [created, error] }
+        url: { $ref: "#/components/schemas/Url" }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+    BulkCreateResponse:
+      type: object
+      required: [results, meta]
+      properties:
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/BulkCreateItem" }
+        meta:
+          type: object
+          required: [total, created, failed]
+          properties:
+            total: { type: integer }
+            created: { type: integer }
+            failed: { type: integer }
+
+    UrlStats:
+      type: object
+      required: [url_id, shortened, clicks, bot_clicks, last_clicked_at, days, daily_clicks, referrers]
+      properties:
+        url_id: { type: integer }
+        shortened: { type: string }
+        clicks: { type: integer }
+        bot_clicks: { type: integer }
+        last_clicked_at: { type: string, format: date-time, nullable: true }
+        days: { type: integer }
+        daily_clicks:
+          type: array
+          items:
+            type: object
+            required: [date, clicks, bot_clicks]
+            properties:
+              date: { type: string, format: date }
+              clicks: { type: integer }
+              bot_clicks: { type: integer }
+        referrers:
+          type: array
+          items:
+            type: object
+            required: [domain, clicks]
+            properties:
+              domain: { type: string, example: linkedin.com }
+              clicks: { type: integer, example: 12 }
+
+    UrlStatsEnvelope:
+      type: object
+      required: [stats]
+      properties:
+        stats: { $ref: "#/components/schemas/UrlStats" }
+
+    Collaborator:
+      type: object
+      required: [id, user, granted_by, created_at]
+      properties:
+        id: { type: integer }
+        user: { $ref: "#/components/schemas/UserSummary" }
+        granted_by:
+          allOf: [{ $ref: "#/components/schemas/UserSummary" }]
+          nullable: true
+        created_at: { type: string, format: date-time }
+
+    CollaboratorEnvelope:
+      type: object
+      required: [collaborator]
+      properties:
+        collaborator: { $ref: "#/components/schemas/Collaborator" }
+
+    CollaboratorsResponse:
+      type: object
+      required: [owner, collaborators]
+      properties:
+        owner:
+          allOf: [{ $ref: "#/components/schemas/UserSummary" }]
+          nullable: true
+        collaborators:
+          type: array
+          items: { $ref: "#/components/schemas/Collaborator" }
+
+    UrlRevision:
+      type: object
+      required: [id, previous_to, new_to, edited_by, created_at]
+      properties:
+        id: { type: integer }
+        previous_to: { type: string }
+        new_to: { type: string }
+        edited_by:
+          allOf: [{ $ref: "#/components/schemas/UserSummary" }]
+          nullable: true
+        created_at: { type: string, format: date-time }
+
+    RevisionsResponse:
+      type: object
+      required: [revisions]
+      properties:
+        revisions:
+          type: array
+          items: { $ref: "#/components/schemas/UrlRevision" }
 
     Pagination:
       type: object

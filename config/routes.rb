@@ -49,7 +49,14 @@ Rails.application.routes.draw do
     namespace :v1 do
       get "me" => "me#show"
       resources :urls, only: %i[index show create update destroy] do
+        post :bulk, on: :collection
         get :qr, on: :member
+        get :stats, on: :member
+        resources :collaborators, only: %i[index create destroy], controller: "url_collaborators"
+        resource :ownership, only: %i[update], controller: "url_ownership"
+        resources :revisions, only: %i[index], controller: "url_revisions" do
+          post :revert, on: :member
+        end
       end
     end
     match "/" => "v1/base#route_not_found", via: :all

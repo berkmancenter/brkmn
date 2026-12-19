@@ -123,12 +123,20 @@ Leave out `shortened` to get a random six-letter code.
 | Method | Path | What it does | Token access |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/me` | Shows the token's account and details | Any |
-| `GET` | `/api/v1/urls` | Lists URLs | Any |
+| `GET` | `/api/v1/urls` | Lists, searches, and filters URLs | Any |
 | `GET` | `/api/v1/urls/{id}` | Gets one URL | Any |
-| `POST` | `/api/v1/urls` | Creates a URL | Read & write |
-| `PATCH` | `/api/v1/urls/{id}` | Changes a URL's destination | Read & write |
+| `POST` | `/api/v1/urls` | Creates a URL (with optional title, note, tags) | Read & write |
+| `POST` | `/api/v1/urls/bulk` | Bulk creates up to 200 URLs | Read & write |
+| `PATCH` | `/api/v1/urls/{id}` | Updates destination, title, note, or tags | Read & write |
 | `DELETE` | `/api/v1/urls/{id}` | Deletes a URL | Read & write |
-| `GET` | `/api/v1/urls/{id}/qr` | Gets the QR code as a PNG image | Any |
+| `GET` | `/api/v1/urls/{id}/qr` | Gets the QR code as PNG (customizable `size`) or SVG (`format=svg`) | Any |
+| `GET` | `/api/v1/urls/{id}/stats` | Gets daily clicks, bot hits, and top referrers | Any |
+| `GET` | `/api/v1/urls/{url_id}/collaborators` | Lists the URL's owner and editors | Any (editors/owner/admin) |
+| `POST` | `/api/v1/urls/{url_id}/collaborators` | Grants edit access to a user by email | Read & write (owner/admin) |
+| `DELETE` | `/api/v1/urls/{url_id}/collaborators/{id}` | Revokes a collaborator's edit access | Read & write (owner/admin) |
+| `PATCH` | `/api/v1/urls/{url_id}/ownership` | Transfers ownership to another user | Read & write (owner/admin) |
+| `GET` | `/api/v1/urls/{url_id}/revisions` | Lists destination edit history | Any (editors/owner/admin) |
+| `POST` | `/api/v1/urls/{url_id}/revisions/{id}/revert` | Restores a previous destination from history | Read & write (editors/owner/admin) |
 
 `PUT` works the same as `PATCH`.
 
