@@ -1,0 +1,96 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# rubocop:disable Metrics/BlockLength
+RSpec.describe "Redirector analytics and public preview", type: :request do
+  let(:owner) { create(:user) }
+  let!(:url) do
+    create(
+      :url,
+      user: owner,
+      shortened: "SpringTalk",
+      to: "https://events.example.org/spring-talk",
+      title: "Spring Talk",
+      note: "Open to the public",
+      tag_list: "events, talks"
+    )
+  end
+
+  describe "click stats, bot filtering, and coarse referrers" do
+    it "records daily clicks, last_clicked_at, and coarse referrer hosts for human visits" do
+      get "/SpringTalk", headers: {
+        "User-Agent" => "Mozilla/5.0 Chrome/128.0.0.0",
+        "Referer" => "https://www.LinkedIn.com/feed/update/12345?tracking=abc"
+      }
+      get "/SpringTalk", headers: {"User-Agent" => "Mozilla/5.0 Firefox/130.0"}
+
+      url.reload
+      expect(url.clicks).to eq(2)
+      expect(url.bot_clicks).to eq(0)
+      expect(url.last_clicked_at).to be_present
+
+      daily = url.url_daily_clicks.find_by!(clicked_on: Time.current.utc.to_date)
+      expect(daily).to have_attributes(clicks: 2, bot_clicks: 0)
+
+      referrers = url.url_referrer_clicks.pluck(:referrer_domain, :clicks).to_h
+      expect(referrers).to eq("linkedin.com" => 1, "direct" => 1)
+    end
+
+    it "still redirects and counts a direct click for a malformed or non-web Referer" do
+      ["http://[broken", "not a url", "android-app://com.example.app/"].each do |referer|
+        get "/SpringTalk", headers: {"User-Agent" => "Mozilla/5.0 Firefox/130.0", "Referer" => referer}
+        expect(response).to redirect_to("https://events.example.org/spring-talk")
+      end
+
+      expect(url.reload.clicks).to eq(3)
+      expect(url.url_referrer_clicks.pluck(:referrer_domain, :clicks).to_h).to eq("direct" => 3)
+    end
+
+    it "counts new referrer hosts as other after the limit for a link" do
+      stub_const("UrlReferrerClick::MAX_DOMAINS_PER_URL", 2)
+      browser = "Mozilla/5.0 Firefox/130.0"
+
+      %w[one.example two.example three.example two.example].each do |host|
+        get "/SpringTalk", headers: {"User-Agent" => browser, "Referer" => "https://#{host}/page"}
+      end
+
+      referrers = url.url_referrer_clicks.pluck(:referrer_domain, :clicks).to_h
+      expect(referrers).to eq("one.example" => 1, "two.example" => 2, "other" => 1)
+    end
+
+    it "separates bot and link-preview hits from human clicks when bot filtering is enabled" do
+      get "/SpringTalk", headers: {"User-Agent" => "Slackbot-LinkExpanding 1.0"}
+      head "/SpringTalk"
+
+      url.reload
+      expect(url.clicks).to eq(0)
+      expect(url.bot_clicks).to eq(2)
+      expect(url.last_clicked_at).to be_nil
+
+      daily = url.url_daily_clicks.find_by!(clicked_on: Time.current.utc.to_date)
+      expect(daily).to have_attributes(clicks: 0, bot_clicks: 2)
+      expect(url.url_referrer_clicks).to be_empty
+    end
+
+    it "counts bot hits as regular clicks when bot filtering is disabled" do
+      AppSetting.current.update!(filter_bot_clicks: false)
+
+      get "/SpringTalk", headers: {"User-Agent" => "Slackbot-LinkExpanding 1.0"}
+
+      url.reload
+      expect(url.clicks).to eq(1)
+      expect(url.bot_clicks).to eq(0)
+    end
+
+    it "supports case-insensitive lookup when enabled" do
+      get "/springtalk"
+      expect(response).to have_http_status(:not_found)
+
+      AppSetting.current.update!(case_insensitive_shortcodes: true)
+      get "/springtalk"
+      expect(response).to redirect_to("https://events.example.org/spring-talk")
+    end
+  end
+end
+# rubocop:enable Metrics/BlockLength

@@ -1,0 +1,42 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# rubocop:disable Metrics/BlockLength
+RSpec.describe "Extended application features", type: :system do
+  let(:owner) { create(:user, confirmed_at: Time.current) }
+  let(:colleague) { create(:user, confirmed_at: Time.current) }
+  let(:admin) { create(:user, :superadmin, confirmed_at: Time.current) }
+
+  it "shows click analytics, revision history with revert, and ownership transfer in the details dialog" do
+    url = create(:url, user: owner, shortened: "history-demo", to: "https://example.org/v1", clicks: 12, bot_clicks: 3, last_clicked_at: 2.hours.ago)
+    UrlDailyClick.create!(url: url, clicked_on: Time.current.utc.to_date, clicks: 5, bot_clicks: 1)
+    UrlReferrerClick.create!(url: url, referrer_domain: "linkedin.com", clicks: 7)
+    url.update_with_editor({to: "https://example.org/v2"}, editor: owner)
+
+    sign_in(owner)
+    visit urls_path
+
+    click_button "View sharing and link details for history-demo"
+    within "dialog[open]" do
+      expect(page).to have_text("Click statistics")
+      expect(page).to have_text("linkedin.com")
+      expect(page).to have_text("Destination history")
+      expect(page).to have_text("https://example.org/v1")
+
+      accept_confirm("Restore destination to https://example.org/v1?") do
+        click_button "Restore previous"
+      end
+      expect(page).to have_css("[role='status']", text: "Destination restored to https://example.org/v1.")
+
+      fill_in "New owner email", with: colleague.email
+      accept_confirm("Transfer ownership of “history-demo” to this user?") do
+        click_button "Transfer"
+      end
+    end
+
+    expect(page).to have_text("#{colleague.email} is now the owner of this link.")
+    expect(url.reload.user).to eq(colleague)
+  end
+end
+# rubocop:enable Metrics/BlockLength

@@ -54,10 +54,10 @@ class UrlsController < ApplicationController
   end
 
   def details
-    @url = Url.with_sharing_details.find(params[:id])
+    @url = Url.with_sharing_details.includes(:url_daily_clicks, :url_referrer_clicks).find(params[:id])
     authorize! :read, @url
 
-    render partial: "urls/details_dialog", locals: {url: @url}
+    render partial: "urls/details_dialog", locals: {url: @url, include_analytics: true}
   end
 
   def update

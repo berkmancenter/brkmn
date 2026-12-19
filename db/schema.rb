@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_144206) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_162144) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,6 +101,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_144206) do
     t.index ["user_id"], name: "index_url_collaborators_on_user_id"
   end
 
+  create_table "url_daily_clicks", force: :cascade do |t|
+    t.bigint "url_id", null: false
+    t.date "clicked_on", null: false
+    t.integer "clicks", default: 0, null: false
+    t.integer "bot_clicks", default: 0, null: false
+    t.index ["url_id", "clicked_on"], name: "index_url_daily_clicks_on_url_id_and_clicked_on", unique: true
+    t.index ["url_id"], name: "index_url_daily_clicks_on_url_id"
+  end
+
+  create_table "url_referrer_clicks", force: :cascade do |t|
+    t.bigint "url_id", null: false
+    t.string "referrer_domain", limit: 255, null: false
+    t.integer "clicks", default: 0, null: false
+    t.index ["url_id", "referrer_domain"], name: "index_url_referrer_clicks_on_url_id_and_referrer_domain", unique: true
+    t.index ["url_id"], name: "index_url_referrer_clicks_on_url_id"
+  end
+
   create_table "url_revisions", force: :cascade do |t|
     t.bigint "url_id", null: false
     t.string "previous_to", limit: 10240, null: false
@@ -181,6 +198,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_144206) do
   add_foreign_key "url_collaborators", "urls"
   add_foreign_key "url_collaborators", "users"
   add_foreign_key "url_collaborators", "users", column: "granted_by_id"
+  add_foreign_key "url_daily_clicks", "urls"
+  add_foreign_key "url_referrer_clicks", "urls"
   add_foreign_key "url_revisions", "urls"
   add_foreign_key "url_revisions", "users", column: "edited_by_id"
   add_foreign_key "url_tags", "tags"

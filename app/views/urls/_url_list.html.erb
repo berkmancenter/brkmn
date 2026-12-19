@@ -92,6 +92,11 @@
     <%= url_list.created_at.strftime("%Y-%m-%d %H:%M") %>
   </td>
   <td class="clicks">
-    <%= url_list.clicks %>
+    <div><%= url_list.clicks %></div>
+    <% if url_list.last_clicked_at.present? %>
+      <div class="clicks-last" title="Last clicked <%= url_list.last_clicked_at.strftime("%Y-%m-%d %H:%M") %>">
+        <%= time_ago_in_words(url_list.last_clicked_at) %> ago
+      </div>
+    <% end %>
   </td>
 </tr>

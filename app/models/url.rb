@@ -21,6 +21,8 @@ class Url < ApplicationRecord
   has_many :collaborators, through: :url_collaborators, source: :user
   has_many :url_access_requests, dependent: :destroy
   has_many :url_revisions, dependent: :destroy
+  has_many :url_daily_clicks, dependent: :destroy
+  has_many :url_referrer_clicks, dependent: :destroy
 
   before_create :generate_url
 
@@ -116,6 +118,21 @@ class Url < ApplicationRecord
 
   def revert_to_revision!(revision, editor:)
     update_with_editor({to: revision.previous_to}, editor: editor)
+  end
+
+  def daily_click_series(days: 30)
+    days = days.to_i.clamp(1, 365)
+    start_date = Time.current.utc.to_date - (days - 1).days
+    by_date = url_daily_clicks.since(start_date).index_by(&:clicked_on)
+
+    (start_date..Time.current.utc.to_date).map do |date|
+      record = by_date[date]
+      {
+        date: date,
+        clicks: record&.clicks || 0,
+        bot_clicks: record&.bot_clicks || 0
+      }
+    end
   end
 
   # Don't let shortcodes be overwritten with blank data.

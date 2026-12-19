@@ -1,0 +1,90 @@
+<% series = url.daily_click_series(days: 30) %>
+<% totals = click_series_totals(series) %>
+<% bars = click_sparkline_bars(series) %>
+<% referrers = url.url_referrer_clicks.top(8).to_a %>
+<% referrer_total = referrers.sum(&:clicks) %>
+
+<section class="link_details__section link_details__analytics">
+  <h3>Click statistics</h3>
+
+  <div class="link_details__stat_grid">
+    <div class="link_details__stat">
+      <span class="link_details__stat_value"><%= number_with_delimiter(url.clicks || 0) %></span>
+      <span class="link_details__stat_label">Total clicks</span>
+    </div>
+    <div class="link_details__stat">
+      <span class="link_details__stat_value"><%= number_with_delimiter(totals[:last_7]) %></span>
+      <span class="link_details__stat_label">Last 7 days</span>
+    </div>
+    <div class="link_details__stat">
+      <span class="link_details__stat_value"><%= number_with_delimiter(totals[:last_30]) %></span>
+      <span class="link_details__stat_label">Last 30 days</span>
+    </div>
+    <div class="link_details__stat">
+      <span class="link_details__stat_value"><%= number_with_delimiter(url.bot_clicks || 0) %></span>
+      <span class="link_details__stat_label">Bot / preview hits</span>
+    </div>
+  </div>
+
+  <p class="link_details__meta_line">
+    Last clicked:
+    <% if url.last_clicked_at.present? %>
+      <time datetime="<%= url.last_clicked_at.iso8601 %>"><%= time_ago_in_words(url.last_clicked_at) %> ago</time>
+      (<%= url.last_clicked_at.strftime("%Y-%m-%d %H:%M") %>)
+    <% else %>
+      Never
+    <% end %>
+  </p>
+
+  <div class="link_details__chart">
+    <div class="link_details__chart_header">
+      <span>Daily clicks (last 30 days)</span>
+      <span>Peak: <%= number_with_delimiter(series.map { |day| day[:clicks] }.max || 0) %>/day</span>
+    </div>
+    <svg
+      class="link_details__sparkline"
+      viewBox="0 0 <%= UrlAnalyticsHelper::SPARKLINE_WIDTH %> <%= UrlAnalyticsHelper::SPARKLINE_HEIGHT %>"
+      role="img"
+      aria-label="Daily clicks over the last 30 days">
+      <% bars.each do |bar| %>
+        <rect
+          x="<%= bar[:x] %>"
+          y="<%= bar[:y] %>"
+          width="<%= bar[:width] %>"
+          height="<%= bar[:height] %>"
+          rx="2"
+          class="<%= bar[:empty] ? "link_details__bar--empty" : "link_details__bar" %>">
+          <title><%= bar[:date].strftime("%Y-%m-%d") %>: <%= pluralize(bar[:clicks], "click") %><%= " (#{bar[:bot_clicks]} bot)" if bar[:bot_clicks].positive? %></title>
+        </rect>
+      <% end %>
+    </svg>
+    <div class="link_details__chart_axis">
+      <span><%= series.first[:date].strftime("%b %-d") %></span>
+      <span><%= series.last[:date].strftime("%b %-d") %></span>
+    </div>
+  </div>
+
+  <% if referrers.any? %>
+    <div class="link_details__referrers">
+      <h4>Top referrers</h4>
+      <ul class="link_details__referrer_list">
+        <% referrers.each do |referrer| %>
+          <% pct = referrer_share_percent(referrer.clicks, referrer_total) %>
+          <li class="link_details__referrer_item">
+            <div class="link_details__referrer_row">
+              <span class="link_details__referrer_domain"><%= referrer.referrer_domain %></span>
+              <span class="link_details__referrer_count">
+                <%= number_with_delimiter(referrer.clicks) %> (<%= pct %>%)
+              </span>
+            </div>
+            <div class="link_details__referrer_bar_track">
+              <div class="link_details__referrer_bar_fill" style="width: <%= pct %>%;"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <p class="link_details__meta_line">No referrer data recorded yet.</p>
+  <% end %>
+</section>

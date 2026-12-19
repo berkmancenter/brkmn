@@ -151,7 +151,13 @@
   }
 }
 
-// Pending access requests badge on the share button
+// Last clicked subtle caption & share badge
+.clicks-last {
+  font-size: 0.75rem;
+  color: #666;
+  white-space: nowrap;
+}
+
 .shortened-actions__details {
   position: relative;
 }
@@ -299,6 +305,125 @@
   form {
     display: inline-block;
   }
+}
+
+// Click analytics inside details dialog
+.link_details__stat_grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.link_details__stat {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid map.get($colors, light-border);
+  border-radius: 0.5rem;
+  background-color: map.get($colors, light-blue);
+}
+
+.link_details__stat_value {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: map.get($colors, primary);
+}
+
+.link_details__stat_label {
+  font-size: 0.72rem;
+  color: #555;
+}
+
+.link_details__meta_line {
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 0.75rem;
+}
+
+.link_details__chart {
+  padding: 0.65rem;
+  border: 1px solid map.get($colors, light-border);
+  border-radius: 0.5rem;
+  background-color: #fff;
+  margin-bottom: 0.75rem;
+}
+
+.link_details__chart_header,
+.link_details__chart_axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #666;
+}
+
+.link_details__sparkline {
+  display: block;
+  width: 100%;
+  height: 5.5rem;
+  margin: 0.35rem 0 0.15rem;
+}
+
+.link_details__bar {
+  fill: map.get($colors, secondary);
+}
+
+.link_details__bar--empty {
+  fill: #e3e8ef;
+}
+
+.link_details__referrers {
+  h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #555;
+  }
+}
+
+.link_details__referrer_list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link_details__referrer_row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 0.15rem;
+}
+
+.link_details__referrer_domain {
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link_details__referrer_count {
+  color: #666;
+  white-space: nowrap;
+}
+
+.link_details__referrer_bar_track {
+  height: 0.35rem;
+  border-radius: 999px;
+  background-color: #e9eef5;
+  overflow: hidden;
+}
+
+.link_details__referrer_bar_fill {
+  height: 100%;
+  background-color: map.get($colors, primary);
+  border-radius: 999px;
 }
 
 // Site settings
