@@ -183,6 +183,19 @@
 }
 
 // Details & edit dialog extensions
+.link_details__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.link_details__sep {
+  color: #999;
+}
+
 .link_details__meta_title {
   font-weight: bold;
   margin-bottom: 0.25rem;
@@ -424,6 +437,105 @@
   height: 100%;
   background-color: map.get($colors, primary);
   border-radius: 999px;
+}
+
+// Public Link Preview page
+.link-preview {
+  @include header;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.link-preview__intro {
+  margin: 0.5rem 0 1rem;
+  color: #555;
+}
+
+.link-preview__card {
+  @include box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  background-color: #fff;
+}
+
+.link-preview__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.link-preview__label {
+  font-size: 0.78rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #666;
+}
+
+.link-preview__short {
+  font-size: 1rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.4rem;
+  background-color: map.get($colors, light-blue);
+  align-self: flex-start;
+}
+
+.link-preview__title {
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+.link-preview__host {
+  font-size: 1.05rem;
+  color: map.get($colors, primary);
+}
+
+.link-preview__scheme {
+  color: #666;
+  font-weight: normal;
+}
+
+.link-preview__destination {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid map.get($colors, light-border);
+  border-radius: 0.4rem;
+  background-color: #fafafa;
+  font-family: monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.link-preview__note {
+  margin: 0;
+  color: #444;
+}
+
+.link-preview__meta {
+  font-size: 0.82rem;
+  color: #666;
+}
+
+.link-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid map.get($colors, light-border);
+}
+
+.link-preview__continue {
+  @include button;
+  text-decoration: none;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.link-preview__secondary {
+  color: map.get($colors, secondary);
 }
 
 // Site settings

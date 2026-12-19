@@ -7,7 +7,7 @@
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/redirector_controller.rb",
-      "line": 10,
+      "line": 13,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
       "code": "redirect_to(Url.find_for_redirect(params[:id].to_s).to, :allow_other_host => true)",
       "render_path": null,

@@ -17,6 +17,43 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
     )
   end
 
+  describe "link preview pages" do
+    it "shows destination details on /preview/<code> without counting a click or leaking owner email" do
+      get "/preview/SpringTalk"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("events.example.org", "https://events.example.org/spring-talk", "Spring Talk")
+      expect(response.body).not_to include(owner.email)
+      expect(url.reload.clicks).to eq(0)
+      expect(url.last_clicked_at).to be_nil
+    end
+
+    it "shows the note and tags only to signed-in users" do
+      get "/preview/SpringTalk"
+      expect(response.body).not_to include("Open to the public", "talks")
+
+      sign_in(create(:user))
+      get "/preview/SpringTalk"
+      expect(response.body).to include("Open to the public", "talks")
+    end
+
+    it "also supports the /<code>+ shorthand" do
+      get "/SpringTalk+"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("https://events.example.org/spring-talk")
+      expect(url.reload.clicks).to eq(0)
+    end
+
+    it "returns 404 for unknown preview codes" do
+      get "/preview/does-not-exist"
+      expect(response).to have_http_status(:not_found)
+
+      get "/does-not-exist+"
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "click stats, bot filtering, and coarse referrers" do
     it "records daily clicks, last_clicked_at, and coarse referrer hosts for human visits" do
       get "/SpringTalk", headers: {

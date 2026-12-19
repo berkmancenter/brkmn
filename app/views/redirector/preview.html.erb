@@ -1,0 +1,72 @@
+<div class="link-preview">
+  <h4 class="is-size-4">Link preview</h4>
+  <p class="link-preview__intro">
+    Inspect where this short link leads before visiting. Opening this preview page does not count as a click.
+  </p>
+
+  <div class="link-preview__card">
+    <div class="link-preview__field">
+      <span class="link-preview__label">Short link</span>
+      <code class="link-preview__short"><%= shortened_url(@url.shortened) %></code>
+    </div>
+
+    <% if @url.title.present? %>
+      <div class="link-preview__field">
+        <span class="link-preview__label">Title</span>
+        <div class="link-preview__title"><%= @url.title %></div>
+      </div>
+    <% end %>
+
+    <% if @destination_uri&.host.present? %>
+      <div class="link-preview__field">
+        <span class="link-preview__label">Destination domain</span>
+        <div class="link-preview__host">
+          <span class="link-preview__scheme"><%= @destination_uri.scheme %>://</span><strong><%= @destination_uri.host %></strong>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="link-preview__field">
+      <span class="link-preview__label">Full destination URL</span>
+      <div class="link-preview__destination"><%= @url.to %></div>
+    </div>
+
+    <%# The note and tags are for the team, visitors without an account only
+        see where the link leads. %>
+    <% if current_user && @url.note.present? %>
+      <div class="link-preview__field">
+        <span class="link-preview__label">Note</span>
+        <p class="link-preview__note"><%= @url.note %></p>
+      </div>
+    <% end %>
+
+    <% if current_user && @url.tag_names.any? %>
+      <div class="link-preview__field">
+        <span class="link-preview__label">Tags</span>
+        <div class="url-tags">
+          <% @url.tag_names.each do |tag_name| %>
+            <span class="url-tag"><%= tag_name %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @url.created_at.present? %>
+      <div class="link-preview__meta">
+        Created <%= @url.created_at.strftime("%Y-%m-%d") %>
+      </div>
+    <% end %>
+
+    <div class="link-preview__actions">
+      <% if @destination_uri.is_a?(URI::HTTP) %>
+        <%= link_to "Continue to destination",
+              @destination_uri.to_s,
+              class: "link-preview__continue",
+              rel: "noopener noreferrer" %>
+      <% end %>
+      <% if current_user %>
+        <%= link_to "Back to links", urls_path, class: "link-preview__secondary" %>
+      <% end %>
+    </div>
+  </div>
+</div>

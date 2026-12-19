@@ -14,7 +14,11 @@
     <h2 id="link-details-title-<%= url.id %>">
       <%= can?(:share, url) ? "Share edit access to" : "Details for" %> "<%= url.shortened %>"
     </h2>
-    <p><%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %></p>
+    <p class="link_details__links">
+      <%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %>
+      <span class="link_details__sep" aria-hidden="true">·</span>
+      <%= link_to "Preview page", preview_shortened_url(url.shortened), target: "_blank", rel: "noopener" %>
+    </p>
   </div>
 
   <%= render "urls/sharing_feedback", url: url, message: modal_error, type: :error %>

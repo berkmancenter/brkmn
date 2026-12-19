@@ -87,6 +87,10 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
+  # Public link preview (/preview/<code> or /<code>+). Must stay above the
+  # catch-all redirector route.
+  get "/preview/:id" => "redirector#preview", as: :preview_shortened, id: /.+/
+
   # So anything that doesn't match the routes above goes to the redirector
   # controller. Keep this route last, it matches every path.
   get '/:id' => 'redirector#index', as: :shortened, id: /.*/
