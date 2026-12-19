@@ -2,7 +2,12 @@
 <% from_bookmarklet = local_assigns[:from_bookmarklet] %>
 <% has_optional_data = form_url.title.present? || form_url.note.present? || form_url.tag_list.present? || form_url.errors[:title].any? || form_url.errors[:note].any? || form_url.errors[:tags].any? %>
 <div id="add_url_form" class="add-form">
-  <h4 class="is-size-4">Shorten a URL</h4>
+  <div class="add-form__heading">
+    <h4 class="is-size-4">Shorten a URL</h4>
+    <% unless from_bookmarklet %>
+      <%= link_to "Bulk import", bulk_urls_path, class: "add-form__bulk-link" %>
+    <% end %>
+  </div>
 
   <% if local_assigns[:notice].present? %>
     <div class="message" id="notice" role="status"><%= notice %></div>

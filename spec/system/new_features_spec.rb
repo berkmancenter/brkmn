@@ -70,5 +70,30 @@ RSpec.describe "Extended application features", type: :system do
     expect(page).to have_text("#{colleague.email} is now the owner of this link.")
     expect(url.reload.user).to eq(colleague)
   end
+
+  it "supports list filters, bulk import, and public link previews" do
+    create(:url, user: owner, shortened: "tagged-item", to: "https://example.org/tagged", title: "Tagged Item", tag_list: "events", clicks: 5)
+    create(:url, user: owner, shortened: nil, to: "https://example.org/unused", clicks: 0)
+
+    sign_in(owner)
+    visit urls_path
+
+    select "events", from: "Tag"
+    click_button "Apply filters"
+    expect(page).to have_link("tagged-item")
+    expect(page).to have_no_link("https://example.org/unused")
+
+    click_link "Bulk import"
+    fill_in "Or paste URLs / CSV lines", with: "to,shortened,title\nhttps://example.org/b1,bulk-sys-1,Bulk One\n"
+    click_button "Import URLs"
+    expect(page).to have_text("Imported 1 link")
+    expect(page).to have_link(href: %r{/bulk-sys-1\z})
+
+    visit "/tagged-item+"
+    expect(page).to have_text("Link preview")
+    expect(page).to have_text("example.org")
+    expect(page).to have_text("Tagged Item")
+    expect(page).to have_link("Continue to destination", href: "https://example.org/tagged")
+  end
 end
 # rubocop:enable Metrics/BlockLength

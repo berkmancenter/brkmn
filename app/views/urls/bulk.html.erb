@@ -1,0 +1,96 @@
+<div class="bulk-import">
+  <div class="bulk-import__header">
+    <h4 class="is-size-4">Bulk import URLs</h4>
+    <%= link_to "← Back to links", urls_path, class: "bulk-import__back" %>
+  </div>
+
+  <div class="bulk-import__box">
+    <p>
+      Create up to <%= BulkUrlImporter::MAX_ITEMS %> short links at once. Upload a CSV file or paste URLs below.
+      Columns supported: <code>to,shortened,title,note,tags</code> (or just one destination URL per line).
+      Leave <code>shortened</code> blank to auto-generate a code.
+    </p>
+    <p>
+      <%= link_to "Download sample CSV template", bulk_template_urls_path, data: {turbo: false} %>
+    </p>
+
+    <% if @bulk_result && !@bulk_result.valid? %>
+      <div class="message" id="error" role="alert"><%= @bulk_result.error %></div>
+    <% end %>
+
+    <%= form_with url: bulk_urls_path, method: :post, multipart: true, class: "bulk-import__form", data: {turbo: false} do |f| %>
+      <div class="bulk-import__field">
+        <%= f.label :csv_file, "Upload CSV file" %>
+        <%= f.file_field :csv_file, accept: ".csv,.txt,text/csv,text/plain" %>
+      </div>
+
+      <div class="bulk-import__field">
+        <%= f.label :csv_text, "Or paste URLs / CSV lines" %>
+        <%= f.text_area :csv_text,
+              value: @csv_text,
+              rows: 8,
+              placeholder: "to,shortened,title,note,tags\nhttps://example.org/schedule,conf-2026,Schedule,Main hall,\"events, conference\"\nhttps://example.org/survey" %>
+      </div>
+
+      <div>
+        <%= f.submit "Import URLs" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @bulk_result&.valid? %>
+    <div class="bulk-import__results">
+      <div class="message" id="<%= @bulk_result.failed_count.zero? ? "notice" : "alert" %>" role="status">
+        Imported <%= pluralize(@bulk_result.created_count, "link") %>
+        <% if @bulk_result.failed_count.positive? %>
+          (<%= pluralize(@bulk_result.failed_count, "row") %> failed).
+        <% end %>
+      </div>
+
+      <div class="api-tokens__table-wrapper">
+        <table class="api-tokens__table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Status</th>
+              <th>Short URL</th>
+              <th>Destination</th>
+              <th>Details / Errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @bulk_result.items.each do |item| %>
+              <tr>
+                <td><%= item.row %></td>
+                <td>
+                  <% if item.created? %>
+                    <span class="api-token-status api-token-status--active">Created</span>
+                  <% else %>
+                    <span class="api-token-status api-token-status--revoked">Error</span>
+                  <% end %>
+                </td>
+                <td>
+                  <% if item.created? %>
+                    <%= link_to shortened_url(item.url.shortened), shortened_url(item.url.shortened), target: "_blank", rel: "noopener" %>
+                  <% else %>
+                    <%= item.input[:shortened].presence || "—" %>
+                  <% end %>
+                </td>
+                <td class="bulk-import__dest"><%= item.created? ? item.url.to : item.input[:to] %></td>
+                <td>
+                  <% if item.created? %>
+                    <%= [item.url.title, item.url.tag_names.join(", ")].reject(&:blank?).join(" · ").presence || "OK" %>
+                  <% else %>
+                    <span class="bulk-import__error">
+                      <%= item.errors.map { |k, msgs| k == :base ? msgs.join(", ") : "#{k.to_s.humanize} #{msgs.join(", ")}" }.join("; ") %>
+                    </span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -16,6 +16,9 @@ Rails.application.routes.draw do
       get "bookmarklet"
       get "search"
       get "check_shortcode"
+      get "bulk"
+      post "bulk", action: :bulk_create
+      get "bulk_template"
     end
     member do
       get :details

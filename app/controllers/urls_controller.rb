@@ -47,6 +47,26 @@ class UrlsController < ApplicationController
     end
   end
 
+  def bulk
+    @page_title = "Bulk import URLs - #{REDIRECT_DOMAIN}"
+    @csv_text = ""
+  end
+
+  def bulk_create
+    @page_title = "Bulk import URLs - #{REDIRECT_DOMAIN}"
+    @csv_text = bulk_input_text
+    @bulk_result = BulkUrlImporter.import_csv(@csv_text, user: current_user)
+    status = @bulk_result.valid? ? :ok : :unprocessable_content
+    render :bulk, status: status
+  end
+
+  def bulk_template
+    send_data BulkUrlImporter.sample_csv,
+      type: "text/csv; charset=utf-8",
+      disposition: "attachment",
+      filename: "brkmn-bulk-template.csv"
+  end
+
   def create
     @url = Url.new(create_url_params.merge(user: current_user))
     saved = save_url
@@ -210,6 +230,12 @@ class UrlsController < ApplicationController
     disposition = params[:download].present? ? "attachment" : "inline"
     svg = ShortUrlQrCode.svg(shortened_url(url.shortened))
     send_data svg, type: "image/svg+xml", disposition: disposition, filename: ShortUrlQrCode.filename(url, format: :svg)
+  end
+
+  # The text goes back into the form, so an upload is turned into UTF-8 here.
+  def bulk_input_text
+    text = params[:csv_file].respond_to?(:read) ? params[:csv_file].read : params[:csv_text]
+    BulkUrlImporter.normalize_text(text)
   end
 
   def shortcode_unavailable_payload(message)

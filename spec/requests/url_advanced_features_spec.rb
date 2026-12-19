@@ -198,7 +198,41 @@ RSpec.describe "URL advanced web features", type: :request do
     end
   end
 
-  describe "list filters" do
+  describe "bulk CSV import and list filters" do
+    it "imports CSV lines and serves the sample template" do
+      get bulk_template_urls_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("to,shortened,title,note,tags")
+
+      post bulk_urls_path, params: {csv_text: "to,shortened,tags\nhttps://example.org/a,bulk-a,events\n"}
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Imported 1 link")
+      expect(Url.find_by!(shortened: "bulk-a").tag_names).to eq(["events"])
+    end
+
+    it "imports an uploaded CSV file and keeps its accents" do
+      csv = "\uFEFFto,shortened,title\nhttps://example.org/upload,upload-row,Café Zürich\n"
+      upload = Rack::Test::UploadedFile.new(StringIO.new(csv), "text/csv", original_filename: "links.csv")
+
+      post bulk_urls_path, params: {csv_file: upload}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Imported 1 link")
+      expect(Url.find_by!(shortened: "upload-row").title).to eq("Café Zürich")
+    end
+
+    it "shows an error for empty input and a broken CSV" do
+      post bulk_urls_path, params: {csv_text: "  \n "}
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Provide at least one URL to import.")
+
+      post bulk_urls_path, params: {csv_text: "to,title\n\"https://example.org/a,unclosed\n"}
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Could not read CSV")
+
+      expect(Url.count).to eq(0)
+    end
+
     it "filters the index by tag, clicks, code type, and ownership" do
       tagged = create(:url, user: user, shortened: "tagged-hit", clicks: 4, tag_list: "research")
       unused = create(:url, user: user, shortened: nil, clicks: 0)

@@ -3,6 +3,25 @@
 @use 'mixins' as *;
 
 // Creation form enhancements
+.add-form__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.add-form__bulk-link {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: map.get($colors, secondary);
+  padding-right: 0.5rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .add-form__primary-row,
 .add-form__shortcode-row {
   display: flex;
@@ -609,6 +628,76 @@
 
 .link-preview__secondary {
   color: map.get($colors, secondary);
+}
+
+// Bulk import page
+.bulk-import {
+  @include header;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bulk-import__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bulk-import__back {
+  color: map.get($colors, secondary);
+  font-weight: bold;
+}
+
+.bulk-import__box {
+  @include box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bulk-import__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+
+  input[type="submit"] {
+    align-self: flex-start;
+  }
+}
+
+.bulk-import__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  textarea {
+    width: 100%;
+    padding: 0.65rem;
+    border: 1px solid map.get($colors, light-border);
+    background-color: #fff;
+    font-family: monospace;
+    font-size: 0.9rem;
+    @include rounded-corners(0.5rem);
+  }
+}
+
+.bulk-import__results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bulk-import__dest {
+  max-width: 26rem;
+  overflow-wrap: anywhere;
+}
+
+.bulk-import__error {
+  color: #c40b0b;
+  font-size: 0.85rem;
 }
 
 // Site settings
