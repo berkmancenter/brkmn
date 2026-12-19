@@ -65,10 +65,31 @@ class Url < ApplicationRecord
       url_collaborators.any? { |collaboration| collaboration.user_id == candidate.id }
   end
 
+  # The savepoint keeps an outer transaction (ownership transfer) usable when
+  # the insert hits the unique index.
   def grant_edit_access_to(collaborator, granted_by:)
-    url_collaborators.create_with(granted_by: granted_by).find_or_create_by!(user: collaborator)
+    UrlCollaborator.transaction(requires_new: true) do
+      url_collaborators.create_with(granted_by: granted_by).find_or_create_by!(user: collaborator)
+    end
   rescue ActiveRecord::RecordNotUnique
     url_collaborators.find_by!(user: collaborator)
+  end
+
+  def transfer_ownership_to!(new_owner, by:, keep_previous_owner_as_editor: true)
+    raise ArgumentError, "New owner must be present" if new_owner.blank?
+
+    previous_owner = user
+    transaction do
+      url_collaborators.where(user_id: new_owner.id).destroy_all
+      url_access_requests.pending.where(user_id: new_owner.id).find_each do |request|
+        request.resolve!(:approved, by: by)
+      end
+      update!(user: new_owner)
+      if keep_previous_owner_as_editor && previous_owner.present? && previous_owner != new_owner
+        grant_edit_access_to(previous_owner, granted_by: by)
+      end
+    end
+    previous_owner
   end
 
   def update_with_editor(attributes, editor:)

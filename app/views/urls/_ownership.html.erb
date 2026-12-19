@@ -1,0 +1,29 @@
+<div id="<%= dom_id(url, :ownership) %>">
+  <% if can?(:transfer_ownership, url) %>
+    <section class="link_details__section link_details__ownership">
+      <h3><%= url.user.present? ? "Transfer ownership" : "Assign owner" %></h3>
+      <% email_id = "transfer_owner_email_#{url.id}" %>
+      <% confirm_msg = url.user.present? ? "Transfer ownership of “#{url.shortened}” to this user?" : "Assign “#{url.shortened}” to this user?" %>
+      <%= form_with url: url_ownership_path(url),
+            method: :patch,
+            class: "link_details__ownership_form",
+            data: {turbo_confirm: confirm_msg} do |form| %>
+        <div class="link_details__share_form">
+          <%= form.label :email, "New owner email", for: email_id, class: "link_details__visually_hidden" %>
+          <%= form.email_field :email,
+                id: email_id,
+                placeholder: "New owner email address",
+                required: true,
+                autocomplete: "email" %>
+          <%= form.submit(url.user.present? ? "Transfer" : "Assign") %>
+        </div>
+        <% if url.user.present? %>
+          <label class="link_details__checkbox">
+            <%= form.check_box :keep_previous_owner_as_editor, {checked: true}, "1", "0" %>
+            <span>Keep current owner as editor</span>
+          </label>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

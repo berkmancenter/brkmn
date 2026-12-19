@@ -16,5 +16,6 @@ class Ability
     can :destroy, Url, user_id: user.id
     can :qr, Url, user_id: user.id
     can :share, Url, user_id: user.id
+    can :transfer_ownership, Url, user_id: user.id
   end
 end

@@ -43,8 +43,81 @@ RSpec.describe "URL advanced web features", type: :request do
     end
   end
 
-  describe "destination revert" do
+  describe "ownership transfer and destination revert" do
     let(:url) { create(:url, user: user, to: "https://example.org/v1") }
+
+    it "transfers ownership and notifies the new owner" do
+      expect do
+        patch url_ownership_path(url),
+          params: {email: other_user.email, keep_previous_owner_as_editor: "1"}
+      end.to have_enqueued_mail(UrlCollaboratorMailer, :ownership_transfer_notification)
+
+      expect(url.reload.user).to eq(other_user)
+      expect(url.collaborators).to include(user)
+    end
+
+    it "makes an editor without an email address the owner by user id" do
+      UrlCollaborator.create!(url: url, user: other_user, granted_by: user)
+      other_user.update_columns(email: nil)
+
+      patch url_ownership_path(url), params: {user_id: other_user.id, keep_previous_owner_as_editor: "1"}
+
+      expect(url.reload.user).to eq(other_user)
+      expect(url.collaborators).to include(user)
+    end
+
+    it "doesn't transfer by user id to someone who is not an editor" do
+      patch url_ownership_path(url), params: {user_id: other_user.id}, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("no longer an editor")
+      expect(url.reload.user).to eq(user)
+    end
+
+    it "shows an error instead of crashing when the link can't be saved" do
+      # An old link saved before destinations were validated.
+      url.update_columns(to: "ftp://example.org/file")
+
+      patch url_ownership_path(url), params: {email: other_user.email}, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Ownership could not be transferred")
+      expect(url.reload.user).to eq(user)
+    end
+
+    it "reports an unknown email and the current owner" do
+      patch url_ownership_path(url), params: {email: "nobody@example.org"}, headers: turbo_stream
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("No user was found with that email address.")
+
+      patch url_ownership_path(url), params: {email: user.email}, headers: turbo_stream
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("That user already owns this link.")
+
+      expect(url.reload.user).to eq(user)
+    end
+
+    it "keeps the dialog open for a superadmin, who can still transfer the link" do
+      user.update!(superadmin: true)
+      someone_elses = create(:url, user: other_user)
+      new_owner = create(:user)
+
+      patch url_ownership_path(someone_elses), params: {email: new_owner.email}, headers: turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(target="ownership_url_#{someone_elses.id}"))
+      expect(someone_elses.reload.user).to eq(new_owner)
+    end
+
+    it "doesn't let an editor transfer ownership" do
+      someone_elses = create(:url, user: other_user)
+      UrlCollaborator.create!(url: someone_elses, user: user, granted_by: other_user)
+
+      expect do
+        patch url_ownership_path(someone_elses), params: {email: user.email}
+      end.to raise_error(CanCan::AccessDenied)
+      expect(someone_elses.reload.user).to eq(other_user)
+    end
 
     it "doesn't let someone who can't edit the link revert it" do
       someone_elses = create(:url, user: other_user, to: "https://example.org/v1")

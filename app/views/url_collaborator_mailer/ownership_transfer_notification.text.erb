@@ -1,0 +1,10 @@
+Link ownership transferred
+
+You are now the owner of the short link <%= @url.shortened %>.
+
+Destination: <%= @url.to %>
+<% if @previous_owner.present? %>
+Previous owner: <%= @previous_owner.email || @previous_owner.username %>
+<% end %>
+
+Manage your links: <%= @urls_url %>

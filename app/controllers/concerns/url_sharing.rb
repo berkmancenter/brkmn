@@ -7,6 +7,7 @@ module UrlSharing
     access_request_footer: :url_access_requests,
     access_requests: :url_access_requests,
     people_with_access: :url_collaborators,
+    ownership: :user,
     revisions: :url_revisions
   }.freeze
 

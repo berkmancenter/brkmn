@@ -151,6 +151,31 @@
   }
 }
 
+// Pending access requests badge on the share button
+.shortened-actions__details {
+  position: relative;
+}
+
+.link_details_button {
+  position: relative;
+}
+
+.link_details_badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.35rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background-color: map.get($colors, primary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: bold;
+  line-height: 1.05rem;
+  text-align: center;
+}
+
 // Details & edit dialog extensions
 .link_details__meta_title {
   font-weight: bold;
@@ -161,6 +186,37 @@
   color: #555;
   font-size: 0.9rem;
   margin-bottom: 0.35rem;
+}
+
+.link_details__person_actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  form {
+    display: block;
+  }
+}
+
+.link_details__button--small {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.link_details__ownership_form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.link_details__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: normal;
+  color: map.get($colors, text);
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .link_edit__fields textarea {

@@ -61,6 +61,7 @@
 
   <% if url.editable_by?(current_user) %>
     <%= render "urls/people_with_access", url: url %>
+    <%= render "urls/ownership", url: url %>
 
     <% if url.last_edited_at.present? %>
       <section class="link_details__section link_details__activity">

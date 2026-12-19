@@ -84,6 +84,42 @@ RSpec.describe "Url extended model behavior", type: :model do
     end
   end
 
+  describe "ownership transfer" do
+    it "transfers ownership, removes new owner from collaborators, and keeps previous owner as editor" do
+      url = create(:url, user: owner)
+      UrlCollaborator.create!(url: url, user: editor, granted_by: owner)
+
+      previous = url.transfer_ownership_to!(editor, by: owner, keep_previous_owner_as_editor: true)
+
+      expect(previous).to eq(owner)
+      expect(url.reload.user).to eq(editor)
+      expect(url.collaborators).to contain_exactly(owner)
+    end
+
+    it "approves a pending access request from the new owner during transfer" do
+      url = create(:url, user: owner)
+      requester = create(:user)
+      pending_request = UrlAccessRequest.create!(url: url, user: requester)
+
+      url.transfer_ownership_to!(requester, by: owner, keep_previous_owner_as_editor: false)
+
+      expect(url.reload.user).to eq(requester)
+      expect(url.collaborators).to be_empty
+      expect(pending_request.reload).to be_approved
+    end
+
+    it "transfers a link whose domain was blocked after it was saved" do
+      url = create(:url, user: owner, to: "https://example.com/old-page")
+      AppSetting.current.update!(allowed_domains: "harvard.edu")
+
+      url.transfer_ownership_to!(editor, by: owner)
+
+      expect(url.reload.user).to eq(editor)
+      expect(url.update(title: "Still editable")).to be(true)
+      expect(url.update(to: "https://example.com/new-page")).to be(false)
+    end
+  end
+
   describe "configurable site rules" do
     it "enforces configurable reserved shortcodes, domain blocklist/allowlist, and case-insensitive mode" do
       AppSetting.current.update!(

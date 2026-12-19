@@ -19,6 +19,17 @@ class UrlCollaboratorMailer < ApplicationMailer
     )
   end
 
+  def ownership_transfer_notification
+    @previous_owner = params[:previous_owner]
+    @transferred_by = params[:transferred_by]
+    @urls_url = urls_url
+
+    mail(
+      to: @user.email,
+      subject: "You are now the owner of #{@url.shortened}"
+    )
+  end
+
   private
 
   def set_url_and_user

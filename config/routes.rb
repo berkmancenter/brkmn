@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   resources :urls do
     resources :collaborators, only: %i[create destroy], controller: "url_collaborators"
     resources :access_requests, only: %i[create update], controller: "url_access_requests"
+    resource :ownership, only: %i[update], controller: "url_ownership"
     resources :revisions, only: [], controller: "url_revisions" do
       post :revert, on: :member
     end

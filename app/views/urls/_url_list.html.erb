@@ -1,5 +1,6 @@
 <%# changed: drawn again after an edit or create, CSS highlights it for a moment %>
 <% row_changed = local_assigns[:changed] || (local_assigns[:changed_id].present? && url_list.id == local_assigns[:changed_id]) %>
+<% pending_requests_count = can?(:share, url_list) ? url_list.url_access_requests.count(&:pending?) : 0 %>
 <tr id="<%= dom_id(url_list, :row) %>" class="<%= class_names("url-row", "url-row--changed": row_changed) %>">
   <td class="shortened">
     <div>
@@ -65,7 +66,7 @@
           </div>
         <% end %>
 
-        <div>
+        <div class="shortened-actions__details">
           <button
             type="button"
             class="link_details_button"
@@ -73,6 +74,11 @@
             aria-label="View sharing and link details for <%= url_list.shortened %>"
             data-action="url-details#open">
             <%= image_tag("share.svg", alt: "") %>
+            <% if pending_requests_count.positive? %>
+              <span class="link_details_badge" title="<%= pluralize(pending_requests_count, "pending access request") %>">
+                <%= pending_requests_count %>
+              </span>
+            <% end %>
           </button>
           <%= render "urls/details_dialog", url: url_list %>
         </div>

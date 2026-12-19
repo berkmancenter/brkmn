@@ -1,0 +1,14 @@
+<h1>Link ownership transferred</h1>
+
+<p>
+  You are now the owner of the short link
+  <strong><%= @url.shortened %></strong>.
+</p>
+
+<p>Destination: <%= @url.to %></p>
+
+<% if @previous_owner.present? %>
+  <p>Previous owner: <%= @previous_owner.email || @previous_owner.username %></p>
+<% end %>
+
+<p><a href="<%= @urls_url %>">Manage your links</a></p>
