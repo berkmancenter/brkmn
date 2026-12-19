@@ -700,7 +700,45 @@
   font-size: 0.85rem;
 }
 
-// Site settings
+// Admin users & site settings
+.admin-users__reassign {
+  display: inline-block;
+  margin-top: 0.25rem;
+
+  summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: map.get($colors, secondary);
+  }
+}
+
+.admin-users__reassign-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+
+  input[type="email"] {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.85rem;
+    min-width: 13rem;
+  }
+}
+
+.admin-users__orphans {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.admin-users__orphan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .admin-settings__form {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,191 @@
+<div class="api-tokens admin-users">
+  <%= render "shared/settings_tabs", active_tab: :users %>
+
+  <h5 class="is-size-5">Users</h5>
+
+  <div class="api-tokens__box">
+    <%= form_with url: admin_users_path, method: :get, class: "api-tokens__filters", data: {turbo_action: "advance"} do |f| %>
+      <div class="api-tokens__field">
+        <%= f.label :q, "Search" %>
+        <%= f.text_field :q, value: @filters[:q], placeholder: "Email or username" %>
+      </div>
+      <div class="api-tokens__field">
+        <%= f.label :role, "Account type" %>
+        <%= f.select :role,
+              [
+                ["All accounts", ""],
+                ["Superadmins", "superadmin"],
+                ["Regular users", "regular"],
+                ["External (API-only)", "external"]
+              ],
+              selected: @filters[:role] %>
+      </div>
+      <div class="api-tokens__field">
+        <%= f.label :status, "Status" %>
+        <%= f.select :status,
+              [
+                ["Any status", ""],
+                ["Locked", "locked"],
+                ["Unconfirmed", "unconfirmed"]
+              ],
+              selected: @filters[:status] %>
+      </div>
+      <div class="api-tokens__filter-actions">
+        <%= f.submit "Filter", name: nil %>
+        <%= link_to "Clear", admin_users_path %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @users.any? %>
+    <div class="api-tokens__table-wrapper">
+      <table class="api-tokens__table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role &amp; status</th>
+            <th>Links</th>
+            <th>Active tokens</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <% owned_count = @url_counts[user.id] || 0 %>
+            <% active_tokens = @token_counts[user.id] || 0 %>
+            <tr id="<%= dom_id(user) %>">
+              <td>
+                <div><strong><%= user_email_address(user) %></strong></div>
+                <% if user.username.present? && user.username != user.email %>
+                  <div class="api-tokens__detail"><%= user.username %></div>
+                <% end %>
+              </td>
+              <td>
+                <% if user.superadmin? %>
+                  <span class="api-token-status api-token-status--active">Superadmin</span>
+                <% elsif user.api_only? %>
+                  <span class="api-tokens__badge">External (API-only)</span>
+                <% else %>
+                  <span class="api-tokens__detail">User</span>
+                <% end %>
+
+                <% if user.locked? %>
+                  <span class="api-token-status api-token-status--revoked">Locked</span>
+                <% end %>
+                <% if user.unconfirmed? %>
+                  <span class="api-token-status api-token-status--pending">Unconfirmed</span>
+                <% end %>
+              </td>
+              <td class="api-tokens__nowrap"><%= owned_count %></td>
+              <td class="api-tokens__nowrap"><%= active_tokens %></td>
+              <td class="api-tokens__nowrap"><%= user.created_at&.strftime("%Y-%m-%d") || "—" %></td>
+              <td class="api-tokens__actions">
+                <% if user.locked? %>
+                  <%= button_to "Unlock",
+                        unlock_admin_user_path(user),
+                        method: :patch,
+                        class: "api-tokens__button",
+                        data: {turbo_confirm: "Unlock #{user_email_address(user)}?"} %>
+                <% end %>
+
+                <% if user != current_user && !user.api_only? %>
+                  <% toggle_label = user.superadmin? ? "Remove superadmin" : "Make superadmin" %>
+                  <% toggle_confirm = user.superadmin? ? "Remove superadmin role from #{user_email_address(user)}?" : "Grant superadmin privileges to #{user_email_address(user)}?" %>
+                  <%= button_to toggle_label,
+                        toggle_superadmin_admin_user_path(user),
+                        method: :patch,
+                        class: class_names("api-tokens__button", "api-tokens__button--danger": user.superadmin?),
+                        data: {turbo_confirm: toggle_confirm} %>
+                <% end %>
+
+                <% if owned_count.positive? %>
+                  <details class="admin-users__reassign">
+                    <summary>Reassign links (<%= owned_count %>)</summary>
+                    <%= form_with url: reassign_urls_admin_user_path(user),
+                          method: :post,
+                          class: "admin-users__reassign-form",
+                          data: {turbo_confirm: "Reassign all #{pluralize(owned_count, "link")} owned by #{user_email_address(user)}?"} do |f| %>
+                      <%= f.email_field :target_email,
+                            placeholder: "New owner email",
+                            required: true,
+                            aria: {label: "New owner email for #{user_email_address(user)}'s links"} %>
+                      <%= f.submit "Reassign all", class: "api-tokens__button" %>
+                    <% end %>
+                  </details>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%= will_paginate @users %>
+  <% else %>
+    <div class="api-tokens__box">No users match these filters.</div>
+  <% end %>
+
+  <section class="admin-users__orphans" id="orphaned_links">
+    <h5 class="is-size-5">Orphaned links (<%= @orphaned_count %>)</h5>
+
+    <% if @orphaned_count.positive? %>
+      <div class="api-tokens__box">
+        <p>
+          These links currently have no owner (for example, legacy links or links whose owner account was deleted).
+          Select specific links below or leave all unchecked to reassign every orphaned link at once.
+          <%= link_to "View in link list", urls_path(ownership: "orphaned") %>.
+        </p>
+
+        <%= form_with url: reassign_orphaned_urls_admin_users_path,
+              method: :post,
+              class: "admin-users__orphan-form",
+              data: {turbo_confirm: "Assign the selected (or all) orphaned links to this user?"} do |f| %>
+          <div class="api-tokens__fields">
+            <div class="api-tokens__field api-tokens__field--wide">
+              <%= f.label :target_email, "Assign orphaned links to", for: "orphan_target_email" %>
+              <%= f.email_field :target_email,
+                    id: "orphan_target_email",
+                    placeholder: "Target user email address",
+                    required: true %>
+            </div>
+            <div class="api-tokens__filter-actions">
+              <%= f.submit "Assign orphaned links" %>
+            </div>
+          </div>
+
+          <div class="api-tokens__table-wrapper">
+            <table class="api-tokens__table">
+              <thead>
+                <tr>
+                  <th>Select</th>
+                  <th>Short code</th>
+                  <th>Destination</th>
+                  <th>Clicks</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @orphaned_urls.each do |url| %>
+                  <tr>
+                    <td>
+                      <%= check_box_tag "url_ids[]", url.id, false, id: "orphan_url_#{url.id}" %>
+                    </td>
+                    <td>
+                      <%= link_to url.shortened, shortened_url(url.shortened), target: "_blank", rel: "noopener" %>
+                    </td>
+                    <td class="bulk-import__dest"><%= url.to %></td>
+                    <td><%= url.clicks %></td>
+                    <td class="api-tokens__nowrap"><%= url.created_at&.strftime("%Y-%m-%d") || "—" %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="api-tokens__box">There are no orphaned links.</div>
+    <% end %>
+  </section>
+</div>

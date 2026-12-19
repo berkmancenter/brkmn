@@ -73,6 +73,17 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :users, only: %i[index] do
+        member do
+          patch :toggle_superadmin
+          patch :unlock
+          post :reassign_urls
+        end
+        collection do
+          post :reassign_orphaned_urls
+        end
+      end
+
       resource :site_settings, only: %i[show update], controller: "site_settings"
     end
   end

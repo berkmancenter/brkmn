@@ -11,12 +11,16 @@
       <% if current_user.superadmin? %>
         <% all_token_options = active_tab == :all_tokens ? {aria: {current: "page"}} : {} %>
         <% external_user_options = active_tab == :external_users ? {aria: {current: "page"}} : {} %>
+        <% users_options = active_tab == :users ? {aria: {current: "page"}} : {} %>
         <% site_settings_options = active_tab == :site_settings ? {aria: {current: "page"}} : {} %>
         <li class="<%= "is-active" if active_tab == :all_tokens %>">
           <%= link_to "All tokens", admin_api_tokens_path, **all_token_options %>
         </li>
         <li class="<%= "is-active" if active_tab == :external_users %>">
           <%= link_to "External users", new_admin_api_token_path, **external_user_options %>
+        </li>
+        <li class="<%= "is-active" if active_tab == :users %>">
+          <%= link_to "Users", admin_users_path, **users_options %>
         </li>
         <li class="<%= "is-active" if active_tab == :site_settings %>">
           <%= link_to "Site settings", admin_site_settings_path, **site_settings_options %>

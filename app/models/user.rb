@@ -118,6 +118,22 @@ class User < ApplicationRecord
     api_only? ? :api_only : super
   end
 
+  def locked?
+    respond_to?(:access_locked?) ? access_locked? : locked_at.present?
+  end
+
+  def unconfirmed?
+    !api_only? && respond_to?(:confirmed?) && !confirmed?
+  end
+
+  def unlock_account!
+    if respond_to?(:unlock_access!)
+      unlock_access!
+    else
+      update!(locked_at: nil, failed_attempts: 0, unlock_token: nil)
+    end
+  end
+
   # Called on every CAS sign-in. Signing in through SSO proves the person is a
   # member, so an API-only account becomes a regular one.
   def cas_extra_attributes=(extra_attributes)

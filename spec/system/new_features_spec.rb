@@ -95,5 +95,36 @@ RSpec.describe "Extended application features", type: :system do
     expect(page).to have_text("Tagged Item")
     expect(page).to have_link("Continue to destination", href: "https://example.org/tagged")
   end
+
+  it "lets a superadmin manage users, unlock accounts, reassign orphans, and configure site settings" do
+    locked = create(:user, confirmed_at: Time.current, locked_at: 5.minutes.ago, failed_attempts: 10)
+    orphan = create(:url, user: nil, shortened: "legacy-orphan")
+
+    sign_in(admin)
+    visit admin_users_path
+
+    within "#user_#{locked.id}" do
+      expect(page).to have_text("Locked")
+      accept_confirm("Unlock #{locked.email}?") { click_button "Unlock" }
+    end
+    expect(page).to have_text("Account for #{locked.email} was unlocked.")
+
+    within "#orphaned_links" do
+      expect(page).to have_text("legacy-orphan")
+      fill_in "Assign orphaned links to", with: owner.email
+      accept_confirm { click_button "Assign orphaned links" }
+    end
+    expect(page).to have_text("Assigned 1 orphaned link to #{owner.email}.")
+    expect(orphan.reload.user).to eq(owner)
+
+    click_link "Site settings"
+    fill_in "Blocked destination domains", with: "spam.example"
+    check "Case-insensitive shortcode matching"
+    click_button "Save settings"
+
+    expect(page).to have_text("Site settings were saved.")
+    expect(AppSetting.current.blocked_domains_list).to eq(["spam.example"])
+    expect(AppSetting.current.case_insensitive_shortcodes?).to be(true)
+  end
 end
 # rubocop:enable Metrics/BlockLength
