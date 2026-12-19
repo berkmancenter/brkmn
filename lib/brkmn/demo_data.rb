@@ -72,6 +72,8 @@ module Brkmn
         reset_sharing
         load_shares
         load_access_requests
+        load_revisions
+        load_click_analytics
         api_tokens.load(@users)
       end
       self
@@ -144,8 +146,13 @@ module Brkmn
     def save_link(url, link)
       url.assign_attributes(
         to: link[:to],
+        title: link[:title],
+        note: link[:note],
+        tag_names: Array(link[:tags]),
         user: @users[link[:owner]&.to_sym],
         clicks: link[:clicks],
+        bot_clicks: link[:bot_clicks] || 0,
+        last_clicked_at: link[:last_clicked] && ago(link[:last_clicked]),
         created_at: ago(link[:created]),
         last_edited_by: @users[link[:edited_by]&.to_sym],
         last_edited_at: link[:edited] && ago(link[:edited])
@@ -196,8 +203,28 @@ module Brkmn
     # Only sharing between demo users on demo links, a real user's request
     # for a demo link stays.
     def reset_sharing
-      UrlCollaborator.where(url_id: demo_urls.select(:id), user_id: @demo_user_ids).delete_all
-      UrlAccessRequest.where(url_id: demo_urls.select(:id), user_id: @demo_user_ids).delete_all
+      demo_url_ids = demo_urls.select(:id)
+      UrlCollaborator.where(url_id: demo_url_ids, user_id: @demo_user_ids).delete_all
+      UrlAccessRequest.where(url_id: demo_url_ids, user_id: @demo_user_ids).delete_all
+      UrlRevision.where(url_id: demo_url_ids).delete_all
+      UrlDailyClick.where(url_id: demo_url_ids).delete_all
+      UrlReferrerClick.where(url_id: demo_url_ids).delete_all
+    end
+
+    def load_revisions
+      Array(@data[:revisions]).each do |revision|
+        url = @links[revision[:code]] or next
+        url.url_revisions.create!(
+          previous_to: revision[:previous_to],
+          new_to: revision[:new_to],
+          edited_by: @users[revision[:by]&.to_sym],
+          created_at: ago(revision[:created])
+        )
+      end
+    end
+
+    def load_click_analytics
+      DemoClickAnalytics.new(random: @random).load(@links)
     end
 
     def load_shares

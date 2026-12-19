@@ -48,51 +48,92 @@ links:
   # Maya, research
   - code: ml-reading-list
     to: https://arxiv.org/list/cs.LG/recent
+    title: Machine Learning Reading List
+    note: Weekly curated papers for the AI governance study group.
+    tags: [research, ai-ethics]
     owner: maya
     clicks: 842
+    bot_clicks: 64
+    last_clicked: 3 hours
     created: 210 days
   - code: lab-handbook
     to: https://docs.example.org/research-lab/handbook#onboarding
+    title: Research Lab Onboarding Handbook
+    note: Policies, VPN setup, and lab guidelines for new fellows.
+    tags: [research, onboarding]
     owner: maya
     clicks: 391
+    bot_clicks: 22
+    last_clicked: 1 day
     created: 400 days
   - code: spring-symposium
     to: "https://events.example.org/2026/spring-symposium?utm_source=brkmn&utm_medium=shortlink"
+    title: Spring Symposium 2026
+    note: Public registration and full schedule for the annual symposium.
+    tags: [events, symposium, spring-2026]
     owner: maya
     clicks: 2314
+    bot_clicks: 189
+    last_clicked: 25 minutes
     created: 60 days
     edited_by: jonas
     edited: 3 days
   - code: board-minutes
     to: https://drive.example.org/folders/board-minutes
+    title: Advisory Board Minutes
+    note: Internal folder with quarterly meeting notes.
+    tags: [governance, internal]
     owner: maya
     clicks: 57
+    bot_clicks: 3
+    last_clicked: 4 days
     created: 30 days
   - code: data-policy
     to: https://en.wikipedia.org/wiki/General_Data_Protection_Regulation
+    title: Data Protection Reference
+    tags: [research, privacy]
     owner: maya
     clicks: 1203
+    bot_clicks: 95
+    last_clicked: 6 hours
     created: 500 days
   - code: survey
     to: https://forms.example.org/r/community-survey
+    title: Annual Community Survey
+    note: Open through the end of the month; shared in the newsletter and Slack.
+    tags: [research, community]
     owner: maya
     clicks: 4410
+    bot_clicks: 312
+    last_clicked: 12 minutes
     created: 14 days
   - code: rfc9110
     to: https://www.rfc-editor.org/rfc/rfc9110.html
+    title: HTTP Semantics (RFC 9110)
+    tags: [standards]
     owner: maya
     clicks: 77
+    bot_clicks: 8
+    last_clicked: 9 days
     created: 300 days
   - code: paper-draft
     to: https://writing.example.org/project/platform-governance-draft
+    title: Platform Governance Working Paper
+    note: Living draft for co-author comments before submission.
+    tags: [research, publications]
     owner: maya
     clicks: 12
+    bot_clicks: 2
+    last_clicked: 5 hours
     created: 5 days
     edited_by: maya
     edited: 1 day
   - to: "https://scholar.google.com/scholar?q=platform+governance"
+    tags: [research]
     owner: maya
     clicks: 33
+    bot_clicks: 4
+    last_clicked: 12 days
     created: 90 days
   # A URL inside the URL, kept as it is.
   - code: wayback-copy
@@ -103,11 +144,17 @@ links:
   # A long destination, to see how the table handles it.
   - code: transparency-reports
     to: "https://search.example.org/results?query=content+moderation+transparency+reports&filters=year:2020-2026,type:report,language:en&sort=relevance&page=3"
+    title: Transparency Reports Search
+    tags: [research, publications]
     owner: maya
     clicks: 145
+    bot_clicks: 14
+    last_clicked: 2 days
     created: 75 days
   - code: brand-new
     to: https://www.example.org/news/just-published
+    title: Just Published Announcement
+    tags: [communications]
     owner: maya
     clicks: 0
     created: 10 minutes
@@ -115,31 +162,54 @@ links:
   # Jonas, events
   - code: hackathon-signup
     to: https://forms.example.org/r/hackathon-signup
+    title: Civic Tech Hackathon Registration
+    tags: [events, spring-2026]
     owner: jonas
     clicks: 650
+    bot_clicks: 41
+    last_clicked: 2 hours
     created: 45 days
   - code: retreat
     to: https://events.example.org/2026/retreat/agenda
+    title: Annual Retreat Agenda
+    tags: [events, internal]
     owner: jonas
     clicks: 190
+    bot_clicks: 11
+    last_clicked: 1 day
     created: 20 days
   - code: slides
     to: https://slides.example.org/d/networked-governance-talk
+    title: Networked Governance Keynote Deck
+    tags: [events, publications]
     owner: jonas
     clicks: 88
+    bot_clicks: 9
+    last_clicked: 8 hours
     created: 9 days
   - code: livestream
     to: https://stream.example.org/live/main-hall
+    title: Main Hall Livestream
+    note: Updated before each public talk.
+    tags: [events]
     owner: jonas
     clicks: 1520
+    bot_clicks: 118
+    last_clicked: 40 minutes
     created: 2 days
   - code: rsvp
     to: "https://events.example.org/rsvp?event=fall-lecture&return=https://www.example.org/thanks"
+    title: Fall Lecture RSVP
+    tags: [events]
     owner: jonas
     clicks: 302
+    bot_clicks: 17
+    last_clicked: 3 days
     created: 35 days
   - code: meetup-map
     to: "https://www.openstreetmap.org/#map=17/42.37800/-71.11800"
+    title: Venue Map (Harvard Square)
+    tags: [events]
     owner: jonas
     clicks: 41
     created: 70 days
@@ -147,59 +217,96 @@ links:
   # Priya, communications (the busy ones)
   - code: newsletter
     to: https://newsletter.example.org/issues/42
+    title: Weekly Newsletter — Issue 42
+    note: Primary short link printed on event postcards and email footers.
+    tags: [communications, newsletter]
     owner: priya
     clicks: 12877
+    bot_clicks: 942
+    last_clicked: 5 minutes
     created: 400 days
   - code: press-kit
     to: https://media.example.org/press-kit.zip
+    title: Media & Press Kit
+    note: Logos, bios, and high-res photos for journalists.
+    tags: [communications]
     owner: priya
     clicks: 980
+    bot_clicks: 76
+    last_clicked: 4 hours
     created: 150 days
     edited_by: maya
     edited: 12 days
   - code: annual-report
     to: https://www.example.org/annual-report-2025.pdf
+    title: Annual Report 2025 (PDF)
+    tags: [communications, publications]
     owner: priya
     clicks: 7342
+    bot_clicks: 520
+    last_clicked: 18 minutes
     created: 330 days
   - code: join-us
     to: "https://jobs.example.org/openings?team=communications"
+    title: Open Positions
+    tags: [communications, careers]
     owner: priya
     clicks: 2145
+    bot_clicks: 165
+    last_clicked: 1 hour
     created: 80 days
   - code: podcast
     to: https://podcasts.example.org/show/internet-and-society
+    title: Internet & Society Podcast
+    tags: [communications]
     owner: priya
     clicks: 5520
+    bot_clicks: 401
+    last_clicked: 30 minutes
     created: 600 days
   - code: mastodon
     to: https://mastodon.social/explore
+    title: Mastodon Profile
+    tags: [communications]
     owner: priya
     clicks: 219
     created: 260 days
   - code: donate
     to: https://give.example.org/campaign/spring
+    title: Spring Giving Campaign
+    tags: [communications, spring-2026]
     owner: priya
     clicks: 3301
+    bot_clicks: 214
+    last_clicked: 50 minutes
     created: 100 days
 
   # Ada, admin
   - code: status
     to: https://status.example.org
+    title: Service Status Page
+    tags: [ops]
     owner: admin
     clicks: 15
     created: 700 days
   - code: it-help
     to: https://help.example.org/kb/vpn-setup
+    title: IT Help & VPN Setup
+    tags: [ops, onboarding]
     owner: admin
     clicks: 466
+    bot_clicks: 29
+    last_clicked: 7 hours
     created: 365 days
 
   # Sam
   - code: reading-group
     to: https://en.wikipedia.org/wiki/Internet_governance
+    title: Internet Governance Reading Group
+    tags: [research]
     owner: sam
     clicks: 64
+    last_clicked: 2 days
     created: 25 days
   - to: https://github.com/rails/rails
     owner: sam
@@ -209,16 +316,49 @@ links:
   # Old links without an owner, from before people had accounts.
   - code: home
     to: https://www.example.org/
+    title: Main Website
+    tags: [legacy]
     clicks: 25004
+    bot_clicks: 1840
+    last_clicked: 3 minutes
     created: 3650 days
   - code: wiki
     to: https://en.wikipedia.org/wiki/URL_shortening
+    title: Legacy Wiki
+    tags: [legacy]
     clicks: 1802
+    bot_clicks: 112
+    last_clicked: 5 hours
     created: 2900 days
   - code: old-lab-site
     to: http://old-site.example.org/~lab/index.html
+    title: Archived Lab Site
+    tags: [legacy]
     clicks: 377
     created: 4000 days
+
+# Destination edit history for edited demo links.
+revisions:
+  - code: spring-symposium
+    previous_to: https://events.example.org/2026/spring-symposium-draft
+    new_to: https://events.example.org/2026/spring-symposium
+    by: maya
+    created: 15 days
+  - code: spring-symposium
+    previous_to: https://events.example.org/2026/spring-symposium
+    new_to: "https://events.example.org/2026/spring-symposium?utm_source=brkmn&utm_medium=shortlink"
+    by: jonas
+    created: 3 days
+  - code: paper-draft
+    previous_to: https://writing.example.org/project/platform-governance-v1
+    new_to: https://writing.example.org/project/platform-governance-draft
+    by: maya
+    created: 1 day
+  - code: press-kit
+    previous_to: https://media.example.org/press-kit-2025.zip
+    new_to: https://media.example.org/press-kit.zip
+    by: maya
+    created: 12 days
 
 # Edit access the owner gave to someone.
 shares:
