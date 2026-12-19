@@ -18,6 +18,13 @@ It also adds the `rack-cors` gem, so run `bundle install` (or rebuild your Docke
 | `API_RATE_LIMIT_PERIOD` | `300` | Window length in seconds |
 | `API_CORS_ORIGINS` | `*` | Comma-separated list of websites allowed to call the API from browser JavaScript, such as `https://tools.example.org,https://intranet.example.org`. `*` allows any site. Set it to an empty value to turn CORS off. |
 | `HOST` | `example.com` | Host name used in links in emails, including the single-use links for external users. It must be your site's public host name. |
+| `RESERVED_SHORTCODES` | `sidekiq,settings,preview,.,..` | Initial list of reserved shortcodes seeded into Site settings (superadmins can change this at runtime in **Settings → Site settings**). `sidekiq`, `settings`, `.` and `..` stay reserved also when the list doesn't have them. |
+| `BLOCKED_DOMAINS` | *(empty)* | Initial destination domain blocklist seeded into Site settings. Write internationalized domains in their ASCII form (`xn--...`). |
+| `ALLOWED_DOMAINS` | *(empty)* | Initial optional destination domain allowlist seeded into Site settings. |
+| `CASE_INSENSITIVE_SHORTCODES` | `false` | Initial setting for case-insensitive shortcode matching. |
+| `FILTER_BOT_CLICKS` | `true` | Initial setting for separating bot and link-preview hits from human clicks. |
+
+An empty value of `CASE_INSENSITIVE_SHORTCODES` or `FILTER_BOT_CLICKS` uses the default.
 
 ### Rate limit storage
 

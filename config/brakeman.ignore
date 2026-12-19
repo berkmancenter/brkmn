@@ -3,20 +3,20 @@
     {
       "warning_type": "Redirect",
       "warning_code": 18,
-      "fingerprint": "790d862c01e31014f913314579fa820e1e2cb5f29bc3914f0d414e6da42531b4",
+      "fingerprint": "a1a90d231f40f969db29d0bda0988a6838a01bcc0acd3b1a2180e69e7030b43d",
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/redirector_controller.rb",
       "line": 10,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
-      "code": "redirect_to(Url.find_by(:shortened => params[:id]).to, :allow_other_host => true)",
+      "code": "redirect_to(Url.find_for_redirect(params[:id].to_s).to, :allow_other_host => true)",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "RedirectorController",
         "method": "index"
       },
-      "user_input": "Url.find_by(:shortened => params[:id]).to",
+      "user_input": "Url.find_for_redirect(params[:id].to_s).to",
       "confidence": "Weak",
       "cwe_id": [
         601

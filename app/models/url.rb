@@ -1,33 +1,5 @@
 # frozen_string_literal: true
 
-# == Schema Information
-#
-# Table name: urls
-#
-#  id                :integer          not null, primary key
-#  auto              :boolean          default(TRUE)
-#  clicks            :integer          default(0)
-#  last_edited_at    :datetime
-#  shortened         :string(255)
-#  to                :string(10240)    not null
-#  created_at        :datetime
-#  updated_at        :datetime
-#  last_edited_by_id :bigint
-#  user_id           :integer
-#
-# Indexes
-#
-#  index_urls_on_auto               (auto)
-#  index_urls_on_clicks             (clicks)
-#  index_urls_on_last_edited_by_id  (last_edited_by_id)
-#  index_urls_on_shortened          (shortened) UNIQUE
-#  index_urls_on_to                 (to)
-#  index_urls_on_user_id            (user_id)
-#
-# Foreign Keys
-#
-#  fk_rails_...  (last_edited_by_id => users.id)
-#
 class Url < ApplicationRecord
   SHARING_ASSOCIATIONS = [
     :user,
@@ -47,13 +19,9 @@ class Url < ApplicationRecord
 
   before_create :generate_url
 
-  validates :to, length: { maximum: 10.kilobytes }, allow_blank: false
+  validates :to, length: {maximum: 10.kilobytes}, allow_blank: false
   validates :to, presence: true
-  validate :to do
-    errors.add(:to, "cannot be 'localhost' or '#{REDIRECT_DOMAIN}'.") if
-      to&.match(PROTECTED_REDIRECT_REGEX)
-    errors.add(:to, 'must be a valid url') unless to.blank? || valid_url?(to)
-  end
+  validate :validate_destination
   validates :shortened, shortcode: true, on: %i[create update]
 
   scope :auto, -> { where(auto: true) }
@@ -67,6 +35,16 @@ class Url < ApplicationRecord
 
   def self.not_mine(user)
     where.not(id: mine(user).select(:id))
+  end
+
+  def self.find_for_redirect(code)
+    return nil if code.blank?
+
+    exact = find_by(shortened: code)
+    return exact if exact.present?
+    return nil unless AppSetting.current.case_insensitive_shortcodes?
+
+    where("LOWER(shortened) = LOWER(?)", code).order(:id).first
   end
 
   def owned_by?(candidate)
@@ -125,6 +103,39 @@ class Url < ApplicationRecord
 
   private
 
+  def validate_destination
+    return if to.blank?
+
+    errors.add(:to, "cannot be 'localhost' or '#{REDIRECT_DOMAIN}'.") if to.match?(PROTECTED_REDIRECT_REGEX)
+
+    uri = parsed_destination_uri
+    # Browsers decode a percent-encoded host (%65vil.com is evil.com), the
+    # domain rules would only see the encoded one.
+    unless uri.is_a?(URI::HTTP) && uri.host.present? && uri.host.exclude?("%")
+      errors.add(:to, "must be a valid url")
+      return
+    end
+
+    # Domain rules can change after a link was saved, a link to a now blocked
+    # domain must still allow a new owner, title, note or tags.
+    validate_destination_domain(uri.host) if new_record? || will_save_change_to_to?
+  end
+
+  def validate_destination_domain(host)
+    settings = AppSetting.current
+    if settings.domain_blocked?(host)
+      errors.add(:to, "points to a blocked domain (#{host.downcase}).")
+    elsif !settings.domain_allowed?(host)
+      errors.add(:to, "must point to an allowed domain.")
+    end
+  end
+
+  def parsed_destination_uri
+    URI.parse(to.to_s)
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def normalize_destination(value)
     value = value.strip
     leading = value[LEADING_PROTOCOLS]
@@ -139,13 +150,6 @@ class Url < ApplicationRecord
     end
   end
 
-  def valid_url?(url)
-    uri = URI.parse(url.to_s)
-    uri.is_a?(URI::HTTP) && uri.host.present?
-  rescue URI::InvalidURIError
-    false
-  end
-
   def generate_url
     if shortened.present?
       self.auto = false
@@ -157,15 +161,11 @@ class Url < ApplicationRecord
 
   def create_shortcode
     shortened = random_shortcode
-
-    until Url.where(shortened: shortened).empty?
-      shortened = random_shortcode
-    end
-
+    shortened = random_shortcode until Url.where("LOWER(shortened) = LOWER(?)", shortened).empty?
     shortened
   end
 
   def random_shortcode
-    (0...6).map { (65 + rand(26)).chr }.join
+    (0...6).map { rand(65..90).chr }.join
   end
 end

@@ -2,7 +2,7 @@
 
 class RedirectorController < ApplicationController
   def index
-    url = Url.find_by(shortened: params[:id])
+    url = Url.find_for_redirect(params[:id].to_s)
     return invalid if url.nil?
 
     # Sending visitors to other sites is the point of a URL shortener. The

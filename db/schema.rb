@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_115209) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_101427) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,6 +41,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_115209) do
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
     t.check_constraint "access_level = ANY (ARRAY[0, 1])", name: "api_tokens_access_level"
     t.check_constraint "lifetime_days IS NULL OR lifetime_days > 0", name: "api_tokens_lifetime_days_positive"
+  end
+
+  create_table "app_settings", force: :cascade do |t|
+    t.integer "singleton_guard", default: 0, null: false
+    t.text "reserved_shortcodes", default: "", null: false
+    t.text "blocked_domains", default: "", null: false
+    t.text "allowed_domains", default: "", null: false
+    t.boolean "case_insensitive_shortcodes", default: false, null: false
+    t.boolean "filter_bot_clicks", default: true, null: false
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["singleton_guard"], name: "index_app_settings_on_singleton_guard", unique: true
+    t.index ["updated_by_id"], name: "index_app_settings_on_updated_by_id"
+    t.check_constraint "singleton_guard = 0", name: "app_settings_singleton_guard"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -125,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_115209) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "api_tokens", "users", column: "created_by_id"
   add_foreign_key "api_tokens", "users", column: "revoked_by_id"
+  add_foreign_key "app_settings", "users", column: "updated_by_id"
   add_foreign_key "url_access_requests", "urls"
   add_foreign_key "url_access_requests", "users"
   add_foreign_key "url_access_requests", "users", column: "resolved_by_id"

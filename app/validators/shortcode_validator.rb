@@ -1,11 +1,6 @@
 # frozen_string_literal: true
 
 class ShortcodeValidator < ActiveModel::EachValidator
-  # Codes a short link could never be reached with: mounted apps and redirect
-  # routes (recognize_path doesn't see either) are served before the
-  # redirector, browsers remove "." and ".." from paths.
-  RESERVED_SHORTCODES = %w[sidekiq settings . ..].freeze
-
   def validate_each(record, attribute, value)
     # We will auto-create if it's blank.
     # This needs to be a Validator subclass and not an inline function because
@@ -36,35 +31,34 @@ class ShortcodeValidator < ActiveModel::EachValidator
   end
 
   def reserved?
-    RESERVED_SHORTCODES.include?(@value.to_s.downcase)
+    AppSetting.current.reserved_shortcode?(@value)
   end
 
   # Files in public/ are served before the redirector, also without the .html
   # extension (/404 serves 404.html).
   def public_file?
-    return false if @value.to_s.include?('/')
+    return false if @value.to_s.include?("/")
 
     [@value, "#{@value}.html", "#{@value}/index.html"].any? { |path| Rails.public_path.join(path.to_s).file? }
   end
 
   def app_route?
     recognized_route = Rails.application.routes.recognize_path(@value) rescue nil
-    recognized_route.present? && recognized_route[:controller] != 'redirector'
+    recognized_route.present? && recognized_route[:controller] != "redirector"
   end
 
   def invalid_characters?
     return if URI.encode_www_form_component(@value) == @value
 
-    @record.errors.add @attribute, 'contains invalid URL characters.'
+    @record.errors.add @attribute, "contains invalid URL characters."
   end
 
   def conflicting_urls
-    if @record.persisted?
-      Url.where(
-        shortened: @record.shortened, to: @record.to, user_id: @record.user_id
-      ).where.not(id: @record.id)
-    else
-      Url.where(shortened: @record.shortened)
-    end
+    scope = if AppSetting.current.case_insensitive_shortcodes?
+              Url.where("LOWER(shortened) = LOWER(?)", @record.shortened)
+            else
+              Url.where(shortened: @record.shortened)
+            end
+    @record.persisted? ? scope.where.not(id: @record.id) : scope
   end
 end

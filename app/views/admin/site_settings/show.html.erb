@@ -1,0 +1,78 @@
+<div class="api-tokens admin-settings">
+  <%= render "shared/settings_tabs", active_tab: :site_settings %>
+
+  <h5 class="is-size-5">Site settings</h5>
+
+  <div class="api-tokens__box">
+    <% if @settings.errors.any? %>
+      <div class="message" id="error" role="alert">
+        <%= @settings.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+
+    <%= form_with model: @settings, url: admin_site_settings_path, method: :patch, class: "admin-settings__form" do |f| %>
+      <div class="api-tokens__field">
+        <%= f.label :reserved_shortcodes, "Reserved shortcodes" %>
+        <p class="api-tokens__detail">
+          Codes that users cannot claim (one per line or comma-separated). Application routes, files in
+          <code>public/</code>, <code>sidekiq</code>, <code>settings</code>, <code>.</code> and <code>..</code> are
+          always protected, also when they are not in this list.
+        </p>
+        <%= f.text_area :reserved_shortcodes, rows: 3, placeholder: "sidekiq\nsettings\npreview\n.\n.." %>
+      </div>
+
+      <div class="api-tokens__field">
+        <%= f.label :blocked_domains, "Blocked destination domains" %>
+        <p class="api-tokens__detail">
+          Optional blocklist of destination domains (one per line or comma-separated). Blocking
+          <code>example.org</code> also blocks subdomains like <code>sub.example.org</code>.
+          <code>localhost</code> and <code><%= REDIRECT_DOMAIN %></code> are always blocked.
+          Enter internationalized domains in their ASCII form (<code>xn--...</code>).
+        </p>
+        <%= f.text_area :blocked_domains, rows: 3, placeholder: "spam.example\nmalicious.example.org" %>
+      </div>
+
+      <div class="api-tokens__field">
+        <%= f.label :allowed_domains, "Allowed destination domains (optional allowlist)" %>
+        <p class="api-tokens__detail">
+          Leave blank to allow any non-blocked HTTP/HTTPS domain. When set, only destinations matching one of
+          these domains (or their subdomains) can be shortened.
+        </p>
+        <%= f.text_area :allowed_domains, rows: 3, placeholder: "harvard.edu\ncyber.harvard.edu" %>
+      </div>
+
+      <div class="admin-settings__checkboxes">
+        <label class="admin-settings__checkbox">
+          <%= f.check_box :case_insensitive_shortcodes %>
+          <span>
+            <strong>Case-insensitive shortcode matching</strong>
+            <span class="api-tokens__detail">
+              Visiting <code>/Spring</code> or <code>/spring</code> redirects to the same link, and new custom codes cannot differ only by letter case.
+            </span>
+          </span>
+        </label>
+
+        <label class="admin-settings__checkbox">
+          <%= f.check_box :filter_bot_clicks %>
+          <span>
+            <strong>Filter bot &amp; link-preview hits from click counts</strong>
+            <span class="api-tokens__detail">
+              Count search crawlers, HEAD checks, and chat preview unfurlers (Slack, Twitter/X, LinkedIn, Discord, etc.) separately as bot hits instead of human clicks.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <% if @settings.updated_by.present? && @settings.updated_at.present? %>
+        <p class="api-tokens__detail">
+          Last updated by <%= user_email_address(@settings.updated_by) %>
+          on <%= @settings.updated_at.strftime("%Y-%m-%d %H:%M") %>.
+        </p>
+      <% end %>
+
+      <div>
+        <%= f.submit "Save settings" %>
+      </div>
+    <% end %>
+  </div>
+</div>

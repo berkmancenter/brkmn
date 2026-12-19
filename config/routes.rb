@@ -64,6 +64,8 @@ Rails.application.routes.draw do
           post :reissue
         end
       end
+
+      resource :site_settings, only: %i[show update], controller: "site_settings"
     end
   end
 

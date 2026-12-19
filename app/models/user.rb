@@ -65,6 +65,11 @@ class User < ApplicationRecord
     foreign_key: :revoked_by_id,
     dependent: :nullify,
     inverse_of: :revoked_by
+  has_many :updated_app_settings,
+    class_name: "AppSetting",
+    foreign_key: :updated_by_id,
+    dependent: :nullify,
+    inverse_of: :updated_by
 
   if Rails.application.config.devise_auth_type == "cas"
     devise :cas_authenticatable, :rememberable
