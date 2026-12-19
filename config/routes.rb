@@ -12,9 +12,10 @@ Rails.application.routes.draw do
       post :revert, on: :member
     end
     collection do
-      get 'url_list'
-      get 'bookmarklet'
-      get 'search'
+      get "url_list"
+      get "bookmarklet"
+      get "search"
+      get "check_shortcode"
     end
     member do
       get :details

@@ -31,6 +31,22 @@ class UrlsController < ApplicationController
     render "index"
   end
 
+  def check_shortcode
+    code = params[:shortened].to_s.strip
+    if code.blank?
+      return render json: {available: true, status: "empty", message: "A random 6-letter code will be generated."}
+    end
+
+    candidate = Url.new(shortened: code, to: "https://example.com")
+    ShortcodeValidator.new(attributes: [:shortened]).validate_each(candidate, :shortened, code)
+
+    if candidate.errors[:shortened].empty?
+      render json: {available: true, status: "available", message: "Available"}
+    else
+      render json: shortcode_unavailable_payload(candidate.errors[:shortened].first)
+    end
+  end
+
   def create
     @url = Url.new(create_url_params.merge(user: current_user))
     saved = save_url
@@ -194,5 +210,16 @@ class UrlsController < ApplicationController
     disposition = params[:download].present? ? "attachment" : "inline"
     svg = ShortUrlQrCode.svg(shortened_url(url.shortened))
     send_data svg, type: "image/svg+xml", disposition: disposition, filename: ShortUrlQrCode.filename(url, format: :svg)
+  end
+
+  def shortcode_unavailable_payload(message)
+    status = if message.include?("already in use")
+               "taken"
+             elsif message.include?("conflicts with a valid site URL")
+               "reserved"
+             else
+               "invalid"
+             end
+    {available: false, status: status, message: message}
   end
 end

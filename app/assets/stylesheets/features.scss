@@ -17,6 +17,19 @@
   font-size: 0.95rem;
 }
 
+.shortcode-check__status {
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.shortcode-check__status--available {
+  color: #1d7a36;
+}
+
+.shortcode-check__status--unavailable {
+  color: #c40b0b;
+}
+
 .add-form__details {
   margin-top: 0.25rem;
 

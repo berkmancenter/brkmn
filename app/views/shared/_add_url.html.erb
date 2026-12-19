@@ -31,9 +31,22 @@
       <%= f.text_field(:to, placeholder: "URL to shorten", tabindex: 1) %>
       <%= f.submit("Shorten", tabindex: 3, id: "submit") %>
     </div>
-    <div class="add-form__shortcode-row">
+    <div
+      class="add-form__shortcode-row"
+      data-controller="shortcode-check"
+      data-shortcode-check-url-value="<%= check_shortcode_urls_path %>">
       <span class="add-form__prefix"><%= root_url %></span>
-      <%= f.text_field(:shortened, placeholder: "OPTIONAL: shorten to. . . ", tabindex: 2) %>
+      <%= f.text_field(
+            :shortened,
+            placeholder: "OPTIONAL: shorten to. . . ",
+            tabindex: 2,
+            autocomplete: "off",
+            data: {shortcode_check_target: "input", action: "input->shortcode-check#check"}
+          ) %>
+      <span
+        class="shortcode-check__status"
+        aria-live="polite"
+        data-shortcode-check-target="status"></span>
     </div>
 
     <details class="add-form__details" <%= "open" if has_optional_data %>>

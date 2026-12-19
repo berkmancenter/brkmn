@@ -10,6 +10,24 @@ RSpec.describe "URL advanced web features", type: :request do
 
   before { sign_in(user) }
 
+  describe "GET /urls/check_shortcode" do
+    it "reports available, taken, reserved, and invalid shortcodes" do
+      create(:url, shortened: "already-taken")
+
+      get check_shortcode_urls_path(shortened: "fresh-code")
+      expect(response.parsed_body).to include("available" => true, "status" => "available")
+
+      get check_shortcode_urls_path(shortened: "already-taken")
+      expect(response.parsed_body).to include("available" => false, "status" => "taken")
+
+      get check_shortcode_urls_path(shortened: "settings")
+      expect(response.parsed_body).to include("available" => false, "status" => "reserved")
+
+      get check_shortcode_urls_path(shortened: "no spaces")
+      expect(response.parsed_body).to include("available" => false, "status" => "invalid")
+    end
+  end
+
   describe "POST /urls via Turbo Stream" do
     it "preserves user input on validation error and renders the created row on success" do
       post urls_path,
