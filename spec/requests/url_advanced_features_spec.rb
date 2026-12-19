@@ -43,6 +43,34 @@ RSpec.describe "URL advanced web features", type: :request do
     end
   end
 
+  describe "QR code dialog, SVG, and custom sizes" do
+    let(:url) { create(:url, user: user, shortened: "qr-demo") }
+
+    it "serves SVG, custom PNG size downloads, and Turbo Stream modal" do
+      get qr_url_path(url, format: :svg, download: 1)
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("image/svg+xml")
+      expect(response.headers["Content-Disposition"]).to include("attachment")
+      expect(response.body).to include("<svg")
+
+      get qr_url_path(url, size: 800, download: 1)
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("image/png")
+      expect(response.headers["Content-Disposition"]).to include("brkmn-qr-qr-demo-800px.png")
+
+      get qr_url_path(url), headers: turbo_stream
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("link_qr", "Download SVG", "Copy PNG image")
+    end
+
+    it "serves a PNG to requests that accept anything (Copy PNG image, curl)" do
+      get qr_url_path(url, size: ShortUrlQrCode::DEFAULT_SIZE), headers: {"Accept" => "*/*"}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("image/png")
+    end
+  end
+
   describe "ownership transfer and destination revert" do
     let(:url) { create(:url, user: user, to: "https://example.org/v1") }
 

@@ -106,7 +106,7 @@ RSpec.describe "Managing short links", type: :system do
     end
   end
 
-  it "copies the short link and opens its QR code in a new tab" do
+  it "copies the short link and opens the QR code dialog" do
     url = create(:url, user: user)
 
     visit urls_path
@@ -114,12 +114,20 @@ RSpec.describe "Managing short links", type: :system do
       accept_alert("URL copied to clipboard!") do
         find("[title='Click to copy to clipboard']").click
       end
+      click_link "Show QR code for this url"
     end
 
-    qr_window = window_opened_by { click_link "Show QR code for this url" }
-    within_window qr_window do
-      expect(page).to have_current_path(qr_url_path(url))
-      expect(page).to have_css("img")
+    within "dialog.link_qr[open]" do
+      expect(page).to have_css(".link_qr__preview svg")
+      expect(page).to have_link("Download SVG")
+      expect(page).to have_link("Download PNG")
+      select "800 × 800 px", from: "PNG size"
+
+      qr_window = window_opened_by { click_link "Open PNG" }
+      within_window qr_window do
+        expect(page).to have_current_path(qr_url_path(url, size: 800))
+        expect(page).to have_css("img")
+      end
     end
   end
 

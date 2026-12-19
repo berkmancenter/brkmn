@@ -1,0 +1,68 @@
+<% short_link = shortened_url(url.shortened) %>
+<dialog
+  class="link_details link_qr"
+  aria-labelledby="link-qr-title-<%= url.id %>"
+  data-controller="modal qr-dialog"
+  data-qr-dialog-png-base-url-value="<%= qr_url_path(url) %>"
+  data-action="close->modal#remove click->modal#closeOnBackdrop"
+  data-turbo-temporary>
+  <button
+    type="button"
+    class="link_details__close"
+    aria-label="Close"
+    data-action="modal#close">×</button>
+
+  <div class="link_details__header">
+    <h2 id="link-qr-title-<%= url.id %>">QR code for "<%= url.shortened %>"</h2>
+    <p><%= link_to short_link, short_link %></p>
+  </div>
+
+  <div class="link_qr__body">
+    <div class="link_qr__preview" aria-label="QR code preview for <%= short_link %>">
+      <%= ShortUrlQrCode.svg(short_link).html_safe %>
+    </div>
+
+    <div class="link_qr__controls">
+      <label for="qr_size_<%= url.id %>">PNG size</label>
+      <select
+        id="qr_size_<%= url.id %>"
+        data-qr-dialog-target="size"
+        data-action="change->qr-dialog#updateSize">
+        <% ShortUrlQrCode::PRESET_SIZES.each do |size| %>
+          <option value="<%= size %>" <%= "selected" if size == ShortUrlQrCode::DEFAULT_SIZE %>>
+            <%= size %> × <%= size %> px
+          </option>
+        <% end %>
+      </select>
+    </div>
+
+    <div class="link_qr__actions">
+      <%= link_to "Download PNG",
+            qr_url_path(url, size: ShortUrlQrCode::DEFAULT_SIZE, download: 1),
+            class: "link_details__button link_details__button--primary",
+            data: {qr_dialog_target: "downloadPng", turbo: false} %>
+      <%= link_to "Download SVG",
+            qr_url_path(url, format: :svg, download: 1),
+            class: "link_details__button",
+            data: {turbo: false} %>
+      <button
+        type="button"
+        class="link_details__button"
+        data-action="click->qr-dialog#copyImage">
+        Copy PNG image
+      </button>
+      <%= link_to "Open PNG",
+            qr_url_path(url, size: ShortUrlQrCode::DEFAULT_SIZE),
+            target: "_blank",
+            rel: "noopener",
+            class: "link_details__button",
+            data: {qr_dialog_target: "openPng", turbo: false} %>
+    </div>
+
+    <p class="link_qr__status" role="status" aria-live="polite" data-qr-dialog-target="status"></p>
+  </div>
+
+  <div class="link_details__footer">
+    <button type="button" class="link_details__button" data-action="modal#close">Close</button>
+  </div>
+</dialog>

@@ -439,6 +439,66 @@
   border-radius: 999px;
 }
 
+// Upgraded QR code dialog
+.link_qr__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 1.25rem;
+}
+
+.link_qr__preview {
+  padding: 0.6rem;
+  border: 1px solid map.get($colors, light-border);
+  border-radius: 0.5rem;
+  background-color: #fff;
+
+  svg {
+    display: block;
+    width: min(215px, 60vw);
+    height: auto;
+  }
+}
+
+.link_qr__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  label {
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+
+  select {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid map.get($colors, light-border);
+    border-radius: 0.4rem;
+    background-color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+  }
+}
+
+.link_qr__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+
+  a.link_details__button {
+    text-decoration: none;
+  }
+}
+
+.link_qr__status {
+  min-height: 1.25rem;
+  font-size: 0.85rem;
+  color: #135f8f;
+  text-align: center;
+}
+
 // Public Link Preview page
 .link-preview {
   @include header;

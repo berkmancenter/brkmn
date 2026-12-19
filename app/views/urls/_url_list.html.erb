@@ -40,9 +40,13 @@
         </div>
 
         <div>
-          <%= link_to(qr_url_path(url_list), target: "_blank", title: "Show QR code for this url") do %>
-            <%= image_tag("qr.svg") %>
+          <%= link_to(qr_url_path(url_list),
+                title: "Show QR code for this url",
+                aria: {label: "Show QR code for #{url_list.shortened}"},
+                data: {controller: "stream-link", action: "stream-link#load", turbo: false}) do %>
+            <%= image_tag("qr.svg", alt: "") %>
           <% end %>
+          <div id="<%= dom_id(url_list, :qr_dialog) %>"></div>
         </div>
 
         <% if can?(:update, url_list) %>

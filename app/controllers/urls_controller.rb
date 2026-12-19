@@ -83,10 +83,15 @@ class UrlsController < ApplicationController
   end
 
   def qr
-    url = Url.find(params[:id])
-    png = ShortUrlQrCode.png(shortened_url(url.shortened))
-
-    send_data png, type: "image/png", disposition: "inline", filename: ShortUrlQrCode.filename(url)
+    @url = Url.find(params[:id])
+    # PNG first: a request with "Accept: */*" (fetch in the QR dialog, curl)
+    # gets the first format, the Turbo request asks for turbo_stream itself.
+    respond_to do |format|
+      format.png { send_qr_png(@url) }
+      format.svg { send_qr_svg(@url) }
+      format.turbo_stream { render turbo_stream: qr_dialog_stream }
+      format.any { send_qr_png(@url) }
+    end
   end
 
   private
@@ -153,6 +158,10 @@ class UrlsController < ApplicationController
     turbo_stream.update(helpers.dom_id(@url, :edit_dialog), partial: "urls/edit_dialog", locals: {url: @url})
   end
 
+  def qr_dialog_stream
+    turbo_stream.update(helpers.dom_id(@url, :qr_dialog), partial: "urls/qr_dialog", locals: {url: @url})
+  end
+
   def render_edit_dialog_errors
     render turbo_stream: edit_dialog_stream, status: :unprocessable_content
   end
@@ -171,5 +180,19 @@ class UrlsController < ApplicationController
   rescue ActiveRecord::RecordNotUnique
     @url.errors.add(:shortened, "(#{@url.shortened}) is already in use. Please choose another.")
     false
+  end
+
+  def send_qr_png(url)
+    size = ShortUrlQrCode.normalize_size(params[:size])
+    disposition = params[:download].present? ? "attachment" : "inline"
+    png = ShortUrlQrCode.png(shortened_url(url.shortened), size: size)
+    filename = ShortUrlQrCode.filename(url, format: :png, size: size)
+    send_data png, type: "image/png", disposition: disposition, filename: filename
+  end
+
+  def send_qr_svg(url)
+    disposition = params[:download].present? ? "attachment" : "inline"
+    svg = ShortUrlQrCode.svg(shortened_url(url.shortened))
+    send_data svg, type: "image/svg+xml", disposition: disposition, filename: ShortUrlQrCode.filename(url, format: :svg)
   end
 end
