@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_162144) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_163741) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,7 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162144) do
     t.text "reserved_shortcodes", default: "", null: false
     t.text "blocked_domains", default: "", null: false
     t.text "allowed_domains", default: "", null: false
-    t.boolean "case_insensitive_shortcodes", default: false, null: false
+    t.boolean "case_insensitive_shortcodes", default: true, null: false
     t.boolean "filter_bot_clicks", default: true, null: false
     t.bigint "updated_by_id"
     t.datetime "created_at", null: false

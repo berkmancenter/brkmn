@@ -36,7 +36,7 @@ class AppSetting < ApplicationRecord
       reserved_shortcodes: ENV["RESERVED_SHORTCODES"].presence || DEFAULT_RESERVED_SHORTCODES.join("\n"),
       blocked_domains: ENV["BLOCKED_DOMAINS"].to_s,
       allowed_domains: ENV["ALLOWED_DOMAINS"].to_s,
-      case_insensitive_shortcodes: boolean_env("CASE_INSENSITIVE_SHORTCODES", default: false),
+      case_insensitive_shortcodes: boolean_env("CASE_INSENSITIVE_SHORTCODES", default: true),
       filter_bot_clicks: boolean_env("FILTER_BOT_CLICKS", default: true)
     }
   end

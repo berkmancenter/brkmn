@@ -9,7 +9,7 @@ RSpec.describe AppSetting, type: :model do
 
       expect(settings).to be_persisted
       expect(settings.reserved_shortcodes_list).to include("sidekiq", "settings", "preview", ".", "..")
-      expect(settings.case_insensitive_shortcodes?).to be(false)
+      expect(settings.case_insensitive_shortcodes?).to be(true)
       expect(settings.filter_bot_clicks?).to be(true)
     end
 
@@ -22,7 +22,14 @@ RSpec.describe AppSetting, type: :model do
 
       expect(settings).to be_persisted
       expect(settings.filter_bot_clicks?).to be(true)
-      expect(settings.case_insensitive_shortcodes?).to be(false)
+      expect(settings.case_insensitive_shortcodes?).to be(true)
+    end
+
+    it "keeps codes case-sensitive when the env var turns it off" do
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("CASE_INSENSITIVE_SHORTCODES").and_return("false")
+
+      expect(described_class.current.case_insensitive_shortcodes?).to be(false)
     end
   end
 

@@ -185,7 +185,7 @@ Open **Settings → Site settings** to configure installation-wide validation an
 * **Reserved shortcodes**: Short codes users cannot claim (defaults include `sidekiq`, `settings`, `preview`, `.`, `..`; application routes, files in `public/`, `sidekiq`, `settings`, `.` and `..` are always protected, also when removed from the list).
 * **Blocked destination domains**: Optional blocklist of destination domains. Blocking `example.org` also blocks subdomains such as `sub.example.org`. `localhost` and your brkmn host remain blocked at all times. Write internationalized domains in their ASCII form (`xn--...`).
 * **Allowed destination domains (optional allowlist)**: Leave blank to allow any non-blocked HTTP/HTTPS destination, or list allowed domains/subdomains to restrict shortening to approved hosts.
-* **Case-insensitive shortcode matching**: When enabled, `/Spring` and `/spring` resolve to the same link, and new custom codes cannot differ only by letter case.
+* **Case-insensitive shortcode matching**: Enabled by default, so `/Spring` and `/spring` resolve to the same link, and new custom codes cannot differ only by letter case. Links that already differ only by letter case keep working: an exact match is always checked first.
 * **Filter bot & link-preview hits from click counts**: Enabled by default so search crawlers, HEAD probes, and social/chat preview unfurlers (Slack, Twitter/X, LinkedIn, Discord, WhatsApp, etc.) are counted separately as bot hits instead of inflating human click counts.
 
 ![Superadmin Site settings tab with reserved shortcodes, domain rules, and redirector toggles](images/12-admin-site-settings.png)

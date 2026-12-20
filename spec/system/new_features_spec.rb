@@ -119,12 +119,13 @@ RSpec.describe "Extended application features", type: :system do
 
     click_link "Site settings"
     fill_in "Blocked destination domains", with: "spam.example"
-    check "Case-insensitive shortcode matching"
+    expect(page).to have_checked_field("Case-insensitive shortcode matching")
+    uncheck "Case-insensitive shortcode matching"
     click_button "Save settings"
 
     expect(page).to have_text("Site settings were saved.")
     expect(AppSetting.current.blocked_domains_list).to eq(["spam.example"])
-    expect(AppSetting.current.case_insensitive_shortcodes?).to be(true)
+    expect(AppSetting.current.case_insensitive_shortcodes?).to be(false)
   end
 end
 # rubocop:enable Metrics/BlockLength

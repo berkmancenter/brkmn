@@ -40,9 +40,9 @@ A short link is public and does not require an account. Visiting
 `https://<brkmn-host>/<short-code>` redirects to its saved destination and
 records the hit atomically.
 
-- When **case-insensitive shortcode matching** is enabled in Site settings,
-  exact matches are checked first and case-insensitive matches resolve to the
-  same link.
+- When **case-insensitive shortcode matching** is enabled in Site settings
+  (default), exact matches are checked first and case-insensitive matches
+  resolve to the same link.
 - When **bot & link-preview filtering** is enabled (default), `HEAD` requests
   and known crawlers/link-preview unfurlers (such as Slackbot, Twitterbot,
   LinkedInBot, Discordbot, WhatsApp, Googlebot, etc.) increment `bot_clicks`

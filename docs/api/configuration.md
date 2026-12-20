@@ -21,7 +21,7 @@ It also adds the `rack-cors` gem, so run `bundle install` (or rebuild your Docke
 | `RESERVED_SHORTCODES` | `sidekiq,settings,preview,.,..` | Initial list of reserved shortcodes seeded into Site settings (superadmins can change this at runtime in **Settings → Site settings**). `sidekiq`, `settings`, `.` and `..` stay reserved also when the list doesn't have them. |
 | `BLOCKED_DOMAINS` | *(empty)* | Initial destination domain blocklist seeded into Site settings. Write internationalized domains in their ASCII form (`xn--...`). |
 | `ALLOWED_DOMAINS` | *(empty)* | Initial optional destination domain allowlist seeded into Site settings. |
-| `CASE_INSENSITIVE_SHORTCODES` | `false` | Initial setting for case-insensitive shortcode matching. |
+| `CASE_INSENSITIVE_SHORTCODES` | `true` | Initial setting for case-insensitive shortcode matching. Set it to `false` to keep codes that differ only by letter case apart. |
 | `FILTER_BOT_CLICKS` | `true` | Initial setting for separating bot and link-preview hits from human clicks. |
 
 An empty value of `CASE_INSENSITIVE_SHORTCODES` or `FILTER_BOT_CLICKS` uses the default.

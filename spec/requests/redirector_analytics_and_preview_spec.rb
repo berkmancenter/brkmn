@@ -120,13 +120,13 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
       expect(url.bot_clicks).to eq(0)
     end
 
-    it "supports case-insensitive lookup when enabled" do
-      get "/springtalk"
-      expect(response).to have_http_status(:not_found)
-
-      AppSetting.current.update!(case_insensitive_shortcodes: true)
+    it "looks codes up case-insensitively by default, and only exactly when turned off" do
       get "/springtalk"
       expect(response).to redirect_to("https://events.example.org/spring-talk")
+
+      AppSetting.current.update!(case_insensitive_shortcodes: false)
+      get "/springtalk"
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

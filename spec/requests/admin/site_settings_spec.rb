@@ -21,7 +21,7 @@ RSpec.describe "Admin Site Settings", type: :request do
         reserved_shortcodes: "sidekiq\nsettings\npreview\nforbidden-code",
         blocked_domains: "bad.example",
         allowed_domains: "good.example",
-        case_insensitive_shortcodes: "1",
+        case_insensitive_shortcodes: "0",
         filter_bot_clicks: "0"
       }
     }
@@ -31,7 +31,7 @@ RSpec.describe "Admin Site Settings", type: :request do
     expect(settings.reserved_shortcodes_list).to include("forbidden-code")
     expect(settings.blocked_domains_list).to eq(["bad.example"])
     expect(settings.allowed_domains_list).to eq(["good.example"])
-    expect(settings.case_insensitive_shortcodes?).to be(true)
+    expect(settings.case_insensitive_shortcodes?).to be(false)
     expect(settings.filter_bot_clicks?).to be(false)
     expect(settings.updated_by).to eq(superadmin)
   end
