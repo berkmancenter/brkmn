@@ -85,7 +85,7 @@ Click the **QR** icon on any link row to open the QR code dialog:
 
 ## 5. Sharing, access requests, ownership transfer & edit history
 
-Click the **Sharing and link details** icon on any link to open its details dialog.
+Click the **Share edit access** icon on any link to open its sharing dialog. The **More actions** (⋮) icon next to it opens a menu with **Statistics**, **History** (owners, editors, and superadmins), and **Transfer ownership** (owners and superadmins).
 
 ### Delegating edit access & answering requests
 
@@ -93,31 +93,32 @@ Click the **Sharing and link details** icon on any link to open its details dial
 * **Request edit access**: Signed-in users who cannot edit a link see a **Request edit access** button at the bottom of the dialog. Owners receive an email and see a badge on the link's share icon, where they can **Approve** or **Deny** the request.
 * **Remove access**: Click the trash icon next to an editor to revoke edit permission.
 
+![Sharing dialog with the share form and people with access](images/05-details-sharing-and-history.png)
+
 ### Transferring ownership
 
-* Click **Make owner** next to an existing collaborator, or use the **Transfer ownership** form to enter another user's email address.
+* Choose **More actions → Transfer ownership**. The dialog shows the current owner.
+* Enter another user's email address and click **Transfer**, or click **Make owner** next to one of the link's editors.
 * Keep **Keep current owner as editor** checked (the default) if you still want edit access after transferring ownership.
-* For orphaned links with no owner, superadmins see an **Assign owner** form in the same dialog.
+* For orphaned links with no owner, superadmins see **Assign owner** in the menu instead.
 
 ### Destination history & one-click revert
 
-* Every change to a link's destination is logged under **Destination history** with the previous URL, new URL, editor, and timestamp.
+* Choose **More actions → History** to see who edited the destination last and the **Destination history**: every change with the previous URL, new URL, editor, and timestamp.
 * Click **Restore previous** on any entry to revert the destination in one click. The restore itself is recorded as a new entry so history is never lost.
-
-![Details dialog showing metadata, share form, people with access, ownership transfer, and destination history](images/05-details-sharing-and-history.png)
 
 ---
 
 ## 6. Click analytics, bot filtering & top referrers
 
-Scroll down inside the **Details** dialog to inspect privacy-preserving click analytics for any link (brkmn never stores visitor IP addresses or personal tracking cookies):
+Choose **More actions → Statistics** on any link to inspect privacy-preserving click analytics (brkmn never stores visitor IP addresses or personal tracking cookies):
 
 * **Summary cards**: Total human clicks, Last 7 days, Last 30 days, and filtered Bot / preview hits.
 * **Last clicked**: Relative and exact timestamp of the most recent human click.
 * **Daily clicks (last 30 days)**: Hover over any bar to inspect the exact date, human click count, and bot hit count.
 * **Top referrers**: Coarse hostname-only breakdown (such as `direct`, `newsletter.example.org`, `linkedin.com`, or `mastodon.social`) with counts and percentages. Full referring paths and query parameters are never stored. At most 50 hosts are kept for each link, clicks from further new hosts are counted as `other`.
 
-![Click statistics, 30-day bar chart, and top referrers inside the link details dialog](images/06-details-analytics.png)
+![Click statistics dialog with the 30-day bar chart and top referrers](images/06-details-analytics.png)
 
 ---
 
@@ -138,7 +139,7 @@ Need to create dozens of links for a conference program, syllabus, or campaign? 
 Anyone—even without a brkmn account—can inspect where a short link leads before following it, **without counting as a click**:
 
 * Append a `+` to any short URL (for example `https://brk.mn/spring-symposium+`), or
-* Visit `/preview/<short-code>` (for example `https://brk.mn/preview/spring-symposium`), or click **Preview page** in the link details dialog.
+* Visit `/preview/<short-code>` (for example `https://brk.mn/preview/spring-symposium`), or click **Preview page** in the sharing dialog.
 
 The preview page highlights the **Destination domain**, shows the full URL and any title, and offers a **Continue to destination** button. The note and tags are shown only to signed-in users. Owner emails and click counts are never shown on preview pages.
 

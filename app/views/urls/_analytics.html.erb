@@ -5,8 +5,6 @@
 <% referrer_total = referrers.sum(&:clicks) %>
 
 <section class="link_details__section link_details__analytics">
-  <h3>Click statistics</h3>
-
   <div class="link_details__stat_grid">
     <div class="link_details__stat">
       <span class="link_details__stat_value"><%= number_with_delimiter(url.clicks || 0) %></span>
@@ -66,7 +64,7 @@
 
   <% if referrers.any? %>
     <div class="link_details__referrers">
-      <h4>Top referrers</h4>
+      <h3>Top referrers</h3>
       <ul class="link_details__referrer_list">
         <% referrers.each do |referrer| %>
           <% pct = referrer_share_percent(referrer.clicks, referrer_total) %>

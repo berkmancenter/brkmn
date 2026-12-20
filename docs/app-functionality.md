@@ -79,8 +79,10 @@ form, a filter toolbar, and two independently paginated lists:
 Each row displays the short code, destination URL, optional title, note excerpt,
 clickable tag pills, creation time, click total, and last-clicked time. Row
 actions let eligible users copy the short URL, open the QR code modal, edit or
-delete the link, and open sharing, history, and analytics details (with a count
-badge on the icon whenever pending edit-access requests await review).
+delete the link, and open the sharing dialog (with a count badge on the icon
+whenever pending edit-access requests await review). The **More actions** (⋮)
+menu opens click statistics, edit history, and ownership transfer, each in its
+own dialog.
 
 ### Create a link
 
@@ -156,8 +158,9 @@ URL pre-filled in the creation form.
 
 ## Click analytics
 
-Inside the link details dialog (available to any signed-in user), brkmn shows
-privacy-preserving click analytics with zero IP storage or tracking cookies:
+In the **Statistics** dialog from a row's **More actions** menu (available to
+any signed-in user), brkmn shows privacy-preserving click analytics with zero
+IP storage or tracking cookies:
 
 - **Total human clicks**, **Last 7 days**, **Last 30 days**, and **Bot / preview hits**.
 - **Last clicked** timestamp.
@@ -169,7 +172,8 @@ privacy-preserving click analytics with zero IP storage or tracking cookies:
 
 ## Sharing, ownership, and edit history
 
-The sharing and details dialog is the center of collaboration for each link.
+The sharing dialog grants and removes edit access and answers access requests.
+Ownership transfer and edit history open from the row's **More actions** menu.
 
 ### Grant and remove edit access
 
@@ -181,7 +185,7 @@ The sharing and details dialog is the center of collaboration for each link.
 
 ### Request edit access
 
-- Signed-in users who cannot edit a link can request access from its details
+- Signed-in users who cannot edit a link can request access from its sharing
   dialog. The owner receives an email and sees a count badge on the link row's
   share icon.
 - Approving grants edit access and notifies the requester; denying notifies the
@@ -189,22 +193,24 @@ The sharing and details dialog is the center of collaboration for each link.
 
 ### Ownership transfer & orphan reassignment
 
-- Owners and superadmins can transfer a link's ownership to another user by
-  clicking **Make owner** next to a collaborator or submitting the **Transfer
-  ownership** form (with an option, checked by default, to keep the previous
-  owner as an editor). The new owner receives an email notification.
+- Owners and superadmins can transfer a link's ownership to another user in
+  the **Transfer ownership** dialog, by email or by clicking **Make owner** next
+  to one of the link's editors (with an option, checked by default, to keep
+  the previous owner as an editor). The new owner receives an email
+  notification.
 - For orphaned links (where `user_id` is blank), superadmins can assign an
-  owner directly from the link's details dialog or bulk-reassign them from
-  **Settings → Users**.
+  owner from the row's **More actions → Assign owner** or bulk-reassign them
+  from **Settings → Users**.
 
 ### Destination edit history & revert
 
 - Every time a link's destination changes (via the website, revert, or API),
   brkmn records `last_edited_by` / `last_edited_at` and appends a revision
   entry (`previous_to → new_to`, editor, timestamp).
-- Owners, editors, and superadmins see **Destination history** inside the
-  details dialog and can click **Restore previous** to revert to an earlier
-  destination in one click (recording the restore as a new revision).
+- Owners, editors, and superadmins see the last edit and **Destination
+  history** in the **History** dialog and can click **Restore previous** to
+  revert to an earlier destination in one click (recording the restore as a
+  new revision).
 
 ## Accounts and sign-in
 

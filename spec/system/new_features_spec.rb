@@ -40,19 +40,36 @@ RSpec.describe "Extended application features", type: :system do
     end
   end
 
-  it "shows click analytics, revision history with revert, and ownership transfer in the details dialog" do
+  it "opens click statistics, history with restore, and ownership transfer from the row's menu" do
     url = create(:url, user: owner, shortened: "history-demo", to: "https://example.org/v1", clicks: 12, bot_clicks: 3, last_clicked_at: 2.hours.ago)
     UrlDailyClick.create!(url: url, clicked_on: Time.current.utc.to_date, clicks: 5, bot_clicks: 1)
     UrlReferrerClick.create!(url: url, referrer_domain: "linkedin.com", clicks: 7)
     url.update_with_editor({to: "https://example.org/v2"}, editor: owner)
+    UrlCollaborator.create!(url: url, user: colleague, granted_by: owner)
 
     sign_in(owner)
     visit urls_path
 
-    click_button "View sharing and link details for history-demo"
+    click_button "Share edit access to history-demo"
     within "dialog[open]" do
-      expect(page).to have_text("Click statistics")
+      expect(page).to have_text("People with access")
+      expect(page).to have_no_text("Click statistics")
+      expect(page).to have_no_text("Destination history")
+      expect(page).to have_no_button("Make owner")
+      expect(page).to have_no_field("New owner email")
+      click_button "Close"
+    end
+
+    open_row_menu_item("history-demo", "Statistics")
+    within "dialog[open]" do
+      expect(page).to have_text('Click statistics for "history-demo"')
       expect(page).to have_text("linkedin.com")
+      find(".link_details__footer").click_button "Close"
+    end
+    expect(page).to have_no_css("dialog[open]")
+
+    open_row_menu_item("history-demo", "History")
+    within "dialog[open]" do
       expect(page).to have_text("Destination history")
       expect(page).to have_text("https://example.org/v1")
 
@@ -60,7 +77,15 @@ RSpec.describe "Extended application features", type: :system do
         click_button "Restore previous"
       end
       expect(page).to have_css("[role='status']", text: "Destination restored to https://example.org/v1.")
+      find(".link_details__footer").click_button "Close"
+    end
+    within "#row_url_#{url.id}" do
+      expect(page).to have_link("https://example.org/v1")
+    end
 
+    open_row_menu_item("history-demo", "Transfer ownership")
+    within "dialog[open]" do
+      expect(page).to have_button("Make #{colleague.email} the owner")
       fill_in "New owner email", with: colleague.email
       accept_confirm("Transfer ownership of “history-demo” to this user?") do
         click_button "Transfer"
@@ -68,6 +93,25 @@ RSpec.describe "Extended application features", type: :system do
     end
 
     expect(page).to have_text("#{colleague.email} is now the owner of this link.")
+    expect(page).to have_no_css("dialog[open]")
+    expect(url.reload.user).to eq(colleague)
+  end
+
+  it "lets a superadmin make an editor the owner and keeps the dialog open" do
+    url = create(:url, user: owner, shortened: "promote-me")
+    UrlCollaborator.create!(url: url, user: colleague, granted_by: owner)
+
+    sign_in(admin)
+    visit urls_path
+
+    open_row_menu_item("promote-me", "Transfer ownership")
+    within "dialog[open]" do
+      accept_confirm("Transfer ownership of “promote-me” to #{colleague.email}?") do
+        click_button "Make #{colleague.email} the owner"
+      end
+      expect(page).to have_css("[role='status']", text: "#{colleague.email} is now the owner of this link.")
+      expect(page).to have_button("Make #{owner.email} the owner")
+    end
     expect(url.reload.user).to eq(colleague)
   end
 
@@ -126,6 +170,14 @@ RSpec.describe "Extended application features", type: :system do
     expect(page).to have_text("Site settings were saved.")
     expect(AppSetting.current.blocked_domains_list).to eq(["spam.example"])
     expect(AppSetting.current.case_insensitive_shortcodes?).to be(false)
+  end
+
+  def open_row_menu_item(shortened, item)
+    click_button "More actions for #{shortened}"
+    within "[popover]:popover-open" do
+      click_link item
+    end
+    expect(page).to have_css("dialog[open]")
   end
 end
 # rubocop:enable Metrics/BlockLength

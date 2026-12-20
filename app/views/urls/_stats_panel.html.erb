@@ -1,0 +1,4 @@
+<%= render layout: "urls/panel_#{local_assigns[:page] ? "page" : "dialog"}",
+      locals: {url: url, name: :stats, title: "Click statistics for"} do %>
+  <%= render "urls/analytics", url: url %>
+<% end %>

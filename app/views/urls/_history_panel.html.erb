@@ -1,0 +1,5 @@
+<%= render layout: "urls/panel_#{local_assigns[:page] ? "page" : "dialog"}",
+      locals: {url: url, name: :history, title: "History of"} do %>
+  <%= render "urls/sharing_feedback", url: url, message: nil, type: nil, region: :history_feedback %>
+  <%= render "urls/revisions", url: url %>
+<% end %>

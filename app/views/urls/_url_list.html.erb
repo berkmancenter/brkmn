@@ -71,11 +71,12 @@
         <% end %>
 
         <div class="shortened-actions__details">
+          <% sharing_label = can?(:share, url_list) ? "Share edit access" : "Edit access" %>
           <button
             type="button"
             class="link_details_button"
-            title="Sharing and link details"
-            aria-label="View sharing and link details for <%= url_list.shortened %>"
+            title="<%= sharing_label %>"
+            aria-label="<%= sharing_label %> to <%= url_list.shortened %>"
             data-action="url-details#open">
             <%= image_tag("share.svg", alt: "") %>
             <% if pending_requests_count.positive? %>
@@ -85,6 +86,37 @@
             <% end %>
           </button>
           <%= render "urls/details_dialog", url: url_list %>
+        </div>
+
+        <%# Statistics, history and ownership: a popover, so the table's scrolling box doesn't cut it %>
+        <% menu_label = "More actions for #{url_list.shortened}" %>
+        <% menu_link_data = {controller: "stream-link", action: "row-menu#close stream-link#load", turbo: false} %>
+        <div class="row-menu" data-controller="row-menu">
+          <button
+            type="button"
+            class="row-menu__toggle"
+            title="More actions"
+            aria-label="<%= menu_label %>"
+            popovertarget="<%= dom_id(url_list, :menu) %>"
+            data-row-menu-target="toggle">
+            <%= image_tag("more.svg", alt: "") %>
+          </button>
+          <div
+            id="<%= dom_id(url_list, :menu) %>"
+            class="row-menu__items"
+            popover
+            data-row-menu-target="menu"
+            data-action="beforetoggle->row-menu#place toggle->row-menu#keepInView">
+            <%= link_to "Statistics", stats_url_path(url_list), data: menu_link_data %>
+            <% if can?(:update, url_list) %>
+              <%= link_to "History", history_url_path(url_list), data: menu_link_data %>
+            <% end %>
+            <% if can?(:transfer_ownership, url_list) %>
+              <% ownership_label = url_list.user.present? ? "Transfer ownership" : "Assign owner" %>
+              <%= link_to ownership_label, edit_url_ownership_path(url_list), data: menu_link_data %>
+            <% end %>
+          </div>
+          <div id="<%= dom_id(url_list, :menu_dialog) %>"></div>
         </div>
       </div>
 

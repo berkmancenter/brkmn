@@ -94,7 +94,7 @@ module UrlListing
                      "#{sort_column} #{sort_direction}"
                    end
 
-    relation.with_sharing_details
+    relation.with_sharing
       .order(Arel.sql(order_clause))
       .paginate(page: url_params[page_indicator], per_page: per_page)
   end

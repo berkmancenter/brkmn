@@ -1,3 +1,4 @@
+<%# Sharing only: statistics, history and ownership open from the row's menu. %>
 <% modal_error = modal_error_for(url) %>
 <dialog
   class="link_details"
@@ -7,12 +8,12 @@
   <button
     type="button"
     class="link_details__close"
-    aria-label="Close link details"
+    aria-label="Close"
     data-action="url-details#close">×</button>
 
   <div class="link_details__header">
     <h2 id="link-details-title-<%= url.id %>">
-      <%= can?(:share, url) ? "Share edit access to" : "Details for" %> "<%= url.shortened %>"
+      <%= can?(:share, url) ? "Share edit access to" : "Edit access to" %> "<%= url.shortened %>"
     </h2>
     <p class="link_details__links">
       <%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %>
@@ -22,25 +23,6 @@
   </div>
 
   <%= render "urls/sharing_feedback", url: url, message: modal_error, type: :error %>
-
-  <% if url.title.present? || url.note.present? || url.tag_names.any? %>
-    <section class="link_details__section link_details__metadata">
-      <h3>Link details</h3>
-      <% if url.title.present? %>
-        <p class="link_details__meta_title"><%= url.title %></p>
-      <% end %>
-      <% if url.note.present? %>
-        <p class="link_details__meta_note"><%= url.note %></p>
-      <% end %>
-      <% if url.tag_names.any? %>
-        <div class="url-tags">
-          <% url.tag_names.each do |tag_name| %>
-            <span class="url-tag"><%= tag_name %></span>
-          <% end %>
-        </div>
-      <% end %>
-    </section>
-  <% end %>
 
   <% if can?(:share, url) %>
     <div class="link_details__share">
@@ -65,24 +47,6 @@
 
   <% if url.editable_by?(current_user) %>
     <%= render "urls/people_with_access", url: url %>
-    <%= render "urls/ownership", url: url %>
-
-    <% if url.last_edited_at.present? %>
-      <section class="link_details__section link_details__activity">
-        <h3>Last edit</h3>
-        <p>
-          <%= user_email_address(url.last_edited_by, fallback: "Unknown user") %>
-          edited
-          <time datetime="<%= url.last_edited_at.iso8601 %>"><%= time_ago_in_words(url.last_edited_at) %> ago</time>.
-        </p>
-      </section>
-    <% end %>
-
-    <%= render "urls/revisions", url: url %>
-  <% end %>
-
-  <% if local_assigns[:include_analytics] %>
-    <%= render "urls/analytics", url: url %>
   <% end %>
 
   <%= render "urls/access_request_footer", url: url %>

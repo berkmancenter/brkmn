@@ -1,9 +1,21 @@
+<%# The body of the History dialog, drawn again after a restore. %>
 <div id="<%= dom_id(url, :revisions) %>">
   <% if url.editable_by?(current_user) %>
     <% revisions = url.url_revisions.sort_by { |rev| [-rev.created_at.to_i, -rev.id] }.first(15) %>
-    <% if revisions.any? %>
-      <section class="link_details__section link_details__revisions">
-        <h3>Destination history</h3>
+    <% if url.last_edited_at.present? %>
+      <section class="link_details__section link_details__activity">
+        <h3>Last edit</h3>
+        <p>
+          <%= user_email_address(url.last_edited_by, fallback: "Unknown user") %>
+          edited
+          <time datetime="<%= url.last_edited_at.iso8601 %>"><%= time_ago_in_words(url.last_edited_at) %> ago</time>.
+        </p>
+      </section>
+    <% end %>
+
+    <section class="link_details__section link_details__revisions">
+      <h3>Destination history</h3>
+      <% if revisions.any? %>
         <ul class="link_details__revision_list">
           <% revisions.each do |revision| %>
             <li class="link_details__revision_item">
@@ -37,7 +49,9 @@
             </li>
           <% end %>
         </ul>
-      </section>
-    <% end %>
+      <% else %>
+        <p class="link_details__meta_line">The destination hasn't been changed since the link was created.</p>
+      <% end %>
+    </section>
   <% end %>
 </div>

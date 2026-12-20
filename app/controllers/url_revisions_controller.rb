@@ -22,4 +22,10 @@ class UrlRevisionsController < ApplicationController
       render_modal_error(@url.errors.full_messages.to_sentence)
     end
   end
+
+  private
+
+  def feedback_region
+    :history_feedback
+  end
 end

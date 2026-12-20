@@ -1,0 +1,29 @@
+<%# Frame of a dialog opened from the row's menu (render layout:). Loaded into
+    the row, opens at once and removes itself when closed. data-turbo-temporary
+    keeps it out of Turbo's page cache, so "back" doesn't open it again. %>
+<% title_id = "link-#{name}-title-#{url.id}" %>
+<dialog
+  class="link_details link_panel link_panel--<%= name %>"
+  aria-labelledby="<%= title_id %>"
+  data-controller="modal"
+  data-action="close->modal#remove click->modal#closeOnBackdrop"
+  data-turbo-temporary>
+  <button
+    type="button"
+    class="link_details__close"
+    aria-label="Close"
+    data-action="modal#close">×</button>
+
+  <div class="link_details__header">
+    <h2 id="<%= title_id %>"><%= title %> "<%= url.shortened %>"</h2>
+    <p><%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %></p>
+  </div>
+
+  <div class="link_panel__body">
+    <%= yield %>
+  </div>
+
+  <div class="link_details__footer">
+    <button type="button" class="link_details__button" data-action="modal#close">Close</button>
+  </div>
+</dialog>

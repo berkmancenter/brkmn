@@ -1,9 +1,28 @@
+<%# The body of the Transfer ownership dialog, drawn again after a transfer. %>
 <div id="<%= dom_id(url, :ownership) %>">
   <% if can?(:transfer_ownership, url) %>
+    <section class="link_details__section">
+      <h3>Current owner</h3>
+      <div class="link_details__person">
+        <% if url.user.present? %>
+          <div class="link_details__avatar" aria-hidden="true">
+            <%= user_email_initial(url.user) %>
+          </div>
+          <span class="link_details__email"><%= user_email_address(url.user) %></span>
+        <% else %>
+          <span class="link_details__email link_details__muted">Nobody owns this link.</span>
+        <% end %>
+      </div>
+    </section>
+
     <section class="link_details__section link_details__ownership">
-      <h3><%= url.user.present? ? "Transfer ownership" : "Assign owner" %></h3>
+      <h3><%= url.user.present? ? "New owner" : "Assign owner" %></h3>
       <% email_id = "transfer_owner_email_#{url.id}" %>
-      <% confirm_msg = url.user.present? ? "Transfer ownership of “#{url.shortened}” to this user?" : "Assign “#{url.shortened}” to this user?" %>
+      <% confirm_msg = if url.user.present?
+                         "Transfer ownership of “#{url.shortened}” to this user?"
+                       else
+                         "Assign “#{url.shortened}” to this user?"
+                       end %>
       <%= form_with url: url_ownership_path(url),
             method: :patch,
             class: "link_details__ownership_form",
@@ -14,6 +33,7 @@
                 id: email_id,
                 placeholder: "New owner email address",
                 required: true,
+                autofocus: true,
                 autocomplete: "email" %>
           <%= form.submit(url.user.present? ? "Transfer" : "Assign") %>
         </div>
@@ -25,5 +45,31 @@
         <% end %>
       <% end %>
     </section>
+
+    <% collaborations = ordered_url_collaborators(url) %>
+    <% if collaborations.any? %>
+      <section class="link_details__section">
+        <h3>Or make an editor the owner</h3>
+        <% collaborations.each do |collaboration| %>
+          <div class="link_details__person">
+            <div class="link_details__avatar" aria-hidden="true">
+              <%= user_email_initial(collaboration.user) %>
+            </div>
+            <span class="link_details__email"><%= user_email_address(collaboration.user) %></span>
+            <% promote_name = collaboration.user.email.presence || collaboration.user.username %>
+            <% promote_confirm = "Transfer ownership of “#{url.shortened}” to #{promote_name}?" %>
+            <%= form_with url: url_ownership_path(url),
+                  method: :patch,
+                  data: {turbo_confirm: promote_confirm} do |form| %>
+              <%= form.hidden_field :user_id, value: collaboration.user_id, id: nil %>
+              <%= form.hidden_field :keep_previous_owner_as_editor, value: "1", id: nil %>
+              <%= form.button "Make owner",
+                    class: "link_details__button link_details__button--small",
+                    aria: {label: "Make #{user_email_address(collaboration.user)} the owner"} %>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
   <% end %>
 </div>

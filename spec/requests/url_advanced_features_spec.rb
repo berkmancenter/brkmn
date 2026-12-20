@@ -116,6 +116,7 @@ RSpec.describe "URL advanced web features", type: :request do
       patch url_ownership_path(url), params: {user_id: other_user.id}, headers: turbo_stream
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(%(action="replace" target="ownership_feedback_url_#{url.id}"))
       expect(response.body).to include("no longer an editor")
       expect(url.reload.user).to eq(user)
     end
@@ -152,7 +153,37 @@ RSpec.describe "URL advanced web features", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(%(target="ownership_url_#{someone_elses.id}"))
+      expect(response.body).to include(%(target="ownership_feedback_url_#{someone_elses.id}"))
+      expect(response.body).to include(new_owner.email)
       expect(someone_elses.reload.user).to eq(new_owner)
+    end
+
+    it "takes the previous owner back to the list they opened the dialog from" do
+      list = urls_url(page: 2, sort: "clicks")
+
+      patch url_ownership_path(url), params: {email: other_user.email}, headers: turbo_stream.merge("Referer" => list)
+
+      expect(response).to redirect_to(list)
+      expect(flash[:notice]).to eq("#{other_user.email} is now the owner of this link.")
+    end
+
+    it "takes the previous owner from the ownership page to the list, they can't open it any more" do
+      patch url_ownership_path(url),
+        params: {email: other_user.email},
+        headers: {"Referer" => edit_url_ownership_url(url)}
+
+      expect(response).to redirect_to(urls_path)
+      expect(url.reload.user).to eq(other_user)
+    end
+
+    it "shows an error on the ownership page without JavaScript" do
+      patch url_ownership_path(url),
+        params: {email: "nobody@example.org"},
+        headers: {"Referer" => edit_url_ownership_url(url)}
+
+      expect(response).to redirect_to(edit_url_ownership_url(url))
+      expect(flash[:error]).to eq("No user was found with that email address.")
+      expect(flash[:modal_error]).to be_nil
     end
 
     it "doesn't let an editor transfer ownership" do
@@ -193,6 +224,8 @@ RSpec.describe "URL advanced web features", type: :request do
       post revert_url_revision_path(url, revision), headers: turbo_stream
 
       expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(action="replace" target="history_feedback_url_#{url.id}"))
+      expect(response.body).to include(%(action="replace" target="revisions_url_#{url.id}"))
       expect(url.reload.to).to eq("https://example.org/v1")
       expect(url.url_revisions.count).to eq(2)
     end

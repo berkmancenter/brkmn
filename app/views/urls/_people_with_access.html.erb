@@ -21,17 +21,6 @@
           <span class="link_details__email"><%= user_email_address(collaboration.user) %></span>
           <% if can?(:share, url) %>
             <div class="link_details__person_actions">
-              <% if can?(:transfer_ownership, url) %>
-                <% promote_name = collaboration.user.email.presence || collaboration.user.username %>
-                <% promote_confirm = "Transfer ownership of “#{url.shortened}” to #{promote_name}?" %>
-                <%= form_with url: url_ownership_path(url),
-                      method: :patch,
-                      data: {turbo_confirm: promote_confirm} do |form| %>
-                  <%= form.hidden_field :user_id, value: collaboration.user_id, id: nil %>
-                  <%= form.hidden_field :keep_previous_owner_as_editor, value: "1", id: nil %>
-                  <%= form.button "Make owner", class: "link_details__button link_details__button--small" %>
-                <% end %>
-              <% end %>
               <% remove_label = "Remove edit access for #{user_email_address(collaboration.user)}" %>
               <% remove_data = {turbo_confirm: "Remove this user's edit access?"} %>
               <%= form_with url: url_collaborator_path(url, collaboration), method: :delete, data: remove_data do |form| %>

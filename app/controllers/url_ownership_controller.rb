@@ -3,6 +3,23 @@
 class UrlOwnershipController < ApplicationController
   include UrlSharing
 
+  # Opens from the row's menu as a dialog (Turbo Stream), the page is for
+  # links opened without JavaScript.
+  def edit
+    authorize! :transfer_ownership, @url
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update(
+          helpers.dom_id(@url, :menu_dialog),
+          partial: "urls/ownership_panel",
+          locals: {url: @url}
+        )
+      end
+      format.html
+    end
+  end
+
   def update
     authorize! :transfer_ownership, @url
     new_owner = find_user
@@ -19,9 +36,9 @@ class UrlOwnershipController < ApplicationController
     message = "#{new_owner.email || new_owner.username} is now the owner of this link."
 
     if can?(:transfer_ownership, @url)
-      render_modal_update(message, refresh: %i[people_with_access access_requests ownership])
+      render_modal_update(message, refresh: :ownership)
     else
-      redirect_back_or_to urls_path, notice: message, status: :see_other
+      redirect_to_list(message)
     end
   rescue ActiveRecord::RecordInvalid => e
     # An old link that doesn't pass the validations of today.
@@ -30,7 +47,27 @@ class UrlOwnershipController < ApplicationController
 
   private
 
-  # "Make owner" in People with access sends the editor's user id: users
+  def feedback_region
+    :ownership_feedback
+  end
+
+  # The previous owner can't open the ownership page any more, so from there
+  # they go to the list.
+  def redirect_to_list(message)
+    if opened_from_ownership_page?
+      redirect_to urls_path, notice: message, status: :see_other
+    else
+      redirect_back_or_to urls_path, notice: message, status: :see_other
+    end
+  end
+
+  def opened_from_ownership_page?
+    URI.parse(request.referer.to_s).path == edit_url_ownership_path(@url)
+  rescue URI::InvalidURIError
+    false
+  end
+
+  # "Make owner" next to an editor sends the editor's user id: users
   # signed in with SSO can have no email, and emails are not unique.
   def find_user
     return find_collaborator(params[:user_id]) if params[:user_id].present?

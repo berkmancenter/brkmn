@@ -1,0 +1,16 @@
+<%# Frame of the page version of a dialog from the row's menu (render layout:),
+    for links opened without JavaScript or in a new tab. %>
+<div class="link_details link_details--page link_panel link_panel--<%= name %>">
+  <div class="link_details__header">
+    <h2><%= title %> "<%= url.shortened %>"</h2>
+    <p><%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %></p>
+  </div>
+
+  <div class="link_panel__body">
+    <%= yield %>
+  </div>
+
+  <div class="link_details__footer">
+    <%= link_to "Back to links", urls_path, class: "link_details__button" %>
+  </div>
+</div>

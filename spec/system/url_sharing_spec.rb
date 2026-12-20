@@ -30,7 +30,7 @@ RSpec.describe "Link sharing", type: :system do
       expect(page).to have_css("[role='status']", text: "Edit access was removed from #{other_user.email}.")
       expect(page).to have_no_button("Remove edit access for #{other_user.email}")
 
-      click_button "Close link details"
+      click_button "Close"
     end
 
     expect(page).to have_no_css("dialog[open]")
@@ -45,7 +45,7 @@ RSpec.describe "Link sharing", type: :system do
     using_session(:requester) do
       sign_in(other_user)
       visit urls_path
-      open_details
+      open_details("Edit access to")
 
       within "dialog[open]" do
         click_button "Request edit access"
@@ -84,8 +84,8 @@ RSpec.describe "Link sharing", type: :system do
     end
   end
 
-  def open_details
-    click_button "View sharing and link details for #{url.shortened}"
+  def open_details(label = "Share edit access to")
+    click_button "#{label} #{url.shortened}"
     expect(page).to have_css("dialog[open]")
   end
 end

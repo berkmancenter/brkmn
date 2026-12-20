@@ -90,10 +90,32 @@ class UrlsController < ApplicationController
   end
 
   def details
-    @url = Url.with_sharing_details.includes(:url_daily_clicks, :url_referrer_clicks).find(params[:id])
+    @url = Url.with_sharing.find(params[:id])
     authorize! :read, @url
 
-    render partial: "urls/details_dialog", locals: {url: @url, include_analytics: true}
+    render partial: "urls/details_dialog", locals: {url: @url}
+  end
+
+  # Statistics and History open from the row's menu as dialogs (Turbo
+  # Stream), their pages are for links opened without JavaScript.
+  def stats
+    @url = Url.includes(:url_daily_clicks, :url_referrer_clicks).find(params[:id])
+    authorize! :read, @url
+
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: menu_dialog_stream("urls/stats_panel") }
+      format.html
+    end
+  end
+
+  def history
+    @url = Url.with_sharing_details.find(params[:id])
+    authorize! :update, @url
+
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: menu_dialog_stream("urls/history_panel") }
+      format.html
+    end
   end
 
   def update
@@ -198,6 +220,10 @@ class UrlsController < ApplicationController
     turbo_stream.update(helpers.dom_id(@url, :qr_dialog), partial: "urls/qr_dialog", locals: {url: @url})
   end
 
+  def menu_dialog_stream(partial)
+    turbo_stream.update(helpers.dom_id(@url, :menu_dialog), partial: partial, locals: {url: @url})
+  end
+
   def render_edit_dialog_errors
     render turbo_stream: edit_dialog_stream, status: :unprocessable_content
   end
@@ -206,7 +232,7 @@ class UrlsController < ApplicationController
   # removes the dialog in it, so the dialog closes and both lists stay on
   # their pages.
   def row_stream
-    url = Url.with_sharing_details.find(@url.id)
+    url = Url.with_sharing.find(@url.id)
     turbo_stream.replace(helpers.dom_id(url, :row), partial: "urls/url_list", locals: {url_list: url, changed: true})
   end
 

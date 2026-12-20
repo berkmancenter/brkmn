@@ -1,4 +1,7 @@
-<div id="<%= dom_id(url, :sharing_feedback) %>" class="link_details__feedback" data-url-details-target="feedback">
+<%# The message box of a dialog: region names which one (the Share dialog by default). %>
+<% region = local_assigns.fetch(:region, :sharing_feedback) %>
+<% data = region == :sharing_feedback ? {url_details_target: "feedback"} : {} %>
+<%= tag.div id: dom_id(url, region), class: "link_details__feedback", data: data do %>
   <% if message.present? %>
     <% if type == :error %>
       <div class="link_details__message link_details__message--error" role="alert"><%= message %></div>
@@ -6,4 +9,4 @@
       <div class="link_details__message link_details__message--notice" role="status"><%= message %></div>
     <% end %>
   <% end %>
-</div>
+<% end %>

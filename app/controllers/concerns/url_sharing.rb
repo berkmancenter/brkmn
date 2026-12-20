@@ -3,11 +3,13 @@
 module UrlSharing
   extend ActiveSupport::Concern
 
+  # Each region and the associations it shows, loaded again before it is
+  # drawn again.
   REFRESHABLE_REGIONS = {
     access_request_footer: :url_access_requests,
     access_requests: :url_access_requests,
     people_with_access: :url_collaborators,
-    ownership: :user,
+    ownership: %i[user url_collaborators],
     revisions: :url_revisions
   }.freeze
 
@@ -22,15 +24,31 @@ module UrlSharing
     @url = Url.with_sharing_details.find(params[:url_id])
   end
 
+  # The message box of the dialog the forms are in: the Share dialog here,
+  # controllers of the other dialogs give their own.
+  def feedback_region
+    :sharing_feedback
+  end
+
   def render_modal_error(message)
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: feedback_stream(message, type: :error), status: :unprocessable_content
       end
       format.html do
-        flash[:modal_error] = {"url_id" => @url.id, "message" => message}
+        store_html_error(message)
         redirect_back_or_to urls_path
       end
+    end
+  end
+
+  # The list opens the Share dialog again with the error. The other dialogs
+  # have pages for links opened without JavaScript, they show the flash.
+  def store_html_error(message)
+    if feedback_region == :sharing_feedback
+      flash[:modal_error] = {"url_id" => @url.id, "message" => message}
+    else
+      flash[:error] = message
     end
   end
 
@@ -54,16 +72,16 @@ module UrlSharing
 
   def reset_associations_for(regions)
     regions
-      .map { |region| REFRESHABLE_REGIONS.fetch(region) }
+      .flat_map { |region| Array(REFRESHABLE_REGIONS.fetch(region)) }
       .uniq
       .each { |association| @url.association(association).reset }
   end
 
   def feedback_stream(message, type:)
     turbo_stream.replace(
-      helpers.dom_id(@url, :sharing_feedback),
+      helpers.dom_id(@url, feedback_region),
       partial: "urls/sharing_feedback",
-      locals: {url: @url, message: message, type: type}
+      locals: {url: @url, message: message, type: type, region: feedback_region}
     )
   end
 

@@ -208,7 +208,8 @@ table {
         }
       }
 
-      .link_details_button {
+      .link_details_button,
+      .row-menu__toggle {
         display: block;
         padding: 0;
         border: 0;
@@ -377,9 +378,11 @@ tr.url-row--removing > td {
   gap: 0.5rem;
 }
 
+// Also a div inside a form (ownership), so the gap of forms isn't enough
 .link_details__share_form {
   display: flex;
   flex-direction: row;
+  gap: 10px;
 
   input[type="email"] {
     flex: 1;
@@ -506,4 +509,50 @@ tr.url-row--removing > td {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+// The row's "more actions" menu (a popover, placed by the row-menu controller)
+.row-menu__items {
+  position: absolute;
+  inset: auto;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  border: 1px solid map.get($colors, light-border);
+  border-radius: 0.5rem;
+  color: map.get($colors, text);
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem #0003;
+
+  a {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: map.get($colors, text);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      background: map.get($colors, light-blue);
+    }
+  }
+}
+
+// Dialogs from the row's menu: the header already draws the line above the
+// first section.
+.link_panel__body .link_details__section:first-of-type {
+  border-top: 0;
+}
+
+.link_details__muted {
+  color: #666;
+}
+
+// The page version of a menu dialog, for links opened without JavaScript
+.link_details--page {
+  position: relative;
+  max-height: none;
+  margin: 1rem auto;
+  overflow: visible;
+  box-shadow: 0 0.25rem 1rem #0002;
 }

@@ -413,7 +413,7 @@ RSpec.describe "Urls", type: :request do
   end
 
   describe "GET /urls" do
-    it "renders owner, collaborator, and last-edit details in the sharing dialog" do
+    it "renders only sharing in the sharing dialog, the rest is in the row's menu" do
       collaborator = create(:user)
       url = create(:url, user: user, last_edited_by: collaborator, last_edited_at: 5.minutes.ago)
       UrlCollaborator.create!(url: url, user: collaborator, granted_by: user)
@@ -424,9 +424,33 @@ RSpec.describe "Urls", type: :request do
       expect(response.body).to include(user.email)
       expect(response.body).to include(collaborator.email)
       expect(response.body).not_to include(collaborator.username)
-      expect(response.body).to include("Last edit")
-      expect(response.body).to include("5 minutes ago")
       expect(response.body).to include(%(data-url-details-details-url-value="#{details_url_path(url)}"))
+      expect(response.body).not_to include("Last edit", "Transfer ownership of", "Make owner", "Click statistics")
+      expect(response.body).to include(
+        %(href="#{stats_url_path(url)}"),
+        %(href="#{history_url_path(url)}"),
+        %(href="#{edit_url_ownership_path(url)}")
+      )
+    end
+
+    it "shows a collaborator statistics and history in the row's menu, not ownership transfer" do
+      url = create(:url, user: create(:user))
+      UrlCollaborator.create!(url: url, user: user, granted_by: url.user)
+
+      get urls_path
+
+      expect(response.body).to include(%(Edit access to "#{url.shortened}"))
+      expect(response.body).to include(%(href="#{stats_url_path(url)}"), %(href="#{history_url_path(url)}"))
+      expect(response.body).not_to include(%(href="#{edit_url_ownership_path(url)}"))
+    end
+
+    it "shows someone who can't edit the link only its statistics in the row's menu" do
+      url = create(:url, user: create(:user))
+
+      get urls_path
+
+      expect(response.body).to include(%(href="#{stats_url_path(url)}"))
+      expect(response.body).not_to include(%(href="#{history_url_path(url)}"))
     end
 
     it "ignores a url param that is not a hash" do
@@ -476,13 +500,12 @@ RSpec.describe "Urls", type: :request do
       expect(response.body).to include("search=findme&amp;sort=clicks")
     end
 
-    it "omits the last-edit section when no edits have been recorded" do
+    it "shows people with access in the sharing dialog" do
       create(:url, user: user)
 
       get urls_path
 
       expect(response.body).to include("People with access")
-      expect(response.body).not_to include("Last edit")
     end
 
     it "omits people with access for an unowned link without collaborators" do
@@ -509,6 +532,96 @@ RSpec.describe "Urls", type: :request do
       expect(response.body).to include(%(<dialog))
       expect(response.body).to include(collaborator.email)
       expect(response.body).to include("People with access")
+      expect(response.body).not_to include("Make owner", "Click statistics")
+    end
+  end
+
+  describe "dialogs from the row's menu" do
+    let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html"} }
+    let(:url) { create(:url, user: user, to: "https://example.org/v1") }
+
+    it "loads click statistics as a dialog into the link's row, and as a page without JavaScript" do
+      UrlReferrerClick.create!(url: url, referrer_domain: "linkedin.com", clicks: 7)
+
+      get stats_url_path(url), headers: turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include(%(action="update" target="menu_dialog_url_#{url.id}"))
+      expect(response.body).to include("<dialog", %(Click statistics for "#{url.shortened}"), "linkedin.com")
+
+      get stats_url_path(url)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(Click statistics for "#{url.shortened}"), "linkedin.com", "Back to links")
+      expect(response.body).not_to include("<dialog")
+    end
+
+    it "shows statistics to anyone signed in" do
+      sign_in(create(:user))
+
+      get stats_url_path(url), headers: turbo_stream
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "loads the last edit and destination history, with a message box for restores" do
+      url.update_with_editor({to: "https://example.org/v2"}, editor: user)
+
+      get history_url_path(url), headers: turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(action="update" target="menu_dialog_url_#{url.id}"))
+      expect(response.body).to include(%(History of "#{url.shortened}"), "Last edit", "Destination history")
+      expect(response.body).to include("https://example.org/v1", "Restore previous")
+      expect(response.body).to include(%(id="history_feedback_url_#{url.id}"), %(id="revisions_url_#{url.id}"))
+
+      get history_url_path(url)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Destination history", "Restore previous")
+    end
+
+    it "says so when the destination was never changed" do
+      get history_url_path(url), headers: turbo_stream
+
+      expect(response.body).to include("hasn't been changed since the link was created")
+      expect(response.body).not_to include("Last edit")
+    end
+
+    it "doesn't show history to people who can't edit the link" do
+      sign_in(create(:user))
+
+      expect do
+        get history_url_path(url), headers: turbo_stream
+      end.to raise_error(CanCan::AccessDenied)
+    end
+
+    it "loads ownership transfer with the editors who can be made owners" do
+      editor = create(:user)
+      UrlCollaborator.create!(url: url, user: editor, granted_by: user)
+
+      get edit_url_ownership_path(url), headers: turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(action="update" target="menu_dialog_url_#{url.id}"))
+      expect(response.body).to include(%(Transfer ownership of "#{url.shortened}"), "Current owner", user.email)
+      expect(response.body).to include("Make owner", editor.email, "Keep current owner as editor")
+      expect(response.body).to include(%(id="ownership_feedback_url_#{url.id}"))
+
+      get edit_url_ownership_path(url)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(Transfer ownership of "#{url.shortened}"), "Make owner")
+    end
+
+    it "doesn't let an editor open ownership transfer" do
+      someone_elses = create(:url, user: create(:user))
+      UrlCollaborator.create!(url: someone_elses, user: user, granted_by: someone_elses.user)
+
+      expect do
+        get edit_url_ownership_path(someone_elses), headers: turbo_stream
+      end.to raise_error(CanCan::AccessDenied)
     end
   end
 
