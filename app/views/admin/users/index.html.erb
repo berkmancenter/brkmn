@@ -1,7 +1,10 @@
 <div class="api-tokens admin-users">
   <%= render "shared/settings_tabs", active_tab: :users %>
 
-  <h5 class="is-size-5">Users <%= list_count(@users.total_entries) %></h5>
+  <h5 class="is-size-5 list-title">
+    <span class="list-title__text">Users</span>
+    <%= list_count(@users.total_entries) %>
+  </h5>
 
   <div class="api-tokens__box">
     <%= form_with url: admin_users_path, method: :get, class: "api-tokens__filters", data: {turbo_action: "advance"} do |f| %>
@@ -127,7 +130,10 @@
   <% end %>
 
   <section class="admin-users__orphans" id="orphaned_links">
-    <h5 class="is-size-5">Orphaned links <%= list_count(@orphaned_count) %></h5>
+    <h5 class="is-size-5 list-title">
+      <span class="list-title__text">Orphaned links</span>
+      <%= list_count(@orphaned_count) %>
+    </h5>
 
     <% if @orphaned_count.positive? %>
       <div class="api-tokens__box">

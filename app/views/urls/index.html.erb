@@ -18,8 +18,10 @@
       link has the page of the other list and "back" shows both as they were. %>
   <div id="my_urls" data-controller="urls-table row-animations">
     <h4 class="is-size-4">
-      <%# The count in the text, so it follows the last word when the heading wraps %>
-      <div><%= my_heading %> <%= list_count(@my_urls.total_entries, id: "my_urls_count") %></div>
+      <div class="list-title">
+        <span class="list-title__text"><%= my_heading %></span>
+        <%= list_count(@my_urls.total_entries, id: "my_urls_count") %>
+      </div>
     </h4>
 
     <%= render "urls/my_urls_wrapper", urls: @my_urls %>
@@ -34,8 +36,10 @@
   <% others_heading = active_filters[:ownership] == "orphaned" ? "Orphaned URLs (no owner)" : "All URLs" %>
   <div id="not_my_urls" data-controller="urls-table row-animations">
     <h4 class="is-size-4">
-      <%# The count in the text, so it follows the last word when the heading wraps %>
-      <div><%= others_heading %> <%= list_count(@not_my_urls.total_entries) %></div>
+      <div class="list-title">
+        <span class="list-title__text"><%= others_heading %></span>
+        <%= list_count(@not_my_urls.total_entries) %>
+      </div>
     </h4>
 
     <div class="urls-table-wrapper">

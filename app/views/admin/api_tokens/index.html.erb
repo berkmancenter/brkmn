@@ -1,7 +1,10 @@
 <div class="api-tokens">
   <%= render "shared/settings_tabs", active_tab: :all_tokens %>
 
-  <h5 class="is-size-5">All API tokens <%= list_count(@api_tokens.total_entries) %></h5>
+  <h5 class="is-size-5 list-title">
+    <span class="list-title__text">All API tokens</span>
+    <%= list_count(@api_tokens.total_entries) %>
+  </h5>
 
   <div class="api-tokens__box">
     <% filter_form = {url: admin_api_tokens_path, method: :get, class: "api-tokens__filters"} %>

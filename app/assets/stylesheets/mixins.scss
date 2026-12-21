@@ -232,14 +232,17 @@
   letter-spacing: -0.015em;
   line-height: 1.3;
 
+  // The dark edge at the bottom is a border, not a shadow: a shadow is outside
+  // the box, so the bar with its edge was centered without the edge (low)
   &::before {
     content: '';
     flex: none;
+    box-sizing: content-box;
     width: 0.45rem;
     height: 1.15rem;
+    border-bottom: 2px solid $primary-lip;
     border-radius: 2px;
     background: map.get($colors, primary);
-    box-shadow: 0 2px 0 0 $primary-lip;
   }
 }
 
