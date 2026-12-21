@@ -1,4 +1,4 @@
-<%# locals: (url:, destination_uri:, show_domain: true) %>
+<%# locals: (url:, destination_uri:, show_domain: true, show_created: true) %>
 <%# Where a short link leads, on the preview and the redirect page %>
 <div class="link-preview__field">
   <span class="link-preview__label">Short link</span>
@@ -46,7 +46,7 @@
   </div>
 <% end %>
 
-<% if url.created_at.present? %>
+<% if show_created && url.created_at.present? %>
   <div class="link-preview__meta">
     Created <%= url.created_at.strftime("%Y-%m-%d") %>
   </div>

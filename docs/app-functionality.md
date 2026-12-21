@@ -40,11 +40,12 @@ A short link is public and does not require an account. Visiting
 `https://<brkmn-host>/<short-code>` records the hit atomically and leads to its
 saved destination:
 
-- Browsers get a redirect page first. It shows the destination domain, the
-  full destination URL, and the title (the note and tags only to signed-in
-  users), counts down, and then opens the destination. **Go now** opens it
-  right away. The page replaces itself in the browser history, so Back returns
-  to the page before the short link. Without JavaScript a `<meta refresh>`
+- Browsers get a redirect page first: one box in the middle of the screen,
+  without the header bar. It shows the destination domain, the full
+  destination URL, and the title (the note and tags only to signed-in users),
+  counts down, and then opens the destination. **Go now** opens it right
+  away. The page replaces itself in the browser history, so Back returns to
+  the page before the short link. Without JavaScript a `<meta refresh>`
   opens the destination after the same time.
 - The countdown is the **Redirect countdown (seconds)** site setting (`0`–`60`,
   default `10`). `0` turns the page off and redirects at once.
@@ -303,8 +304,7 @@ Start with the [API quick start](api/README.md#quick-start), or use the
   warm grey boxes and table headers and red tags.
 - Header items: **Search**, theme switch, **Tools** (bulk import), **Settings**,
   the signed-in account, and **Sign out**.
-- Pressing <kbd>/</kbd> anywhere outside a text field opens the search form
-  below the header; <kbd>Esc</kbd> closes it.
+- **Search** opens the search form below the header; <kbd>Esc</kbd> closes it.
 - On screens narrower than 1200 pixels the header shows the site name,
   **Search**, and a **Menu** button holding the signed-in email, theme switch,
   **Tools**, **Settings**, and **Sign out**.

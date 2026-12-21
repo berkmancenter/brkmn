@@ -19,7 +19,9 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= viewing_mode == 'classic' ? 'viewing-mode-classic' : 'viewing-mode-light' %> <%= controller.controller_name %>">
+  <% theme_class = viewing_mode == "classic" ? "viewing-mode-classic" : "viewing-mode-light" %>
+  <%# A page can add its own class: content_for :body_class %>
+  <body class="<%= class_names(theme_class, controller.controller_name, content_for(:body_class)) %>">
     <div class="wrapper">
       <div class="main-inner">
         <% site_title = capture do %>
@@ -44,14 +46,13 @@
               <div
                 class="header-items-item-search"
                 data-controller="search"
-                data-action="keydown@window->search#openFromKeyboard keydown.esc@window->search#close"
+                data-action="keydown.esc@window->search#close"
               >
-                <a data-action="click->search#toggle" title="Search links (press /)">
+                <a data-action="click->search#toggle" title="Search links">
                   <%= image_tag('search.svg', alt: '') %>
                   <span>
                     Search
                   </span>
-                  <kbd class="header-items-kbd" aria-hidden="true">/</kbd>
                 </a>
 
                 <%= render partial: 'shared/search' %>

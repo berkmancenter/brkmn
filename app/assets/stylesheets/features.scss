@@ -719,15 +719,17 @@
   @include eyebrow;
 }
 
+// Grey like the destination below, red looked like an error
 code.link-preview__short {
   align-self: flex-start;
   padding: 0.35rem 0.6rem;
-  border: 1px solid rgba(137, 3, 9, 0.25);
+  border: 1px solid $border;
   border-radius: $radius;
-  background-color: map.get($colors, primary-light);
-  color: map.get($colors, primary);
+  background-color: $tint;
+  color: map.get($colors, text);
   font-size: 0.95rem;
-  font-weight: 650;
+  // Not the medium weight of other code, plain like the destination
+  font-weight: normal;
 }
 
 .link-preview__title {
@@ -784,7 +786,24 @@ code.link-preview__short {
   font-weight: 600;
 }
 
-// Redirect page: a short link shows where it leads and opens it after a countdown
+// Redirect page: a short link shows where it leads and opens it after a countdown.
+// The page box is just as wide as the content and in the middle of the
+// screen, there is no header bar (like the log in page)
+body.redirect-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  > .wrapper {
+    width: min(100% - 2 * #{$layout-gutter}, calc(48rem + 2 * #{$layout-padding} + 2px));
+    padding-top: $layout-padding;
+  }
+
+  .app-bar {
+    display: none;
+  }
+}
+
 .link-redirect__panel {
   @include box;
   display: flex;

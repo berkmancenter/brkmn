@@ -10,19 +10,6 @@ export default class extends Controller {
     if (this.isOpen) this.focusField()
   }
 
-  // "/" opens the search from anywhere, unless someone is typing in a field
-  openFromKeyboard(event) {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey)
-      return
-    if (event.target.closest('input, textarea, select, [contenteditable]'))
-      return
-    if (document.querySelector('dialog[open]')) return
-
-    event.preventDefault()
-    this.form.classList.add('header-items-item-search-active')
-    this.focusField()
-  }
-
   close() {
     if (this.searching || !this.isOpen) return
 

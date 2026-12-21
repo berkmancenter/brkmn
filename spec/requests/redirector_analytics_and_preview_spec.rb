@@ -62,6 +62,7 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
       get "/SpringTalk", headers: browser
 
       expect(response).to have_http_status(:ok)
+      expect(doc.at_css("body")["class"].split).to include("redirect-page")
       countdown = doc.at_css("[data-controller='redirect-countdown']")
       expect(countdown["data-redirect-countdown-url-value"]).to eq("https://events.example.org/spring-talk")
       expect(countdown["data-redirect-countdown-seconds-value"]).to eq("10")
@@ -71,6 +72,7 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
       expect(go_now.text).to eq("Go now")
       expect(go_now["href"]).to eq("https://events.example.org/spring-talk")
       expect(doc.at_css(".link-preview__title").text).to eq("Spring Talk")
+      expect(doc.at_css(".link-preview__meta")).to be_nil
       expect(response.body).not_to include(owner.email, "Open to the public")
       expect(url.reload.clicks).to eq(1)
     end
@@ -112,7 +114,9 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
       get "/SpringTalk+", headers: browser
 
       expect(doc.at_css("[data-controller='redirect-countdown']")).to be_nil
+      expect(doc.at_css("body")["class"].split).not_to include("redirect-page")
       expect(doc.at_css("a.link-preview__continue").text).to eq("Continue to destination")
+      expect(doc.at_css(".link-preview__meta").text.squish).to start_with("Created ")
       expect(url.reload.clicks).to eq(0)
     end
   end

@@ -1,3 +1,6 @@
+<%# Only the box in the middle of the screen, without the header bar %>
+<% content_for :body_class, "redirect-page" %>
+
 <% content_for :head do %>
   <%# Without JavaScript the browser goes on by itself, with it the
       redirect-countdown controller does it %>
@@ -40,6 +43,10 @@
   </div>
 
   <div class="link-preview__card">
-    <%= render "redirector/link_fields", url: @url, destination_uri: @destination_uri, show_domain: false %>
+    <%= render "redirector/link_fields",
+          url: @url,
+          destination_uri: @destination_uri,
+          show_domain: false,
+          show_created: false %>
   </div>
 </div>
