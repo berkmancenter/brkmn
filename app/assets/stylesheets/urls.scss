@@ -32,7 +32,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   background-color: #fff;
-  font-size: 0.9375rem;
+  font-size: $font-size-base;
 
   th,
   td {
@@ -133,7 +133,7 @@ tr.url-row {
       width: calc(15ch + 1.5rem);
       margin-right: 0.75rem;
       font-family: map.get($fonts, mono);
-      font-size: 0.875rem;
+      font-size: $font-size-base;
     }
 
     // Text, not a link (a click would count as a visit): dark, and easy to select
@@ -204,7 +204,6 @@ tr.url-row {
 
   td.created {
     color: $text-muted;
-    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }

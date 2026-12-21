@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_134729) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_162853) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_134729) do
     t.datetime "updated_at", null: false
     t.text "footer_text", default: "Berkman Klein Center for Internet & Society", null: false
     t.boolean "show_brand_image", default: true, null: false
+    t.integer "redirect_countdown_seconds", default: 10, null: false
     t.index ["singleton_guard"], name: "index_app_settings_on_singleton_guard", unique: true
     t.index ["updated_by_id"], name: "index_app_settings_on_updated_by_id"
     t.check_constraint "singleton_guard = 0", name: "app_settings_singleton_guard"

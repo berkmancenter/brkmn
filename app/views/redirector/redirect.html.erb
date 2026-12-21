@@ -1,0 +1,45 @@
+<% content_for :head do %>
+  <%# Without JavaScript the browser goes on by itself, with it the
+      redirect-countdown controller does it %>
+  <noscript>
+    <%= tag.meta("http-equiv": "refresh", content: "#{@countdown_seconds};url=#{@destination_uri}") %>
+  </noscript>
+  <%# Back from another page of the app loads it again, not a copy with an old countdown %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<div
+  class="link-preview link-redirect"
+  data-controller="redirect-countdown"
+  data-redirect-countdown-url-value="<%= @destination_uri %>"
+  data-redirect-countdown-seconds-value="<%= @countdown_seconds %>">
+  <h4 class="is-size-4">You are being redirected</h4>
+
+  <div class="link-redirect__panel">
+    <div class="link-redirect__ring" style="--countdown: <%= @countdown_seconds %>s" aria-hidden="true">
+      <svg viewBox="0 0 64 64" focusable="false">
+        <circle class="link-redirect__track" cx="32" cy="32" r="28" />
+        <circle class="link-redirect__progress" cx="32" cy="32" r="28" pathLength="100" />
+      </svg>
+      <span data-redirect-countdown-target="count"><%= @countdown_seconds %></span>
+    </div>
+
+    <div class="link-redirect__text">
+      <p class="link-redirect__lead" role="timer">
+        Taking you to <strong><%= @destination_uri.host %></strong> in
+        <strong><span data-redirect-countdown-target="count"><%= @countdown_seconds %></span>
+          <span data-redirect-countdown-target="unit"><%= "second".pluralize(@countdown_seconds) %></span></strong>.
+      </p>
+      <p class="link-redirect__hint">Check where the link leads below, or go right away.</p>
+    </div>
+
+    <%= link_to "Go now",
+          @destination_uri.to_s,
+          class: "link-preview__continue link-redirect__go",
+          data: {action: "redirect-countdown#go"} %>
+  </div>
+
+  <div class="link-preview__card">
+    <%= render "redirector/link_fields", url: @url, destination_uri: @destination_uri, show_domain: false %>
+  </div>
+</div>

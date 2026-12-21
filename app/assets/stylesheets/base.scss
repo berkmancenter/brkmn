@@ -14,7 +14,7 @@ html {
 
 body {
   font-family: map.get($fonts, body);
-  font-size: 16px;
+  font-size: $font-size-base;
   color: map.get($colors, text);
   line-height: 1.55;
   background-color: map.get($colors, light-bg);

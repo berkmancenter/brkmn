@@ -43,6 +43,20 @@
         <%= f.text_area :allowed_domains, rows: 3, placeholder: "harvard.edu\ncyber.harvard.edu" %>
       </div>
 
+      <div class="api-tokens__field">
+        <%= f.label :redirect_countdown_seconds, "Redirect countdown (seconds)" %>
+        <p class="api-tokens__detail">
+          A short link first shows where it leads and opens the destination after this many seconds, with a
+          <strong>Go now</strong> button to go right away. <code>0</code> redirects at once, without the page.
+          Bots, link-preview unfurlers and scripts (like <code>curl</code>) are always redirected at once.
+        </p>
+        <%= f.number_field :redirect_countdown_seconds,
+              in: AppSetting::REDIRECT_COUNTDOWN_RANGE,
+              step: 1,
+              required: true,
+              class: "admin-settings__number" %>
+      </div>
+
       <div class="admin-settings__checkboxes">
         <label class="admin-settings__checkbox">
           <%= f.check_box :case_insensitive_shortcodes %>

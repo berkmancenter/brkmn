@@ -37,8 +37,20 @@ including orphaned links with no owner.
 ## Following short links
 
 A short link is public and does not require an account. Visiting
-`https://<brkmn-host>/<short-code>` redirects to its saved destination and
-records the hit atomically.
+`https://<brkmn-host>/<short-code>` records the hit atomically and leads to its
+saved destination:
+
+- Browsers get a redirect page first. It shows the destination domain, the
+  full destination URL, and the title (the note and tags only to signed-in
+  users), counts down, and then opens the destination. **Go now** opens it
+  right away. The page replaces itself in the browser history, so Back returns
+  to the page before the short link. Without JavaScript a `<meta refresh>`
+  opens the destination after the same time.
+- The countdown is the **Redirect countdown (seconds)** site setting (`0`–`60`,
+  default `10`). `0` turns the page off and redirects at once.
+- `HEAD` requests, known crawlers and link-preview unfurlers, and clients that
+  don't ask for `text/html` (`curl`, scripts, link checkers) always get an
+  immediate `302` redirect, so chat apps still unfurl the destination itself.
 
 - When **case-insensitive shortcode matching** is enabled in Site settings
   (default), exact matches are checked first and case-insensitive matches
@@ -56,8 +68,8 @@ link makes its old short URL return that page immediately.
 
 ### Public link preview
 
-Visitors can inspect where a short link leads without triggering a redirect or
-counting a click by visiting either:
+Visitors can inspect where a short link leads without a countdown, a redirect,
+or counting a click by visiting either:
 
 - `https://<brkmn-host>/<short-code>+`, or
 - `https://<brkmn-host>/preview/<short-code>`.
@@ -260,8 +272,8 @@ Superadmins have four administrative tabs under **Settings**:
 - **Site settings** (`/settings/admin/site_settings`): Configures reserved
   shortcodes, optional destination domain blocklist and allowlist,
   case-insensitive shortcode matching, bot/link-preview click filtering, the
-  footer text (blank hides the footer), and whether the logo is shown next to
-  the site name.
+  redirect countdown in seconds (`0` redirects at once), the footer text (blank
+  hides the footer), and whether the logo is shown next to the site name.
 
 ## JSON API
 

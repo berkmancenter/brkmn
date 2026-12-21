@@ -38,7 +38,7 @@
   background-color: $bg;
   color: $color;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: $font-size-base;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -178,7 +178,7 @@
   background-color: #fff;
   color: map.get($colors, text);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: $font-size-base;
   line-height: 1.4;
   box-shadow: inset 0 2px 0 0 rgba(31, 35, 51, 0.05);
   transition:

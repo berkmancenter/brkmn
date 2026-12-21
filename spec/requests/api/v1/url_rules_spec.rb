@@ -74,7 +74,7 @@ RSpec.describe "API v1 URL rules", type: :request do
       create_url(to: "https://example.org/target", shortened: "from-api")
       id = json["url"]["id"]
 
-      2.times { get "/from-api" }
+      2.times { get "/from-api", headers: {"Accept" => "*/*"} }
       expect(response).to redirect_to("https://example.org/target")
 
       get api_v1_url_path(id), headers: headers

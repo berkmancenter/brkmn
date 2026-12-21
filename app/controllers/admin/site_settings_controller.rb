@@ -31,6 +31,7 @@ module Admin
           filter_bot_clicks
           footer_text
           show_brand_image
+          redirect_countdown_seconds
         ]
       )
     end

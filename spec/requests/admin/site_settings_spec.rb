@@ -24,7 +24,8 @@ RSpec.describe "Admin Site Settings", type: :request do
         case_insensitive_shortcodes: "0",
         filter_bot_clicks: "0",
         footer_text: "  Example Lab  ",
-        show_brand_image: "0"
+        show_brand_image: "0",
+        redirect_countdown_seconds: "5"
       }
     }
 
@@ -37,6 +38,7 @@ RSpec.describe "Admin Site Settings", type: :request do
     expect(settings.filter_bot_clicks?).to be(false)
     expect(settings.footer_text).to eq("Example Lab")
     expect(settings.show_brand_image?).to be(false)
+    expect(settings.redirect_countdown_seconds).to eq(5)
     expect(settings.updated_by).to eq(superadmin)
   end
 
@@ -95,6 +97,18 @@ RSpec.describe "Admin Site Settings", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Footer text is too long")
     expect(AppSetting.current.footer_text).to eq(AppSetting::DEFAULT_FOOTER_TEXT)
+  end
+
+  it "refuses a redirect countdown outside 0 to 60 whole seconds" do
+    sign_in(superadmin)
+
+    ["-1", "61", "2.5", ""].each do |value|
+      patch admin_site_settings_path, params: {app_setting: {redirect_countdown_seconds: value}}
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Redirect countdown seconds")
+    end
+    expect(AppSetting.current.redirect_countdown_seconds).to eq(10)
   end
 end
 # rubocop:enable Metrics/BlockLength

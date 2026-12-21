@@ -54,6 +54,69 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
     end
   end
 
+  describe "redirect page with a countdown" do
+    let(:browser) { {"User-Agent" => "Mozilla/5.0 Firefox/130.0", "Accept" => "text/html,*/*;q=0.8"} }
+    let(:doc) { response.parsed_body }
+
+    it "shows browsers where the link leads, counts down from the setting and counts the click" do
+      get "/SpringTalk", headers: browser
+
+      expect(response).to have_http_status(:ok)
+      countdown = doc.at_css("[data-controller='redirect-countdown']")
+      expect(countdown["data-redirect-countdown-url-value"]).to eq("https://events.example.org/spring-talk")
+      expect(countdown["data-redirect-countdown-seconds-value"]).to eq("10")
+      expect(doc.at_css(".link-redirect__lead").text.squish)
+        .to eq("Taking you to events.example.org in 10 seconds.")
+      go_now = doc.at_css("a.link-redirect__go")
+      expect(go_now.text).to eq("Go now")
+      expect(go_now["href"]).to eq("https://events.example.org/spring-talk")
+      expect(doc.at_css(".link-preview__title").text).to eq("Spring Talk")
+      expect(response.body).not_to include(owner.email, "Open to the public")
+      expect(url.reload.clicks).to eq(1)
+    end
+
+    it "goes on by itself without JavaScript, after the same seconds" do
+      AppSetting.current.update!(redirect_countdown_seconds: 1)
+
+      get "/SpringTalk", headers: browser
+
+      expect(response.body).to match(
+        %r{<noscript>\s*<meta http-equiv="refresh" content="1;url=https://events.example.org/spring-talk">\s*</noscript>}
+      )
+      expect(doc.at_css(".link-redirect__lead").text.squish).to include("in 1 second.")
+    end
+
+    it "redirects at once when the countdown is 0" do
+      AppSetting.current.update!(redirect_countdown_seconds: 0)
+
+      get "/SpringTalk", headers: browser
+
+      expect(response).to redirect_to("https://events.example.org/spring-talk")
+      expect(url.reload.clicks).to eq(1)
+    end
+
+    it "redirects bots, HEAD checks and clients that don't ask for HTML at once" do
+      get "/SpringTalk", headers: {"User-Agent" => "Slackbot-LinkExpanding 1.0", "Accept" => "text/html"}
+      expect(response).to redirect_to("https://events.example.org/spring-talk")
+
+      head "/SpringTalk", headers: browser
+      expect(response).to redirect_to("https://events.example.org/spring-talk")
+
+      get "/SpringTalk", headers: {"User-Agent" => "curl/8.5.0", "Accept" => "*/*"}
+      expect(response).to redirect_to("https://events.example.org/spring-talk")
+
+      expect(url.reload).to have_attributes(clicks: 1, bot_clicks: 2)
+    end
+
+    it "keeps the preview page without a countdown" do
+      get "/SpringTalk+", headers: browser
+
+      expect(doc.at_css("[data-controller='redirect-countdown']")).to be_nil
+      expect(doc.at_css("a.link-preview__continue").text).to eq("Continue to destination")
+      expect(url.reload.clicks).to eq(0)
+    end
+  end
+
   describe "click stats, bot filtering, and coarse referrers" do
     it "records daily clicks, last_clicked_at, and coarse referrer hosts for human visits" do
       get "/SpringTalk", headers: {
@@ -74,10 +137,10 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
       expect(referrers).to eq("linkedin.com" => 1, "direct" => 1)
     end
 
-    it "still redirects and counts a direct click for a malformed or non-web Referer" do
+    it "still opens the link and counts a direct click for a malformed or non-web Referer" do
       ["http://[broken", "not a url", "android-app://com.example.app/"].each do |referer|
         get "/SpringTalk", headers: {"User-Agent" => "Mozilla/5.0 Firefox/130.0", "Referer" => referer}
-        expect(response).to redirect_to("https://events.example.org/spring-talk")
+        expect(response).to have_http_status(:ok)
       end
 
       expect(url.reload.clicks).to eq(3)
@@ -122,7 +185,8 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
 
     it "looks codes up case-insensitively by default, and only exactly when turned off" do
       get "/springtalk"
-      expect(response).to redirect_to("https://events.example.org/spring-talk")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("https://events.example.org/spring-talk")
 
       AppSetting.current.update!(case_insensitive_shortcodes: false)
       get "/springtalk"

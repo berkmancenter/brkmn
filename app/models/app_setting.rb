@@ -10,6 +10,8 @@ class AppSetting < ApplicationRecord
   SPLIT_PATTERN = /[\s,]+/
   DEFAULT_FOOTER_TEXT = "Berkman Klein Center for Internet & Society"
   FOOTER_TEXT_MAX_LENGTH = 500
+  # Seconds on the redirect page before it opens the destination, 0 redirects at once
+  REDIRECT_COUNTDOWN_RANGE = 0..60
 
   belongs_to :updated_by, class_name: "User", optional: true, inverse_of: :updated_app_settings
 
@@ -20,6 +22,13 @@ class AppSetting < ApplicationRecord
   # failed validation would break every redirect.
   validate :domain_lists_are_ascii, on: :update
   validates :footer_text, length: {maximum: FOOTER_TEXT_MAX_LENGTH}, on: :update
+  validates :redirect_countdown_seconds,
+    numericality: {
+      only_integer: true,
+      greater_than_or_equal_to: REDIRECT_COUNTDOWN_RANGE.min,
+      less_than_or_equal_to: REDIRECT_COUNTDOWN_RANGE.max
+    },
+    on: :update
 
   def self.current
     find_by(singleton_guard: 0) || create_default!

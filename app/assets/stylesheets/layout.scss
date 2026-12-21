@@ -123,7 +123,7 @@
     background: none;
     color: map.get($colors, text);
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: $font-size-base;
     font-weight: 550;
     white-space: nowrap;
     text-decoration: none;
