@@ -251,7 +251,7 @@
 
 @mixin box {
   padding: 1rem 1.25rem;
-  background-color: map.get($colors, light-blue);
+  background-color: $tint;
   border: 1px solid $border;
   color: map.get($colors, text);
   @include rounded-corners($radius-lg);
@@ -279,7 +279,8 @@
   background-color: $bg;
   color: $color;
   font-size: 0.75rem;
-  font-weight: 700;
+  // Not bold, also inside a bold text
+  font-weight: normal;
   line-height: 1.5;
   white-space: nowrap;
 }

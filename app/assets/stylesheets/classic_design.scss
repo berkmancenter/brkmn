@@ -4,6 +4,9 @@
 // Classic: the black page box on a dark red background. Boxes, tables and
 // dialogs inside it stay light, only what is drawn on the black changes.
 body.viewing-mode-classic {
+  // Warm grey instead of the bluish tint, it fits black and red better
+  --tint: #f3f1ef;
+
   background-image: linear-gradient(to top, #000 0%, #8c0002 100%);
   background-size: auto;
 
@@ -127,5 +130,29 @@ body.viewing-mode-classic {
 
   footer {
     color: #c9c9cf;
+  }
+
+  // Tags and badges in tables: red and black of the theme instead of blue
+  .url-tag {
+    border-color: #e6caca;
+    background-color: #f8eeee;
+    color: $primary-edge;
+  }
+
+  .url-tag--link {
+    box-shadow: 0 1px 0 0 #e6caca;
+
+    &:hover {
+      border-color: $primary-edge;
+      background-color: map.get($colors, primary);
+      color: #fff;
+      box-shadow: 0 1px 0 0 $primary-lip;
+    }
+  }
+
+  .api-tokens__badge {
+    border-color: #000;
+    background-color: #2b2b2f;
+    color: #fff;
   }
 }

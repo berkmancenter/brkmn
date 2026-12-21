@@ -22,7 +22,7 @@
     max-width: 38rem;
     margin-left: auto;
     padding: 0.5rem;
-    background-color: map.get($colors, light-blue);
+    background-color: $tint;
     border: 1px solid $border;
     @include rounded-corners($radius-lg);
     @include box-shadow;

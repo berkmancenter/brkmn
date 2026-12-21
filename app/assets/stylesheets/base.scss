@@ -1,6 +1,10 @@
 @use 'sass:map';
 @use 'variables' as *;
 
+:root {
+  --tint: #{map.get($colors, light-blue)};
+}
+
 html {
   min-height: 100vh;
   box-sizing: border-box;
@@ -91,7 +95,7 @@ code {
   padding: 0.1em 0.4em;
   border: 1px solid $border-subtle;
   border-radius: $radius-sm;
-  background-color: map.get($colors, light-blue);
+  background-color: $tint;
   color: map.get($colors, text);
   font-size: 0.85em;
   font-weight: 500;

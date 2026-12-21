@@ -145,7 +145,7 @@
   .header-items-menu-toggle[aria-expanded="true"],
   .header-items-menu > a:hover {
     border-color: $border;
-    background-color: map.get($colors, light-blue);
+    background-color: $tint;
     color: map.get($colors, text);
     box-shadow: 0 2px 0 0 $border;
   }

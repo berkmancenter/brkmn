@@ -56,7 +56,7 @@
             <% active_tokens = @token_counts[user.id] || 0 %>
             <tr id="<%= dom_id(user) %>">
               <td>
-                <div><strong><%= user_email_address(user) %></strong></div>
+                <div><%= user_email_address(user) %></div>
                 <% if user.username.present? && user.username != user.email %>
                   <div class="api-tokens__detail"><%= user.username %></div>
                 <% end %>

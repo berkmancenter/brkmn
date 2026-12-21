@@ -46,7 +46,7 @@ table {
     @include eyebrow;
     padding-block: 0.6rem;
     border-bottom-color: $border;
-    background-color: map.get($colors, light-blue);
+    background-color: $tint;
     white-space: nowrap;
 
     a {
@@ -141,7 +141,6 @@ tr.url-row {
       min-width: 0;
       overflow: hidden;
       color: map.get($colors, text);
-      font-weight: 650;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -211,7 +210,6 @@ tr.url-row {
   }
 
   td.clicks {
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -424,7 +422,7 @@ tr.url-row--removing > td {
   justify-content: flex-end;
   gap: 0.5rem;
   border-top: 1px solid $border;
-  background-color: map.get($colors, light-blue);
+  background-color: $tint;
 
   form {
     display: block;
@@ -460,7 +458,7 @@ tr.url-row--removing > td {
 }
 
 .link_details__role {
-  @include pill($text-muted, map.get($colors, light-blue), $border);
+  @include pill($text-muted, $tint, $border);
 }
 
 .link_details__pending {
@@ -539,7 +537,7 @@ tr.url-row--removing > td {
     &:hover,
     &:focus-visible {
       outline: none;
-      background: map.get($colors, light-blue);
+      background: $tint;
       color: map.get($colors, text);
       text-decoration: none;
 

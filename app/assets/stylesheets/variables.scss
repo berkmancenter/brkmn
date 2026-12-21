@@ -6,7 +6,7 @@ $colors: (
   light-border: #ddd,
   light-grey: #fcf8f8,
   light-blue: #f0f4f9,
-  text: #333,
+  text: #0d0d0d,
   error: #c40b0bc2,
   alert:  #FF9966,
 );
@@ -17,6 +17,10 @@ $primary-hover: #9c0a11;
 $primary-edge: #6a0207;
 $primary-lip: #4a0104;
 $secondary-dark: #00467a;
+
+// Light tint of boxes, table headers and chips: bluish light-blue, Classic
+// changes it to warm grey. A CSS variable, so the theme can swap it
+$tint: var(--tint);
 
 // Neutrals: borders a bit stronger than light-border, boxes and fields stand out
 $border: #d5d8e1;
