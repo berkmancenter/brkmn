@@ -2,16 +2,52 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-input[type="text"] {
-  padding: 10px;
-  border: 1px solid map.get($colors, light-border);
-  max-width: 100%;
-  @include rounded-corners(0.5rem);
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="url"],
+input[type="number"],
+textarea,
+select,
+.input,
+.textarea {
+  @include field;
+}
 
-  &:focus,
-  &:active,
-  &:focus-visible {
-    border-color: map.get($colors, primary-light);
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6472' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 1rem;
+  cursor: pointer;
+}
+
+textarea {
+  min-height: 4.5rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: map.get($colors, primary);
+  cursor: pointer;
+}
+
+input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+
+  &::file-selector-button {
+    @include button-default;
+    @include button-small;
+    margin-right: 0.75rem;
   }
 }
 
@@ -25,8 +61,9 @@ form {
   gap: 10px;
 
   label {
-    font-weight: bold;
-    color: map.get($colors, primary);
+    color: map.get($colors, text);
+    font-size: 0.875rem;
+    font-weight: 650;
   }
 }
 
@@ -39,15 +76,16 @@ form {
   }
 }
 
-.add-form {
-  form {
-    input[type="submit"] {
-      margin-left: 0.25rem;
-      margin-top: 0.5rem;
-    }
+.edit-form form {
+  max-width: 48rem;
 
-    #url_to {
-      width: 600px;
-    }
+  input[type="text"],
+  textarea {
+    width: 100%;
+  }
+
+  input[type="submit"] {
+    align-self: flex-start;
+    margin-top: 0.25rem;
   }
 }

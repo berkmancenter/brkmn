@@ -22,81 +22,78 @@
   <body class="<%= viewing_mode == 'classic' ? 'viewing-mode-classic' : 'viewing-mode-light' %> <%= controller.controller_name %>">
     <div class="wrapper">
       <div class="main-inner">
-        <% if @current_user %>
-          <%# Small screens show only Search and a Menu button, the other items open below it %>
-          <nav
-            class="header-items"
-            aria-label="Main menu"
-            data-controller="header-menu"
-            data-action="click@window->header-menu#closeOnOutsideClick keydown.esc@window->header-menu#close turbo:before-cache@document->header-menu#close"
-          >
-            <div class="header-items-item-search" data-controller="search">
-              <a data-action="click->search#toggle">
-                <%= image_tag('search.svg', alt: '') %>
-                <span>
-                  Search
-                </span>
-              </a>
-
-              <%= render partial: 'shared/search' %>
-            </div>
-
-            <button
-              type="button"
-              class="header-items-menu-toggle"
-              aria-expanded="false"
-              aria-controls="header-items-menu"
-              data-header-menu-target="toggle"
-              data-action="header-menu#toggle"
-            >
-              <%= image_tag('menu.svg', alt: '', class: 'header-items-menu-toggle-open') %>
-              <%= image_tag('close.svg', alt: '', class: 'header-items-menu-toggle-close') %>
-              <span>Menu</span>
-            </button>
-
-            <div class="header-items-menu" id="header-items-menu">
-              <a
-                class="header-items-item-bookmarklet"
-                title="Drag this link to your bookmarks toolbar to shorten any page via <%= REDIRECT_DOMAIN %>"
-                href="javascript:(function(){f='<%= bookmarklet_urls_url %>?url%5bto%5d='+encodeURIComponent(window.location.href)+'&';a=function(){if(!window.open(f+'noui=1&jump=doclose','brkmn','location=1,links=0,scrollbars=0,toolbar=0,width=1000,height=400'))location.href=f+'jump=yes'};if(/Firefox/.test(navigator.userAgent)){setTimeout(a,0)}else{a()}})()"
-              >
-                <span>
-                  <%= image_tag('bookmark.svg', alt: '') %>
-                </span>
-                <span>
-                  Shorten on <%= REDIRECT_DOMAIN %>
-                </span>
-              </a>
-
-              <%= render 'theme/toggle_link' %>
-
-              <%= link_to settings_path, title: 'API and account settings', class: 'header-items-item-settings' do %>
-                <span>
-                  <%= image_tag('settings.svg', alt: '') %>
-                </span>
-                <span>Settings</span>
-              <% end %>
-
-              <span class="header-items-item-account" title="<%= @current_user.email %>">
-                <%= image_tag('user.svg', alt: '') %>
-                <span class="header-items-item-user">
-                  <%= @current_user.email %>
-                </span>
-              </span>
-
-              <%= sign_out_link %>
-            </div>
-          </nav>
+        <% site_title = capture do %>
+          <h1 class="site-title">
+            <a href="<%= root_path %>" class="header-logo-link">
+              <%= render "shared/brand" %>
+            </a>
+          </h1>
         <% end %>
 
-        <h1 class="site-title is-size-2">
-          <a href="<%= root_path %>" class="header-logo-link">
-            <% if File.exist?(Rails.root.join('app', 'assets', 'images', 'logo.png')) %>
-              <%= image_tag('logo.png', class: 'header-logo-image') %>
-            <% end %>
-            <%= REDIRECT_DOMAIN %>
-          </a>
-        </h1>
+        <header class="app-bar">
+          <% if current_user %>
+            <%# Small screens show only Search and a Menu button, the other items open below it %>
+            <nav
+              class="header-items"
+              aria-label="Main menu"
+              data-controller="header-menu"
+              data-action="click@window->header-menu#closeOnOutsideClick keydown.esc@window->header-menu#close turbo:before-cache@document->header-menu#close"
+            >
+              <%= site_title %>
+
+              <div
+                class="header-items-item-search"
+                data-controller="search"
+                data-action="keydown@window->search#openFromKeyboard keydown.esc@window->search#close"
+              >
+                <a data-action="click->search#toggle" title="Search links (press /)">
+                  <%= image_tag('search.svg', alt: '') %>
+                  <span>
+                    Search
+                  </span>
+                  <kbd class="header-items-kbd" aria-hidden="true">/</kbd>
+                </a>
+
+                <%= render partial: 'shared/search' %>
+              </div>
+
+              <button
+                type="button"
+                class="header-items-menu-toggle"
+                aria-expanded="false"
+                aria-controls="header-items-menu"
+                data-header-menu-target="toggle"
+                data-action="header-menu#toggle"
+              >
+                <%= image_tag('menu.svg', alt: '', class: 'header-items-menu-toggle-open') %>
+                <%= image_tag('close.svg', alt: '', class: 'header-items-menu-toggle-close') %>
+                <span>Menu</span>
+              </button>
+
+              <div class="header-items-menu" id="header-items-menu">
+                <%= render 'theme/toggle_link' %>
+
+                <%= link_to settings_path, title: 'API and account settings', class: 'header-items-item-settings' do %>
+                  <span>
+                    <%= image_tag('settings.svg', alt: '') %>
+                  </span>
+                  <span>Settings</span>
+                <% end %>
+
+                <span class="header-items-item-account" title="<%= current_user.email %>">
+                  <span class="header-items-avatar" aria-hidden="true"><%= user_email_initial(current_user) %></span>
+                  <span class="header-items-item-user">
+                    <%= current_user.email %>
+                  </span>
+                </span>
+
+                <%= sign_out_link %>
+              </div>
+            </nav>
+          <% else %>
+            <%= site_title %>
+          <% end %>
+        </header>
 
         <% visible_flash_messages.each do |name, msg| %>
           <div class="message" id="<%= name %>">
@@ -108,8 +105,11 @@
       </div>
     </div>
 
-    <footer>
-      <%= ENV['FOOTER_TEXT'] || 'Berkman Klein Center for Internet & Society' %>
-    </footer>
+    <%# Footer text is a site setting, blank hides the footer %>
+    <% if site_settings.footer_text.present? %>
+      <footer>
+        <%= site_settings.footer_text %>
+      </footer>
+    <% end %>
   </body>
 </html>

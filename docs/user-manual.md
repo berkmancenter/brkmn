@@ -29,7 +29,7 @@ Sign in to brkmn to open the main dashboard. The **Shorten a URL** box sits at t
 
 ![Shorten a URL form with live shortcode check and optional title, note, and tags](images/01-dashboard-and-create.png)
 
-> **Tip:** Drag **Shorten on &lt;host&gt;** from the top-left header to your browser's bookmarks bar to shorten the current web page in one click.
+> **Tip:** Drag **Shorten on &lt;host&gt;** (next to **Bulk import**, above the form) to your browser's bookmarks bar to shorten the current web page in one click.
 
 ---
 
@@ -49,7 +49,7 @@ Use the **Search** button in the top menu to search across short codes, destinat
 
 Each row shows:
 
-* The short link (long custom codes truncate with an expand button), copy-to-clipboard icon, QR code icon, Edit icon, Delete icon (owners/superadmins), and Sharing & Details icon (showing a red badge when edit access requests are waiting for your review).
+* The short code (plain text, so looking at the list never counts as a click; long custom codes truncate with an expand button, and hovering shows the whole short link), copy-to-clipboard icon, QR code icon, Edit icon, Sharing & Details icon (showing a red badge when edit access requests are waiting for your review), and the **More actions** (…) menu.
 * The full destination URL, optional title, note excerpt, and clickable tag pills.
 * Creation timestamp, human click count, and when the link was most recently clicked.
 
@@ -85,7 +85,7 @@ Click the **QR** icon on any link row to open the QR code dialog:
 
 ## 5. Sharing, access requests, ownership transfer & edit history
 
-Click the **Share edit access** icon on any link to open its sharing dialog. The **More actions** (⋮) icon next to it opens a menu with **Statistics**, **History** (owners, editors, and superadmins), and **Transfer ownership** (owners and superadmins).
+Click the **Share edit access** icon on any link to open its sharing dialog. The **More actions** (…) icon next to it opens a menu with **Statistics**, **History** (owners, editors, and superadmins), **Transfer ownership** (owners and superadmins), and **Delete** (owners and superadmins).
 
 ### Delegating edit access & answering requests
 
@@ -188,5 +188,7 @@ Open **Settings → Site settings** to configure installation-wide validation an
 * **Allowed destination domains (optional allowlist)**: Leave blank to allow any non-blocked HTTP/HTTPS destination, or list allowed domains/subdomains to restrict shortening to approved hosts.
 * **Case-insensitive shortcode matching**: Enabled by default, so `/Spring` and `/spring` resolve to the same link, and new custom codes cannot differ only by letter case. Links that already differ only by letter case keep working: an exact match is always checked first.
 * **Filter bot & link-preview hits from click counts**: Enabled by default so search crawlers, HEAD probes, and social/chat preview unfurlers (Slack, Twitter/X, LinkedIn, Discord, WhatsApp, etc.) are counted separately as bot hits instead of inflating human click counts.
+* **Footer text**: The line at the bottom of every page. Leave it blank to hide the footer.
+* **Show the logo next to the site name**: Enabled by default. Turn it off to show only the site name in the header and on the log-in page.
 
 ![Superadmin Site settings tab with reserved shortcodes, domain rules, and redirector toggles](images/12-admin-site-settings.png)

@@ -38,6 +38,8 @@ module Admin
           allowed_domains
           case_insensitive_shortcodes
           filter_bot_clicks
+          footer_text
+          show_brand_image
         ]
       )
     end

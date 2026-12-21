@@ -33,6 +33,22 @@ RSpec.describe AppSetting, type: :model do
     end
   end
 
+  describe "footer and logo" do
+    it "shows the default footer text and the logo" do
+      settings = described_class.current
+
+      expect(settings.footer_text).to eq(AppSetting::DEFAULT_FOOTER_TEXT)
+      expect(settings.show_brand_image?).to be(true)
+    end
+
+    it "takes the footer text from FOOTER_TEXT" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("FOOTER_TEXT", AppSetting::DEFAULT_FOOTER_TEXT).and_return(" Example Lab ")
+
+      expect(described_class.current.footer_text).to eq("Example Lab")
+    end
+  end
+
   describe "#reserved_shortcode?" do
     it "always reserves the system codes, also when the list doesn't have them" do
       settings = described_class.current

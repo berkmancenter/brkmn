@@ -78,11 +78,11 @@ form, a filter toolbar, and two independently paginated lists:
 
 Each row displays the short code, destination URL, optional title, note excerpt,
 clickable tag pills, creation time, click total, and last-clicked time. Row
-actions let eligible users copy the short URL, open the QR code modal, edit or
-delete the link, and open the sharing dialog (with a count badge on the icon
-whenever pending edit-access requests await review). The **More actions** (⋮)
-menu opens click statistics, edit history, and ownership transfer, each in its
-own dialog.
+actions let eligible users copy the short URL, open the QR code modal, edit
+the link, and open the sharing dialog (with a count badge on the icon whenever
+pending edit-access requests await review). The **More actions** (…) menu opens
+click statistics, edit history, and ownership transfer, each in its own dialog,
+and holds **Delete**.
 
 ### Create a link
 
@@ -138,13 +138,14 @@ and falls back to `/urls/:id/edit` without JavaScript.
 
 ### Delete a link
 
-Only the owner or a superadmin can delete a link. Deletion asks for
-confirmation and removes its collaborators, access requests, tags, revisions,
+Only the owner or a superadmin can delete a link, from the row's **More
+actions** menu. Deletion asks for confirmation and removes its collaborators, access requests, tags, revisions,
 and click analytics records.
 
 ### Copy and QR code dialog
 
-- The copy action copies the full short URL to the clipboard.
+- The copy action copies the full short URL to the clipboard and confirms it
+  with a short message at the bottom of the screen.
 - Clicking the QR icon opens a modal dialog with a crisp inline **SVG** preview,
   a **PNG size selector** (`200`, `400`, `800`, or `1200` px), **Download PNG**,
   **Download SVG**, **Copy PNG image** (using the Clipboard API), and **Open PNG**
@@ -152,8 +153,8 @@ and click analytics records.
 
 ### Bookmarklet
 
-The **Shorten on &lt;host&gt;** link in the header can be dragged to the browser's
-bookmarks toolbar. Running it from another page opens brkmn with that page's
+The **Shorten on &lt;host&gt;** link next to **Bulk import**, above the creation
+form, can be dragged to the browser's bookmarks toolbar. Running it from another page opens brkmn with that page's
 URL pre-filled in the creation form.
 
 ## Click analytics
@@ -256,7 +257,9 @@ Superadmins have four administrative tabs under **Settings**:
   ownerless links.
 - **Site settings** (`/settings/admin/site_settings`): Configures reserved
   shortcodes, optional destination domain blocklist and allowlist,
-  case-insensitive shortcode matching, and bot/link-preview click filtering.
+  case-insensitive shortcode matching, bot/link-preview click filtering, the
+  footer text (blank hides the footer), and whether the logo is shown next to
+  the site name.
 
 ## JSON API
 
@@ -278,9 +281,11 @@ Start with the [API quick start](api/README.md#quick-start), or use the
 
 - Users can switch between the modern and classic themes (saved in a cookie for
   one year).
-- On screens narrower than 1152 pixels the header shows **Search** and a **Menu**
-  button holding the signed-in email, bookmarklet, theme switch, **Settings**,
-  and **Sign out**.
+- Pressing <kbd>/</kbd> anywhere outside a text field opens the search form
+  below the header; <kbd>Esc</kbd> closes it.
+- On screens narrower than 1152 pixels the header shows the site name,
+  **Search**, and a **Menu** button holding the signed-in email, theme switch,
+  **Settings**, and **Sign out**.
 - `GET /up` is a health endpoint for load balancers and uptime monitors.
 - When Sidekiq's web interface is enabled, it is mounted at `/sidekiq`; access
   should be restricted by the deployment.

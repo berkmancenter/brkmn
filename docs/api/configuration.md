@@ -23,6 +23,7 @@ It also adds the `rack-cors` gem, so run `bundle install` (or rebuild your Docke
 | `ALLOWED_DOMAINS` | *(empty)* | Initial optional destination domain allowlist seeded into Site settings. |
 | `CASE_INSENSITIVE_SHORTCODES` | `true` | Initial setting for case-insensitive shortcode matching. Set it to `false` to keep codes that differ only by letter case apart. |
 | `FILTER_BOT_CLICKS` | `true` | Initial setting for separating bot and link-preview hits from human clicks. |
+| `FOOTER_TEXT` | `Berkman Klein Center for Internet & Society` | Initial footer text seeded into Site settings. An empty value hides the footer. When you upgrade, the migration copies the variable's current value into Site settings, after that the variable isn't read anymore. |
 
 An empty value of `CASE_INSENSITIVE_SHORTCODES` or `FILTER_BOT_CLICKS` uses the default.
 

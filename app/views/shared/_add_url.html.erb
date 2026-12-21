@@ -5,7 +5,19 @@
   <div class="add-form__heading">
     <h4 class="is-size-4">Shorten a URL</h4>
     <% unless from_bookmarklet %>
-      <%= link_to "Bulk import", bulk_urls_path, class: "add-form__bulk-link" %>
+      <%# Other ways to add links. The bookmarklet's text is the name of the bookmark, so only the site's name is in it. %>
+      <div class="add-form__tools">
+        <%= link_to bulk_urls_path, class: "add-form__bulk-link" do %>
+          <%= image_tag("upload.svg", alt: "") %>
+          Bulk import
+        <% end %>
+        <span class="add-form__bookmarklet-hint">Drag to your bookmarks bar:</span>
+        <a
+          class="add-form__bookmarklet"
+          title="Drag this link to your bookmarks toolbar to shorten any page via <%= REDIRECT_DOMAIN %>"
+          href="javascript:(function(){f='<%= bookmarklet_urls_url %>?url%5bto%5d='+encodeURIComponent(window.location.href)+'&';a=function(){if(!window.open(f+'noui=1&jump=doclose','brkmn','location=1,links=0,scrollbars=0,toolbar=0,width=1000,height=400'))location.href=f+'jump=yes'};if(/Firefox/.test(navigator.userAgent)){setTimeout(a,0)}else{a()}})()"
+        ><%= image_tag("bookmark.svg", alt: "") %>Shorten on <%= REDIRECT_DOMAIN %></a>
+      </div>
     <% end %>
   </div>
 
@@ -40,14 +52,16 @@
       class="add-form__shortcode-row"
       data-controller="shortcode-check"
       data-shortcode-check-url-value="<%= check_shortcode_urls_path %>">
-      <span class="add-form__prefix"><%= root_url %></span>
-      <%= f.text_field(
-            :shortened,
-            placeholder: "OPTIONAL: shorten to. . . ",
-            tabindex: 2,
-            autocomplete: "off",
-            data: {shortcode_check_target: "input", action: "input->shortcode-check#check"}
-          ) %>
+      <div class="add-form__shortcode-field">
+        <span class="add-form__prefix" title="<%= root_url %>"><%= root_url %></span>
+        <%= f.text_field(
+              :shortened,
+              placeholder: "OPTIONAL: shorten to. . . ",
+              tabindex: 2,
+              autocomplete: "off",
+              data: {shortcode_check_target: "input", action: "input->shortcode-check#check"}
+            ) %>
+      </div>
       <span
         class="shortcode-check__status"
         aria-live="polite"

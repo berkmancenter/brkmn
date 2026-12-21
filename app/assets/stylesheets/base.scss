@@ -4,16 +4,23 @@
 html {
   min-height: 100vh;
   box-sizing: border-box;
+  background-color: map.get($colors, light-bg);
+  color-scheme: light;
 }
 
 body {
   font-family: map.get($fonts, body);
   font-size: 16px;
   color: map.get($colors, text);
-  line-height: 1.6;
+  line-height: 1.55;
   background-color: map.get($colors, light-bg);
-  padding: 1rem 0;
+  // A faint dot grid behind the page box gives the page some texture
+  background-image: radial-gradient(rgba(31, 35, 51, 0.08) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  padding: 1.25rem 0;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
   > .wrapper {
     margin: 0 auto;
@@ -26,11 +33,96 @@ body {
   box-sizing: inherit;
 }
 
+// The content of <details> doesn't inherit from the page in Chrome (it sits in
+// a slot of the browser's own shadow tree), so it starts again here
+details > *,
+input,
+select,
+textarea,
+button {
+  box-sizing: border-box;
+}
+
 a {
   color: map.get($colors, primary);
   text-decoration: none;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
 
   &:hover {
-    color: #000;
+    color: $primary-hover;
+    text-decoration: underline;
   }
+}
+
+:focus-visible {
+  outline: 2px solid map.get($colors, secondary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgba(137, 3, 9, 0.16);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b {
+  color: inherit;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: map.get($fonts, mono);
+}
+
+code {
+  padding: 0.1em 0.4em;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-sm;
+  background-color: map.get($colors, light-blue);
+  color: map.get($colors, text);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border: 1px solid $border-strong;
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  background-color: #fff;
+  color: $text-muted;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+hr {
+  height: 0;
+  margin: 1.75rem 0;
+  border: 0;
+  border-top: 1px dashed $border-strong;
+  background: none;
 }

@@ -17,22 +17,25 @@ RSpec.describe "Deleting a link", type: :system do
     page.evaluate_script("window.scrollY")
   end
 
+  # Delete is in the row's "more actions" menu
   def delete_link(code)
     within("#my_urls tr", text: code) do
+      click_button "More actions for #{code}"
       accept_confirm("Are you sure you want to delete this?") { click_link "Delete" }
     end
-    expect(page).to have_no_link(code)
+    expect(page).to have_no_short_code(code)
   end
 
   it "fades the row out before it goes" do
     visit urls_path(sort: "shortened", direction: "asc", per_page: 60)
 
     within("#my_urls tr", text: "link-10") do
+      click_button "More actions for link-10"
       accept_confirm("Are you sure you want to delete this?") { click_link "Delete" }
     end
 
     expect(page).to have_css("tr.url-row--removing", text: "link-10")
-    expect(page).to have_no_link("link-10")
+    expect(page).to have_no_short_code("link-10")
     expect(page).to have_no_css("tr.url-row--removing")
   end
 
@@ -40,10 +43,11 @@ RSpec.describe "Deleting a link", type: :system do
     visit urls_path(sort: "shortened", direction: "asc", per_page: 60)
 
     within("#my_urls tr", text: "link-10") do
+      click_button "More actions for link-10"
       dismiss_confirm("Are you sure you want to delete this?") { click_link "Delete" }
     end
 
-    expect(page).to have_link("link-10")
+    expect(page).to have_short_code("link-10")
     expect(page).to have_no_css("tr.url-row--removing")
   end
 
@@ -54,7 +58,7 @@ RSpec.describe "Deleting a link", type: :system do
 
     delete_link("link-10")
 
-    expect(page).to have_link("link-11")
+    expect(page).to have_short_code("link-11")
     expect(scroll_position).to eq(700)
   end
 
@@ -62,16 +66,16 @@ RSpec.describe "Deleting a link", type: :system do
     visit urls_path(sort: "shortened", direction: "asc", per_page: 50)
     within("#my_urls .top_pagination") { click_link "2" }
     expect(page).to have_current_path(/my_page=2/)
-    expect(page).to have_link("link-55")
+    expect(page).to have_short_code("link-55")
     within("#my_urls .top_pagination") { click_link "1" }
     expect(page).to have_current_path(/#my_urls/, url: true)
-    expect(page).to have_link("link-00")
+    expect(page).to have_short_code("link-00")
     page.execute_script("window.scrollTo(0, 600)")
     expect(scroll_position).to eq(600)
 
     delete_link("link-08")
 
-    expect(page).to have_link("link-50")
+    expect(page).to have_short_code("link-50")
     expect(scroll_position).to eq(600)
   end
 end

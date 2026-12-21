@@ -2,93 +2,66 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-.header-items-item-search {
-  position: relative;
+// The search form opens as a row of its own below the header bar, so it
+// never covers the page. It stays open on the search results page.
+.header-items .search {
+  display: none;
+  order: 10;
+  flex: 1 1 100%;
+  min-width: 0;
 
-  > a {
-    display: flex;
-    align-items: center;
+  &.header-items-item-search-active {
+    display: block;
   }
 
-  .search {
-    position: absolute;
-    width: 330px;
-    top: -10px;
-    left: -350px;
-    z-index: 100;
+  .search-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 38rem;
+    margin-left: auto;
     padding: 0.5rem;
     background-color: map.get($colors, light-blue);
-    transform: translateX(50%);
-    transition: transform 0.3s ease, opacity 0.5s ease, visibility 0.5s;
-    opacity: 0;
-    visibility: hidden;
-    @include rounded-corners;
+    border: 1px solid $border;
+    @include rounded-corners($radius-lg);
     @include box-shadow;
 
+    > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #search {
+      width: 100%;
+      padding-left: 2.25rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9b' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.75'/%3E%3Cpath d='m20.5 20.5-5.2-5.2'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 0.75rem center;
+      background-size: 1rem;
+    }
+
     a {
-      color: #000000 !important;
-    }
+      padding: 0 0.4rem;
+      color: $text-muted;
+      font-size: 0.9rem;
+      font-weight: 600;
 
-    .search-form {
-      display: flex;
-      align-items: end;
-      flex-direction: row;
-      justify-content: center;
-      align-items: center;
-
-      > div {
-        max-width: 100%;
-      }
-
-      #search {
-        width: 180px;
-        max-width: 100%;
+      &:hover {
+        color: map.get($colors, primary);
       }
     }
   }
 }
 
-.header-items-item-search-active {
-  &.search {
-    transform: translateX(0);
-    opacity: 1;
-    visibility: visible;
-  }
-}
-
-// Small screens: the search form opens as a full width row below the header
 @media (max-width: $header-menu-breakpoint - 1px) {
-  .header-items-item-search .search {
-    display: none;
-    position: static;
-    flex: 1 1 100%;
-    width: auto;
-    transform: none;
-    transition: none;
-    opacity: 1;
-    visibility: visible;
-
-    &.header-items-item-search-active {
-      display: block;
-    }
-
-    .search-form {
-      gap: 0.5rem;
-
-      > div:first-child {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-
-      #search {
-        width: 100%;
-      }
-    }
+  .header-items .search .search-form {
+    max-width: none;
   }
 }
 
-@media (max-width: $header-menu-breakpoint - 1px) and (prefers-reduced-motion: no-preference) {
-  .header-items-item-search .search.header-items-item-search-active {
+@media (prefers-reduced-motion: no-preference) {
+  .header-items .search.header-items-item-search-active {
     animation: header-panel-in 0.2s ease-out;
   }
 }

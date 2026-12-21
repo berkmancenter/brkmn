@@ -29,8 +29,8 @@ RSpec.describe "Paging through the link lists", type: :system do
 
   def expect_list(list, shows:, hides:)
     within("##{list}") do
-      expect(page).to have_link(shows)
-      expect(page).to have_no_link(hides)
+      expect(page).to have_short_code(shows)
+      expect(page).to have_no_short_code(hides)
     end
   end
 
@@ -80,6 +80,7 @@ RSpec.describe "Paging through the link lists", type: :system do
     expect_theirs_on_page2
 
     within("#my_urls tr", text: "mine-0") do
+      click_button "More actions for mine-0"
       accept_confirm("Are you sure you want to delete this?") { click_link "Delete" }
     end
 
@@ -91,7 +92,7 @@ RSpec.describe "Paging through the link lists", type: :system do
   it "sorts both lists, the sort is the same for both" do
     visit urls_path(per_page: 2, sort: "shortened", direction: "asc")
 
-    within("#my_urls") { click_link "Shortened URL" }
+    within("#my_urls") { click_link "Short code" }
 
     expect_list("my_urls", shows: "mine-2", hides: "mine-0")
     expect_list("not_my_urls", shows: "theirs-2", hides: "theirs-0")

@@ -8,6 +8,8 @@ class AppSetting < ApplicationRecord
   # browsers remove "." and ".." from paths.
   SYSTEM_RESERVED_SHORTCODES = %w[sidekiq settings . ..].freeze
   SPLIT_PATTERN = /[\s,]+/
+  DEFAULT_FOOTER_TEXT = "Berkman Klein Center for Internet & Society"
+  FOOTER_TEXT_MAX_LENGTH = 500
 
   belongs_to :updated_by, class_name: "User", optional: true, inverse_of: :updated_app_settings
 
@@ -17,6 +19,7 @@ class AppSetting < ApplicationRecord
   # Only for edits in Site settings: a create runs from .current, where a
   # failed validation would break every redirect.
   validate :domain_lists_are_ascii, on: :update
+  validates :footer_text, length: {maximum: FOOTER_TEXT_MAX_LENGTH}, on: :update
 
   def self.current
     find_by(singleton_guard: 0) || create_default!
@@ -37,7 +40,9 @@ class AppSetting < ApplicationRecord
       blocked_domains: ENV["BLOCKED_DOMAINS"].to_s,
       allowed_domains: ENV["ALLOWED_DOMAINS"].to_s,
       case_insensitive_shortcodes: boolean_env("CASE_INSENSITIVE_SHORTCODES", default: true),
-      filter_bot_clicks: boolean_env("FILTER_BOT_CLICKS", default: true)
+      filter_bot_clicks: boolean_env("FILTER_BOT_CLICKS", default: true),
+      # Empty hides the footer, like an empty FOOTER_TEXT did before it was a setting
+      footer_text: ENV.fetch("FOOTER_TEXT", DEFAULT_FOOTER_TEXT)
     }
   end
 
@@ -99,6 +104,7 @@ class AppSetting < ApplicationRecord
     self.reserved_shortcodes = reserved_shortcodes.to_s.strip
     self.blocked_domains = blocked_domains.to_s.strip
     self.allowed_domains = allowed_domains.to_s.strip
+    self.footer_text = footer_text.to_s.strip
   end
 
   # Destinations are checked by their ASCII host (URI.parse doesn't accept

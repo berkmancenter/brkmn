@@ -33,7 +33,7 @@ RSpec.describe "Extended application features", type: :system do
     click_button "Shorten"
 
     within "#my_urls" do
-      expect(page).to have_link("fresh-doc")
+      expect(page).to have_short_code("fresh-doc")
       expect(page).to have_text("Fresh Document")
       expect(page).to have_text("Important lab document")
       expect(page).to have_link("research")
@@ -124,7 +124,7 @@ RSpec.describe "Extended application features", type: :system do
 
     select "events", from: "Tag"
     click_button "Apply filters"
-    expect(page).to have_link("tagged-item")
+    expect(page).to have_short_code("tagged-item")
     expect(page).to have_no_link("https://example.org/unused")
 
     click_link "Bulk import"

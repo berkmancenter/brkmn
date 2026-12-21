@@ -18,7 +18,7 @@ RSpec.describe "Managing short links", type: :system do
 
     within "#my_urls" do
       expect(page).to have_link(destination)
-      expect(page).to have_link(href: %r{/\w{6}$}, text: /\A[A-Z]{6}\z/)
+      expect(page).to have_css(".shortened-title-link", text: /\A[A-Z]{6}\z/)
     end
   end
 
@@ -29,7 +29,7 @@ RSpec.describe "Managing short links", type: :system do
     click_button "Shorten"
 
     within "#my_urls" do
-      expect(page).to have_link("browser-demo")
+      expect(page).to have_short_code("browser-demo")
       expect(page).to have_link("https://example.org/original")
       click_link "Edit"
     end
@@ -40,12 +40,13 @@ RSpec.describe "Managing short links", type: :system do
     end
 
     within "#my_urls" do
-      expect(page).to have_link("browser-demo")
+      expect(page).to have_short_code("browser-demo")
       expect(page).to have_link("https://example.org/updated")
+      click_button "More actions for browser-demo"
       accept_confirm("Are you sure you want to delete this?") { click_link "Delete" }
     end
 
-    expect(page).to have_no_link("browser-demo")
+    expect(page).to have_no_short_code("browser-demo")
   end
 
   it "shows a validation error for an invalid destination" do
@@ -67,11 +68,11 @@ RSpec.describe "Managing short links", type: :system do
     click_button "search_button"
 
     expect(page).to have_current_path(search_urls_path, ignore_query: true)
-    expect(page).to have_link(matching_url.shortened)
-    expect(page).to have_no_link(other_url.shortened)
+    expect(page).to have_short_code(matching_url.shortened)
+    expect(page).to have_no_short_code(other_url.shortened)
 
     click_link "Clear"
-    expect(page).to have_link(other_url.shortened)
+    expect(page).to have_short_code(other_url.shortened)
   end
 
   it "sorts the owned links by click count in both directions" do
@@ -96,13 +97,13 @@ RSpec.describe "Managing short links", type: :system do
 
     visit urls_path(per_page: 1)
     within "#my_urls" do
-      expect(page).to have_link(first_url.shortened)
-      expect(page).to have_no_link(second_url.shortened)
+      expect(page).to have_short_code(first_url.shortened)
+      expect(page).to have_no_short_code(second_url.shortened)
       within ".top_pagination" do
         click_link "2"
       end
-      expect(page).to have_link(second_url.shortened)
-      expect(page).to have_no_link(first_url.shortened)
+      expect(page).to have_short_code(second_url.shortened)
+      expect(page).to have_no_short_code(first_url.shortened)
     end
   end
 
@@ -111,9 +112,11 @@ RSpec.describe "Managing short links", type: :system do
 
     visit urls_path
     within "#my_urls" do
-      accept_alert("URL copied to clipboard!") do
-        find("[title='Click to copy to clipboard']").click
-      end
+      find("[title='Click to copy to clipboard']").click
+    end
+    expect(page).to have_css(".toast", text: "URL copied to clipboard!")
+
+    within "#my_urls" do
       click_link "Show QR code for this url"
     end
 
@@ -131,7 +134,7 @@ RSpec.describe "Managing short links", type: :system do
     end
   end
 
-  it "cuts a long short link and shows the whole one with the toggle button" do
+  it "cuts a long short code and shows the whole one with the toggle button" do
     long_code = "a-very-long-custom-short-link-for-the-spring-campaign-2026"
     create(:url, user: user, shortened: "short")
     create(:url, user: user, shortened: long_code)
@@ -139,14 +142,14 @@ RSpec.describe "Managing short links", type: :system do
     visit urls_path
 
     within "#my_urls" do
-      expect(page).to have_link("short")
-      expect(page).to have_button("Show the whole short link short", visible: :hidden)
+      expect(page).to have_short_code("short")
+      expect(page).to have_button("Show the whole short code short", visible: :hidden)
 
-      link = find_link(long_code)
+      link = find_short_code(long_code)
       cut_height = link.evaluate_script("this.getBoundingClientRect().height")
       expect(link.evaluate_script("this.scrollWidth > this.clientWidth")).to be(true)
 
-      toggle = find_button("Show the whole short link #{long_code}")
+      toggle = find_button("Show the whole short code #{long_code}")
       expect(toggle["aria-expanded"]).to eq("false")
       toggle.click
 

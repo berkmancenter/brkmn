@@ -6,9 +6,12 @@
   width: min(100% - 2 * $layout-gutter, $layout-max-width);
   margin-inline: auto;
   background-color: #fff;
-  padding: $layout-padding;
+  padding: 0 $layout-padding $layout-padding;
+  border: 1px solid $border;
   @include rounded-corners;
-  @include box-shadow;
+  box-shadow:
+    0 3px 0 0 rgba(31, 35, 51, 0.07),
+    0 28px 56px -32px rgba(31, 35, 51, 0.4);
 
   legend {
     font-size: 1.2rem;
@@ -16,99 +19,214 @@
   }
 }
 
+// The bar at the top of the page box: the site name on the left, the menu on
+// the right. It goes from edge to edge of the box.
+.app-bar {
+  margin: 0 calc(-1 * #{$layout-padding}) $layout-padding;
+  padding: 0.7rem $layout-padding;
+  border-bottom: 1px solid $border;
+  border-radius: calc(#{$radius-xl} - 1px) calc(#{$radius-xl} - 1px) 0 0;
+  background-color: #fcfcfe;
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+
+  a.header-logo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    color: map.get($colors, primary);
+    text-decoration: none;
+
+    &:hover {
+      color: map.get($colors, primary);
+      text-decoration: none;
+
+      .brand-mark {
+        transform: rotate(-8deg) translateY(-1px);
+        box-shadow: 0 3px 0 0 $border-strong;
+      }
+    }
+  }
+
+  .header-logo-image {
+    width: auto;
+    max-height: 2.5rem;
+  }
+}
+
+// The app icon in a small raised tile
+.brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid $border-strong;
+  border-radius: 0.6rem;
+  background-color: #fff;
+  box-shadow: 0 2px 0 0 $border-strong;
+  transition:
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.25s ease;
+
+  img {
+    width: 1.45rem;
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .header-items {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 0.75rem;
+  gap: 0.5rem 0.25rem;
   user-select: none;
-  margin-bottom: 1.5rem;
 
-  // Every entry is an icon with a label in one line
+  // The site name takes the free room of the first row, but is the first to
+  // give it up (cut with "…"), so the buttons always stay on that row
+  > .site-title {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: 1rem;
+  }
+
+  // The search form takes a row of its own below the bar (search.scss)
+  .header-items-item-search {
+    display: contents;
+  }
+
+  // Every entry is an icon with a label in one line, a quiet button that
+  // shows its edges on hover
   .header-items-item-search > a,
+  .header-items-menu-toggle,
   .header-items-menu > * {
     display: flex;
     align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    background: none;
+    color: map.get($colors, text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 550;
     white-space: nowrap;
+    text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
 
-    > span:not(.header-items-item-user) {
+    > span:not(.header-items-avatar) {
       display: flex;
+      align-items: center;
     }
+  }
+
+  .header-items-item-search > a:hover,
+  .header-items-item-search:has(> .header-items-item-search-active) > a,
+  .header-items-menu-toggle:hover,
+  .header-items-menu-toggle[aria-expanded="true"],
+  .header-items-menu > a:hover {
+    border-color: $border;
+    background-color: map.get($colors, light-blue);
+    color: map.get($colors, text);
+    box-shadow: 0 2px 0 0 $border;
   }
 
   img {
     flex-shrink: 0;
-    max-height: 2rem;
-    margin-right: 0.2rem;
-    height: 2rem;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .header-items-kbd {
+    margin-left: 0.15rem;
   }
 
   .header-items-item-account {
     min-width: 0;
+    padding-left: 0.35rem;
     cursor: default;
+
+    > .header-items-item-user {
+      display: block;
+    }
   }
 
   .header-items-item-user {
-    display: block;
-    max-width: 18rem;
+    max-width: 16rem;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-weight: bold;
+    font-weight: 600;
   }
 }
 
+// The first letter of the email in a circle, like the people in the dialogs
+.header-items-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: map.get($colors, secondary);
+  box-shadow: 0 2px 0 0 $secondary-dark;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .header-items-menu-toggle {
-  display: flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: map.get($colors, primary);
-  font: inherit;
-  cursor: pointer;
-
-  &:hover {
-    color: #000;
-  }
-
   &[aria-expanded="true"] .header-items-menu-toggle-open,
   &[aria-expanded="false"] .header-items-menu-toggle-close {
     display: none;
   }
 }
 
-// Wide screens: everything in one row, the bookmarklet on the left
+// Wide screens: everything in one row
 @media (min-width: $header-menu-breakpoint) {
-  .header-items-menu-toggle {
+  .header-items .header-items-menu-toggle {
     display: none;
   }
 
   .header-items-menu {
     display: contents;
   }
-
-  .header-items .header-items-item-bookmarklet {
-    order: -1;
-    margin-right: auto;
-  }
 }
 
 // Small screens: Search and Menu in one row, the menu opens below them
 @media (max-width: $header-menu-breakpoint - 1px) {
   .header-items {
-    .header-items-item-search {
-      display: contents;
-    }
-
     .header-items-item-search > a {
       order: 1;
     }
 
     .header-items-menu-toggle {
       order: 2;
-      margin-left: auto;
     }
 
     .search {
@@ -118,35 +236,59 @@
     .header-items-menu {
       order: 4;
     }
+
+    > .site-title {
+      padding-right: 0.25rem;
+      font-size: 1.05rem;
+
+      a.header-logo-link {
+        gap: 0.45rem;
+      }
+
+      .brand-mark {
+        width: 2rem;
+        height: 2rem;
+
+        img {
+          width: 1.3rem;
+        }
+      }
+    }
+
+    .header-items-item-search > a,
+    .header-items-menu-toggle {
+      gap: 0.35rem;
+      padding-inline: 0.4rem;
+    }
+  }
+
+  .header-items-kbd {
+    display: none;
   }
 
   .header-items-menu {
     display: none;
     flex: 1 1 100%;
     flex-direction: column;
+    gap: 0.15rem;
     min-width: 0;
-    padding: 0.25rem 0.75rem;
-    background-color: map.get($colors, light-blue);
-    border: 1px solid map.get($colors, light-border);
-    @include rounded-corners;
+    padding: 0.4rem;
+    background-color: #fff;
+    border: 1px solid $border;
+    @include rounded-corners($radius-lg);
     @include box-shadow;
 
     .header-items--menu-open & {
       display: flex;
     }
 
-    > * {
-      padding: 0.4rem 0;
-      border-bottom: 1px solid map.get($colors, light-border);
-
-      &:last-child {
-        border-bottom: 0;
-      }
-    }
-
     // Who is signed in comes first
     .header-items-item-account {
       order: -1;
+      margin-bottom: 0.2rem;
+      padding-bottom: 0.55rem;
+      border-bottom-color: $border-subtle;
+      border-radius: 0;
     }
 
     .header-items-item-user {
@@ -173,50 +315,10 @@
   }
 }
 
-h1.site-title {
-  font-size: 2rem;
-  color: map.get($colors, primary);
-  margin-top: 0;
-  max-height: 4rem;
-  display: flex;
-  justify-content: center;
-
-  a.header-logo-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 1rem;
-  }
-
-  .header-logo-image {
-    margin-right: 1rem;
-  }
-
-  a {
-    display: flex;
-    align-items: center;
-  }
-
-  img {
-    max-height: 3rem;
-  }
-}
-
 footer {
-  margin: 1rem 0;
+  margin: 1.25rem auto 0.25rem;
+  padding: 0 1rem;
+  color: $text-muted;
+  font-size: 0.8125rem;
   text-align: center;
-  font-size: 0.9em;
-
-  a.bookmarklet {
-    text-decoration: none;
-
-    &:hover {
-      color: map.get($colors, secondary);
-      text-decoration: underline;
-    }
-  }
-
-  .footer-username {
-    font-weight: bold;
-  }
 }

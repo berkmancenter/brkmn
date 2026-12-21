@@ -5,43 +5,292 @@
   transition: $property $duration ease;
 }
 
-@mixin rounded-corners($radius: 1rem) {
+@mixin rounded-corners($radius: $radius-xl) {
   border-radius: $radius;
 }
 
+// A raised surface: a solid edge right under it and a soft shadow further down
 @mixin box-shadow {
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 2px 0 0 rgba(31, 35, 51, 0.06),
+    0 12px 28px -18px rgba(31, 35, 51, 0.4);
 }
 
-@mixin button {
-  display: inline-block;
-  background-color: map.get($colors, primary);
-  color: #fff;
+// Shadow of things above the page (dialogs, menus)
+@mixin floating-shadow {
+  box-shadow:
+    0 3px 0 0 rgba(31, 35, 51, 0.1),
+    0 24px 56px -16px rgba(31, 35, 51, 0.45);
+}
+
+// Buttons look like keys: a solid edge under them, they go up a bit on hover
+// and down when pressed
+@mixin tactile($bg, $color, $border-color, $lip, $hover-bg: $bg) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.375rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  background-color: $bg;
+  color: $color;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: middle;
   cursor: pointer;
-  border: 1px solid map.get($colors, primary);
-  padding: 0.3rem 0.6rem;
-  font-size: 1rem;
-  @include transition(background-color, 0.3s);
-  @include rounded-corners(0.5rem);
+  user-select: none;
+  box-shadow: 0 2px 0 0 $lip;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
-    background-color: map.get($colors, secondary);
+    background-color: $hover-bg;
+    color: $color;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 0 $lip;
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 0 $lip;
+  }
+
+  &:focus-visible {
+    outline: 2px solid map.get($colors, secondary);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 2px 0 0 $lip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@mixin button-primary {
+  @include tactile(map.get($colors, primary), #fff, $primary-edge, $primary-lip, $primary-hover);
+}
+
+@mixin button-default {
+  @include tactile(#fff, map.get($colors, text), $border-strong, $border-strong, #fafbfc);
+}
+
+@mixin button-danger {
+  @include tactile(#fff, map.get($colors, primary), $danger-border, $danger-border, map.get($colors, primary-light));
+}
+
+@mixin button-small {
+  min-height: 1.875rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8125rem;
+  border-radius: $radius-sm;
+}
+
+// The main button of a form
+@mixin button {
+  @include button-primary;
+}
+
+// A square button with only an icon: flat until hovered, then it rises
+@mixin icon-button($size: 2rem) {
+  display: inline-grid;
+  place-items: center;
+  width: $size;
+  height: $size;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: $radius;
+  background: transparent;
+  color: map.get($colors, text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  img {
+    width: 1.05rem;
+    height: 1.05rem;
+    opacity: 0.8;
+  }
+
+  &:hover {
+    border-color: $border-strong;
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 0 0 $border-strong;
+
+    img {
+      opacity: 1;
+    }
+  }
+
+  &:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid map.get($colors, secondary);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+// Fields look pressed into the page: a darker edge inside at the top
+@mixin field {
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid $border-strong;
+  border-radius: $radius;
+  background-color: #fff;
+  color: map.get($colors, text);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  box-shadow: inset 0 2px 0 0 rgba(31, 35, 51, 0.05);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &::placeholder {
+    color: $text-faint;
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: #a8aebb;
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: map.get($colors, primary);
+    box-shadow:
+      inset 0 2px 0 0 rgba(31, 35, 51, 0.05),
+      $focus-ring;
+  }
+}
+
+// Small label in capitals above a group of things. Small caps, not
+// text-transform, so the text stays as written (copy and paste, tests).
+// $size is how big the capitals look, small caps are drawn at about the
+// height of small letters, so the font is bigger.
+@mixin eyebrow($size: 0.72rem) {
+  font-size: $size * 1.36;
+  font-variant-caps: all-small-caps;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  color: $text-muted;
+}
+
+// Title of a page section, with a small red tab in front of it
+@mixin section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: map.get($colors, text);
+  font-size: 1.25rem !important;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 1.15rem;
+    border-radius: 2px;
+    background: map.get($colors, primary);
+    box-shadow: 0 2px 0 0 $primary-lip;
   }
 }
 
 @mixin header {
   h4 {
-    margin: 0;
-    background-color: #fff;
-    padding: 1rem;
-    border-radius: 1rem 1rem 0 0;
+    @include section-title;
   }
 }
 
 @mixin box {
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   background-color: map.get($colors, light-blue);
-  border: 1px solid map.get($colors, light-border);
-  @include rounded-corners;
+  border: 1px solid $border;
+  color: map.get($colors, text);
+  @include rounded-corners($radius-lg);
   @include box-shadow;
+}
+
+// A table in a box that scrolls sideways on small screens
+@mixin table-box {
+  overflow-x: auto;
+  background-color: #fff;
+  border: 1px solid $border;
+  color: map.get($colors, text);
+  @include rounded-corners($radius-lg);
+  @include box-shadow;
+}
+
+// A small rounded label, e.g. a status
+@mixin pill($color, $bg, $border-color) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  background-color: $bg;
+  color: $color;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

@@ -1,77 +1,131 @@
+@use 'sass:map';
 @use 'variables' as *;
 
+// Classic: the black page box on a dark red background. Boxes, tables and
+// dialogs inside it stay light, only what is drawn on the black changes.
 body.viewing-mode-classic {
   background-image: linear-gradient(to top, #000 0%, #8c0002 100%);
-
-  @mixin header {
-    h4 {
-      background-color: #000;
-      color: #fff;
-    }
-  }
+  background-size: auto;
 
   > .wrapper {
+    border-color: #2a2a2a;
     background-color: #000;
+    color: #e9e9ee;
+    box-shadow:
+      0 3px 0 0 rgba(0, 0, 0, 0.6),
+      0 28px 56px -28px rgba(0, 0, 0, 0.9);
   }
 
-  .header-items,
-  .header-logo-link,
-  footer {
-    color: #fff;
+  .app-bar {
+    border-color: #262626;
+    background-color: #0b0b0b;
+  }
 
-    a {
+  .header-logo-link,
+  .header-logo-link:hover {
+    color: #a51c30;
+  }
+
+  .header-items {
+    .header-items-item-search > a,
+    .header-items-menu-toggle,
+    .header-items-menu > * {
       color: #fff;
     }
 
-    img {
-      background-color: #fff;
-      border-radius: 1rem;
-    }
-  }
-
-  .header-items-menu-toggle,
-  .header-items-menu-toggle:hover {
-    color: #fff;
-  }
-
-  @media (max-width: $header-menu-breakpoint - 1px) {
-    .header-items-menu {
+    .header-items-item-search > a:hover,
+    .header-items-item-search:has(> .header-items-item-search-active) > a,
+    .header-items-menu-toggle:hover,
+    .header-items-menu-toggle[aria-expanded="true"],
+    .header-items-menu > a:hover {
+      border-color: #3a3a3a;
       background-color: #1a1a1a;
-      border-color: #333;
+      color: #fff;
+      box-shadow: 0 2px 0 0 #3a3a3a;
+    }
 
-      > * {
-        border-color: #333;
+    // The icons are dark lines, white here
+    .header-items-item-search img,
+    .header-items-menu-toggle img,
+    .header-items-menu img {
+      filter: invert(1);
+    }
+
+    kbd {
+      border-color: #444;
+      background-color: #1a1a1a;
+      color: #bbb;
+    }
+
+    .search .search-form {
+      border-color: #333;
+      background-color: #141414;
+
+      a {
+        color: #ccc;
       }
     }
   }
 
-  .header-logo-link {
-    color: #a51c30;
+  @media (max-width: $header-menu-breakpoint - 1px) {
+    .header-items-menu {
+      border-color: #333;
+      background-color: #141414;
 
-    img {
-      background-color: unset;
+      .header-items-item-account {
+        border-bottom-color: #333;
+      }
     }
   }
 
-  .add-form,
-  .edit-form,
-  .api-tokens,
-  .bulk-import,
-  .link-preview,
-  #my_urls,
-  #not_my_urls {
-    @include header;
+  // Titles and texts that are right on the black box
+  .add-form h4,
+  .edit-form h4,
+  .api-tokens h4,
+  .api-tokens > h5,
+  .admin-users__orphans h5,
+  .bulk-import h4,
+  .link-preview h4,
+  #my_urls h4,
+  #not_my_urls h4,
+  legend {
+    color: #fff;
   }
 
-  .api-tokens__settings-tabs li:not(.is-active) a {
-    color: #fff;
+  .link-preview__intro,
+  .add-form__bookmarklet-hint {
+    color: #aaa;
+  }
 
-    &:hover {
-      color: #000;
+  .urls-table-wrapper:has(> .notification) {
+    border-color: #444;
+
+    > .notification {
+      color: #aaa;
+    }
+  }
+
+  .api-tokens__settings-tabs {
+    ul {
+      border-color: #333;
+      background-color: #141414;
+      box-shadow: none;
+    }
+
+    li:not(.is-active) a {
+      color: #bbb;
+
+      &:hover {
+        color: #fff;
+      }
     }
   }
 
   hr {
-   background-color: #666666;
+    border-top-color: #444;
+  }
+
+  footer {
+    color: #c9c9cf;
   }
 }

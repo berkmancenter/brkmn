@@ -1,7 +1,7 @@
 <header class="api-tokens__settings-header">
   <h4 class="is-size-4">Settings</h4>
 
-  <nav class="tabs is-boxed api-tokens__settings-tabs" aria-label="Settings sections">
+  <nav class="api-tokens__settings-tabs" aria-label="Settings sections">
     <ul>
       <% api_token_options = active_tab == :api_tokens ? {aria: {current: "page"}} : {} %>
       <li class="<%= "is-active" if active_tab == :api_tokens %>">

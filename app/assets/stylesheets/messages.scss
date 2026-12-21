@@ -2,28 +2,143 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
+// Flash messages: a tinted box with a thick edge on the left and a round icon
 #notice,
 #warning,
 #error,
 #alert,
 #error_explanation {
-  margin: 1rem 0;
-  padding: 4px;
-  color: white;
-  text-align: center;
-  @include rounded-corners(0.5rem);
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0.95rem 0.7rem 2.65rem;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: $radius;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 2px 0 0 rgba(31, 35, 51, 0.05);
+
+  &::before {
+    content: '!';
+    position: absolute;
+    top: 0.78rem;
+    left: 0.8rem;
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+  }
 }
 
 #notice {
-  background-color: map.get($colors, secondary);
+  border-color: $info-border;
+  border-left-color: map.get($colors, secondary);
+  background-color: $info-bg;
+  color: $secondary-dark;
+
+  &::before {
+    content: 'i';
+    background-color: map.get($colors, secondary);
+    font-family: Georgia, serif;
+    font-style: italic;
+  }
 }
 
 #warning {
-  background-color: #f90;
+  border-color: $warning-border;
+  border-left-color: #f90;
+  background-color: $warning-bg;
+  color: $warning;
+
+  &::before {
+    background-color: #f90;
+  }
 }
 
 #alert,
 #error,
 #error_explanation {
-  background-color: map.get($colors, error);
+  border-color: $danger-border;
+  border-left-color: $danger;
+  background-color: $danger-bg;
+  color: $danger-text;
+
+  &::before {
+    background-color: $danger;
+  }
+}
+
+// Short messages at the bottom of the screen, e.g. "copied"
+.toast-region {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #1d1d22;
+  border-radius: $radius;
+  background-color: map.get($colors, text);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow:
+    0 3px 0 0 #111,
+    0 14px 32px -12px rgba(0, 0, 0, 0.55);
+
+  &::before {
+    content: '✓';
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background-color: $success;
+    font-size: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+
+    &.toast--leaving {
+      animation: toast-out 0.2s ease-in forwards;
+    }
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }

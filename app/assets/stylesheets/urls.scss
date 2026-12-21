@@ -2,272 +2,241 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-#my_urls + #not_my_urls {
-  margin-top: 1rem;
-
-  h4 {
-    margin-top: 1rem;
-  }
-}
-
 #my_urls,
 #not_my_urls {
   @include header;
-
-  h4 {
-    padding-top: 0;
-    padding-bottom: 1rem;
-    display: flex;
-    align-items: center;
-  }
-
-  .search {
-    margin-left: auto;
-  }
 }
 
 .urls-table-wrapper {
-  overflow-x: auto;
-  border: 1px solid map.get($colors, light-border);
-  @include box-shadow;
-  @include rounded-corners;
+  @include table-box;
+
+  // No links: a dashed outline where the table would be
+  &:has(> .notification) {
+    border-style: dashed;
+    border-color: $border-strong;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  > .notification {
+    margin: 0;
+    padding: 2.25rem 1rem;
+    background: none;
+    color: $text-muted;
+    font-weight: 550;
+    text-align: center;
+  }
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  background-color: map.get($colors, light-blue);
+  background-color: #fff;
+  font-size: 0.9375rem;
 
   th,
   td {
-    padding: 0.2rem 0.5rem;
-    border: 1px solid map.get($colors, light-border);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid $border-subtle;
     text-align: left;
     vertical-align: middle;
-
-    img {
-      max-height: 15px;
-      vertical-align: middle;
-    }
   }
 
   th {
-    background-color: #fafafa;
+    @include eyebrow;
+    padding-block: 0.6rem;
+    border-bottom-color: $border;
+    background-color: map.get($colors, light-blue);
+    white-space: nowrap;
 
+    a {
+      color: inherit;
+
+      &:hover {
+        color: map.get($colors, primary);
+        text-decoration: none;
+      }
+    }
+
+    // The sorted column
     &.hilite {
       background-color: map.get($colors, primary-light);
+      color: map.get($colors, primary);
     }
 
     .current {
-      padding-right: 24px;
-      background-repeat: no-repeat;
-      background-position: right center;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: map.get($colors, primary);
 
-      &.asc {
-        background-image: image-url("up_arrow.png");
+      &::after {
+        content: '';
+        width: 0.85rem;
+        height: 0.85rem;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
       }
 
-      &.desc {
-        background-image: image-url("down_arrow.png");
+      &.asc::after {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23890309' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E");
+      }
+
+      &.desc::after {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23890309' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       }
     }
   }
+}
 
-  tr {
-    &:hover {
-      background-color: map.get($colors, primary-light);
-      @include transition(background-color, 0.3s);
+tr.url-row {
+  > td {
+    transition: background-color 0.15s ease;
+  }
 
-      &:first-child {
-        background-color: #fff;
-      }
+  &:hover > td {
+    background-color: rgba(240, 231, 231, 0.6);
+  }
+
+  // The last row before the page links, the box draws the line below it
+  &:nth-last-child(2) > td {
+    border-bottom: 0;
+  }
+
+  .to a {
+    overflow-wrap: anywhere;
+
+    @media (max-width: 700px) {
+      overflow-wrap: break-word;
+    }
+  }
+
+  td.shortened {
+    // Column has fixed width: the short link and the icons. 1px means the table
+    // gives no extra space to this column, so it is only as wide as its content
+    width: 1px;
+
+    // Centered like other cells, also when the expanded short link has many lines
+    > div {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
     }
 
-    &:first-child,
-    &:last-child {
-      td {
-        border: none;
-      }
+    // Same width in every row: about 15 characters and the toggle button.
+    // Longer short links are cut with "…", the toggle button shows the whole one
+    .shortened-title {
+      display: flex;
+      flex: none;
+      align-items: center;
+      width: calc(15ch + 1.5rem);
+      margin-right: 0.75rem;
+      font-family: map.get($fonts, mono);
+      font-size: 0.875rem;
     }
 
-    &:first-child {
-      background-color: #fff;
+    // Text, not a link (a click would count as a visit): dark, and easy to select
+    .shortened-title-link {
+      min-width: 0;
+      overflow: hidden;
+      color: map.get($colors, text);
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    th,
-    td {
-      &:first-child {
-        border-left: none;
-      }
-
-      &:last-child {
-        border-right: none;
-      }
-    }
-
-    .to a {
+    .shortened-title--expanded .shortened-title-link {
+      white-space: normal;
       overflow-wrap: anywhere;
-
-      @media (max-width: 700px) {
-        overflow-wrap: break-word;
-      }
     }
 
-    td.shortened {
-      // Column has fixed width: the short link and the icons. 1px means the table
-      // gives no extra space to this column, so it is only as wide as its content
-      width: 1px;
+    .shortened-title-toggle {
+      @include icon-button(1.5rem);
+      flex-shrink: 0;
+      margin-left: 0.15rem;
 
-      // Same width in every row: about 15 characters and the toggle button.
-      // Longer short links are cut with "…", the toggle button shows the whole one
-      .shortened-title {
-        display: flex;
-        flex: none;
-        align-items: center;
-        width: calc(15ch + 1.5rem);
-        margin-right: 0.5rem;
-      }
-
-      .shortened-title-link {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .shortened-title--expanded .shortened-title-link {
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-
-      .shortened-title-toggle {
-        display: flex;
-        flex-shrink: 0;
-        margin-left: 0.15rem;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        cursor: pointer;
-
-        &[hidden] {
-          display: none;
-        }
-
-        img {
-          width: 1.25rem;
-          height: 1.25rem;
-          min-width: 1.25rem;
-          min-height: 1.25rem;
-          @include transition(transform, 0.2s);
-        }
-
-        &:hover img {
-          transform: scale(1.1);
-        }
-
-        &[aria-expanded="true"] img {
-          transform: rotate(180deg);
-        }
-
-        &[aria-expanded="true"]:hover img {
-          transform: rotate(180deg) scale(1.1);
-        }
-      }
-
-      // Expanded text is in many lines, the button stays at the top
-      .shortened-title--expanded .shortened-title-toggle {
-        align-self: flex-start;
-      }
-
-      // Centered like other cells, also when the expanded short link has many lines
-      > div {
-        display: flex;
-        flex-wrap: nowrap;
-        align-items: center;
-      }
-
-      .shortened-actions {
-        display: flex;
-        flex-wrap: nowrap;
-        align-items: center;
-        margin-left: auto;
-
-        > div {
-          display: flex;
-          flex-wrap: nowrap;
-          margin-right: 0.5rem;
-          @include rounded-corners(0.5rem);
-
-          a:hover img {
-            transform: scale(1.1);
-          }
-
-          &:last-child {
-            margin-right: 0;
-          }
-        }
-      }
-
-      .link_details_button,
-      .row-menu__toggle {
-        display: block;
-        padding: 0;
-        border: 0;
-        font: inherit;
-        background: transparent;
-        cursor: pointer;
-
-        &:hover img {
-          transform: scale(1.1);
-        }
+      &[hidden] {
+        display: none;
       }
 
       img {
-        width: 1.5rem;
-        height: 1.5rem;
-        min-height: 1.5rem;
-        min-width: 1.5rem;
-        padding: 2px;
+        width: 0.95rem;
+        height: 0.95rem;
+        @include transition(transform, 0.2s);
+      }
+
+      &[aria-expanded="true"] img {
+        transform: rotate(180deg);
       }
     }
 
-    .urls-table-clipboard img {
-      max-height: 3rem;
-      height: 1.5rem;
-      width: 1.5rem;
-      cursor: pointer;
+    // Expanded text is in many lines, the button stays at the top
+    .shortened-title--expanded .shortened-title-toggle {
+      align-self: flex-start;
+    }
+
+    .shortened-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.15rem;
+      margin-left: auto;
+
+      > div {
+        display: flex;
+        flex-wrap: nowrap;
+      }
+
+      > div > a,
+      .link_details_button,
+      .row-menu__toggle {
+        @include icon-button;
+      }
     }
   }
 
   td.arrow {
-    font-size: 16px;
+    width: 1px;
+    padding-inline: 0.25rem;
+    color: $text-faint;
     text-align: center;
   }
 
   td.created {
+    color: $text-muted;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .actions {
-    white-space: nowrap;
-    width: 150px;
-    text-align: center;
+  td.clicks {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 }
 
+// Dialogs: a crisp border, a solid edge below and a big soft shadow
 .link_details {
   width: min(36rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 0;
   overflow-y: auto;
-  border: 0;
-  border-radius: 0.75rem;
+  border: 1px solid $border-strong;
+  border-radius: $radius-lg;
   color: map.get($colors, text);
   background: #fff;
-  box-shadow: 0 1rem 3rem #0006;
+  @include floating-shadow;
 
   &::backdrop {
-    background: #0007;
+    background: rgba(28, 24, 36, 0.5);
+    backdrop-filter: blur(2px);
+  }
+
+  &[open] {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: dialog-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
   }
 
   h2,
@@ -277,15 +246,28 @@ table {
   }
 
   h2 {
-    font-size: 1.25rem;
-    font-weight: bold;
+    font-size: 1.125rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   h3 {
+    @include eyebrow;
     margin-bottom: 0.75rem;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #666;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -297,26 +279,47 @@ table {
 }
 
 .link_details__header {
-  padding-right: 3rem;
-  border-bottom: 1px solid map.get($colors, light-border);
+  padding-right: 3.75rem;
+  border-bottom: 1px solid $border;
+  background-color: #fcfcfe;
+
+  // The short link under the title
+  > p > a:first-child {
+    font-family: map.get($fonts, mono);
+    font-size: 0.85rem;
+  }
 }
 
 .link_details__close {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: 0.9rem;
+  right: 0.9rem;
+  display: grid;
+  place-items: center;
   width: 2rem;
   height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  font-size: 1.5rem;
+  padding: 0 0 0.1rem;
+  border: 1px solid $border-strong;
+  border-radius: $radius;
+  background: #fff;
+  color: $text-muted;
+  font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
+  box-shadow: 0 2px 0 0 $border-strong;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
 
   &:hover {
-    background: map.get($colors, light-blue);
+    color: map.get($colors, text);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 0 $border-strong;
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow: none;
   }
 }
 
@@ -357,20 +360,24 @@ tr.url-row--removing > td {
   gap: 0.5rem;
   padding: 1rem 1.25rem;
 
-  label {
-    font-weight: bold;
+  input[type="text"],
+  textarea {
+    width: 100%;
   }
 
-  input[type="text"] {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid map.get($colors, light-border);
-    @include rounded-corners(0.5rem);
+  // Space between one field and the label of the next
+  input + label,
+  textarea + label {
+    margin-top: 0.35rem;
   }
 }
 
 .link_edit__meta {
-  color: #666;
+  margin-top: 0.35rem !important;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed $border-strong;
+  border-radius: $radius;
+  color: $text-muted;
   font-size: 0.85rem;
 }
 
@@ -382,38 +389,52 @@ tr.url-row--removing > td {
 .link_details__share_form {
   display: flex;
   flex-direction: row;
-  gap: 10px;
+  gap: 0.5rem;
 
   input[type="email"] {
     flex: 1;
-    padding: 10px;
-    border: 1px solid map.get($colors, light-border);
-    @include rounded-corners(0.5rem);
+    min-width: 0;
   }
 }
 
 .link_details__message {
-  margin: 0.75rem 1.25rem 0;
-  padding: 0.65rem 0.75rem;
-  border-radius: 0.4rem;
+  margin: 0.85rem 1.25rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: $radius;
+  font-size: 0.9rem;
 }
 
 .link_details__message--error {
-  border: 1px solid #e8a3a3;
-  color: #c40b0b;
-  background: #fdeeee;
-  font-weight: bold;
+  border-color: $danger-border;
+  border-left-color: $danger;
+  color: $danger-text;
+  background: $danger-bg;
+  font-weight: 650;
 }
 
 .link_details__message--notice {
-  border: 1px solid #79bde8;
-  color: #135f8f;
-  background: #e8f6ff;
+  border-color: $info-border;
+  border-left-color: map.get($colors, secondary);
+  color: $secondary-dark;
+  background: $info-bg;
 }
 
-.link_details__section,
+.link_details__section {
+  border-top: 1px solid $border-subtle;
+}
+
 .link_details__footer {
-  border-top: 1px solid map.get($colors, light-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  border-top: 1px solid $border;
+  background-color: map.get($colors, light-blue);
+
+  form {
+    display: block;
+  }
 }
 
 .link_details__person {
@@ -432,6 +453,7 @@ tr.url-row--removing > td {
   border-radius: 50%;
   color: #fff;
   background: map.get($colors, secondary);
+  box-shadow: 0 2px 0 0 $secondary-dark;
   font-weight: bold;
 }
 
@@ -443,28 +465,17 @@ tr.url-row--removing > td {
   white-space: nowrap;
 }
 
-.link_details__role,
+.link_details__role {
+  @include pill($text-muted, map.get($colors, light-blue), $border);
+}
+
 .link_details__pending {
-  color: #666;
+  color: $text-muted;
   font-size: 0.85rem;
 }
 
 .link_details__remove {
-  display: flex;
-  padding: 0.25rem;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-
-  img {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  &:hover {
-    background: map.get($colors, light-blue);
-  }
+  @include icon-button;
 }
 
 .link_details__request_actions {
@@ -477,64 +488,99 @@ tr.url-row--removing > td {
 }
 
 .link_details__button {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 1rem;
-  color: map.get($colors, text);
-  background: #fff;
-  cursor: pointer;
+  @include button-default;
+  font-size: 0.875rem;
+  min-height: 2.125rem;
+  padding: 0.35rem 0.85rem;
 }
 
 .link_details__button--primary {
-  border-color: map.get($colors, primary);
-  color: #fff;
-  background: map.get($colors, primary);
-}
-
-.link_details__footer {
-  display: flex;
-  justify-content: flex-end;
-
-  form {
-    display: block;
-  }
+  @include button-primary;
+  font-size: 0.875rem;
+  min-height: 2.125rem;
+  padding: 0.35rem 0.85rem;
 }
 
 .link_details__visually_hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden;
 }
 
 // The row's "more actions" menu (a popover, placed by the row-menu controller)
 .row-menu__items {
   position: absolute;
   inset: auto;
-  min-width: 12rem;
+  min-width: 13rem;
   margin: 0;
-  padding: 0.35rem 0;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 0.5rem;
+  padding: 0.35rem;
+  border: 1px solid $border-strong;
+  border-radius: $radius-lg;
   color: map.get($colors, text);
   background: #fff;
-  box-shadow: 0 0.5rem 1.5rem #0003;
+  @include floating-shadow;
+
+  &:popover-open {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: menu-in 0.14s ease-out;
+    }
+  }
 
   a {
-    display: block;
-    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: $radius-sm;
     color: map.get($colors, text);
+    font-size: 0.9rem;
+    font-weight: 550;
     text-decoration: none;
     white-space: nowrap;
 
+    img {
+      width: 1rem;
+      height: 1rem;
+      opacity: 0.75;
+    }
+
     &:hover,
     &:focus-visible {
+      outline: none;
       background: map.get($colors, light-blue);
+      color: map.get($colors, text);
+      text-decoration: none;
+
+      img {
+        opacity: 1;
+      }
     }
+  }
+
+  a.row-menu__danger {
+    color: map.get($colors, primary);
+
+    &:hover,
+    &:focus-visible {
+      background: map.get($colors, primary-light);
+      color: map.get($colors, primary);
+    }
+  }
+}
+
+.row-menu__separator {
+  height: 1px;
+  margin: 0.3rem 0.15rem;
+  background: $border-subtle;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -545,7 +591,7 @@ tr.url-row--removing > td {
 }
 
 .link_details__muted {
-  color: #666;
+  color: $text-muted;
 }
 
 // The page version of a menu dialog, for links opened without JavaScript
@@ -554,5 +600,5 @@ tr.url-row--removing > td {
   max-height: none;
   margin: 1rem auto;
   overflow: visible;
-  box-shadow: 0 0.25rem 1rem #0002;
+  @include box-shadow;
 }

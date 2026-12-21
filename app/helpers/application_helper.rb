@@ -36,6 +36,11 @@ module ApplicationHelper
     end
   end
 
+  # The site settings for this page: the layout (footer, logo) asks more than once
+  def site_settings
+    @site_settings ||= AppSetting.current
+  end
+
   def viewing_mode
     cookies[:viewing_mode] || 'modern'
   end

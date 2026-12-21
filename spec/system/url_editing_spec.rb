@@ -101,7 +101,7 @@ RSpec.describe "Editing a link in a dialog", type: :system do
     end
 
     within("#row_url_#{url.id}") { expect(page).to have_link("https://example.org/on-page-two") }
-    within("#not_my_urls") { expect(page).to have_link("theirs-1") }
+    within("#not_my_urls") { expect(page).to have_short_code("theirs-1") }
     expect(page).to have_current_path(/my_page=2/)
     expect(page).to have_current_path(/others_page=2/)
   end

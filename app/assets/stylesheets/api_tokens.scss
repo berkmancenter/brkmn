@@ -11,8 +11,10 @@
 
   h5 {
     margin: 0 0 0.5rem;
-    font-weight: bold;
-    color: map.get($colors, primary);
+    color: map.get($colors, text);
+    font-size: 1.0625rem !important;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   // Long lines are hard to read on wide layout
@@ -30,17 +32,6 @@
     list-style: disc;
   }
 
-  select,
-  textarea,
-  input[type="email"] {
-    padding: 10px;
-    border: 1px solid map.get($colors, light-border);
-    background-color: #fff;
-    max-width: 100%;
-    font: inherit;
-    @include rounded-corners(0.5rem);
-  }
-
   input[type="submit"] {
     align-self: flex-start;
   }
@@ -49,19 +40,48 @@
 .api-tokens__settings-header {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
+// Settings sections: a row of keys, the current one is raised
 .api-tokens__settings-tabs {
-  margin-bottom: 0 !important;
+  max-width: 100%;
+  overflow-x: auto;
 
-  a,
-  li.is-active a {
-    color: map.get($colors, primary);
+  ul {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.25rem;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background-color: map.get($colors, light-blue);
+    box-shadow: inset 0 2px 0 0 rgba(31, 35, 51, 0.04);
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    color: $text-muted;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
 
     &:hover {
-      color: #000;
+      color: map.get($colors, text);
+      text-decoration: none;
     }
+  }
+
+  li.is-active a {
+    border-color: $border-strong;
+    background-color: #fff;
+    box-shadow: 0 2px 0 0 $border-strong;
+    color: map.get($colors, primary);
   }
 }
 
@@ -81,7 +101,7 @@
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
 
   input[type="text"],
   input[type="email"],
@@ -102,22 +122,28 @@
   gap: 1rem;
 }
 
+// Code to copy: a dark terminal block
 .api-tokens__code {
-  margin: 0.5rem 0 0;
-  padding: 0.75rem;
+  margin: 0.5rem 0;
+  padding: 0.8rem 1rem;
   overflow-x: auto;
+  border: 1px solid #1d1d22;
+  background-color: map.get($colors, text);
+  color: #f4f4f9;
+  font-size: 0.85rem;
   white-space: pre-wrap;
   word-break: break-all;
-  background-color: #fff;
-  border: 1px solid map.get($colors, light-border);
-  @include rounded-corners(0.5rem);
+  box-shadow: 0 3px 0 0 #1d1d22;
+  @include rounded-corners($radius);
 }
 
 .api-tokens__secret {
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   border: 2px solid map.get($colors, secondary);
   background-color: #e8f6ff;
-  @include rounded-corners;
+  color: map.get($colors, text);
+  box-shadow: 0 3px 0 0 $secondary-dark;
+  @include rounded-corners($radius-lg);
 }
 
 .api-tokens__secret-value {
@@ -129,81 +155,56 @@
 
   code {
     padding: 0.5rem 0.75rem;
+    border-color: $border-strong;
+    background-color: #fff;
     font-size: 1rem;
     word-break: break-all;
-    background-color: #fff;
-    border: 1px solid map.get($colors, light-border);
-    @include rounded-corners(0.5rem);
+    @include rounded-corners($radius);
   }
 }
 
+// Buttons in table rows: white, so a long list isn't a wall of red
 .api-tokens__button {
-  @include button;
-
-  font-size: 0.9rem;
-  white-space: nowrap;
-
-  &:hover {
-    color: #fff;
-  }
+  @include button-default;
+  @include button-small;
 }
 
 .api-tokens__button--danger {
-  background-color: #fff;
-  color: map.get($colors, primary);
-
-  &:hover {
-    background-color: map.get($colors, primary);
-  }
+  @include button-danger;
+  @include button-small;
 }
 
 .api-tokens__table-wrapper {
-  overflow-x: auto;
-  border: 1px solid map.get($colors, light-border);
-  @include box-shadow;
-  @include rounded-corners;
+  @include table-box;
 }
 
-// Undo the URL list's pagination-row styling, which targets every table.
 table.api-tokens__table {
   tr th,
   tr td {
-    padding: 0.4rem 0.6rem;
-    border: 1px solid map.get($colors, light-border);
     vertical-align: top;
   }
 
-  tr th:first-child,
-  tr td:first-child {
-    border-left: none;
+  tbody tr:last-child td {
+    border-bottom: 0;
   }
 
-  tr th:last-child,
-  tr td:last-child {
-    border-right: none;
-  }
-
-  tbody tr {
-    background-color: transparent;
-
-    &:hover {
-      background-color: map.get($colors, primary-light);
-    }
+  tbody tr:hover td {
+    background-color: rgba(240, 231, 231, 0.6);
   }
 
   code {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 }
 
 .api-tokens__row--revoked {
-  color: #777;
+  color: $text-faint;
 }
 
 .api-tokens__actions {
   form {
     display: inline-block;
-    margin: 0 0.25rem 0.25rem 0;
+    margin: 0 0.3rem 0.35rem 0;
   }
 }
 
@@ -212,48 +213,44 @@ table.api-tokens__table {
 }
 
 .api-tokens__detail {
-  color: #666;
+  color: $text-muted;
   font-size: 0.8rem;
 }
 
 .api-tokens__badge {
-  display: inline-block;
-  padding: 0 0.4rem;
-  font-size: 0.75rem;
-  color: #fff;
-  background-color: map.get($colors, secondary);
-  @include rounded-corners(0.5rem);
+  @include pill(#fff, map.get($colors, secondary), $secondary-dark);
 }
 
+// Status: a pill with a dot
 .api-token-status {
-  display: inline-block;
-  padding: 0 0.5rem;
-  font-size: 0.8rem;
-  font-weight: bold;
-  border: 1px solid currentcolor;
-  @include rounded-corners(0.5rem);
+  @include pill($text-muted, map.get($colors, light-blue), $border);
+
+  &::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background-color: currentcolor;
+  }
 }
 
 .api-token-status--active {
-  color: #1d7a36;
+  color: $success;
+  background-color: $success-bg;
+  border-color: $success-border;
 }
 
 .api-token-status--pending {
-  color: #9a5b00;
+  color: $warning;
+  background-color: $warning-bg;
+  border-color: $warning-border;
 }
 
 .api-token-status--expired,
 .api-token-status--revoked {
-  color: #777;
+  color: $text-muted;
 }
 
 .api-tokens__visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden;
 }

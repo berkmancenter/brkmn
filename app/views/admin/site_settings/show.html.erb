@@ -11,6 +11,8 @@
     <% end %>
 
     <%= form_with model: @settings, url: admin_site_settings_path, method: :patch, class: "admin-settings__form" do |f| %>
+      <h6 class="admin-settings__heading">Links and redirects</h6>
+
       <div class="api-tokens__field">
         <%= f.label :reserved_shortcodes, "Reserved shortcodes" %>
         <p class="api-tokens__detail">
@@ -58,6 +60,31 @@
             <strong>Filter bot &amp; link-preview hits from click counts</strong>
             <span class="api-tokens__detail">
               Count search crawlers, HEAD checks, and chat preview unfurlers (Slack, Twitter/X, LinkedIn, Discord, etc.) separately as bot hits instead of human clicks.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <h6 class="admin-settings__heading">Header and footer</h6>
+
+      <div class="api-tokens__field">
+        <%= f.label :footer_text, "Footer text" %>
+        <p class="api-tokens__detail">
+          Shown at the bottom of every page. Leave blank to hide the footer.
+        </p>
+        <%= f.text_field :footer_text,
+              maxlength: AppSetting::FOOTER_TEXT_MAX_LENGTH,
+              placeholder: AppSetting::DEFAULT_FOOTER_TEXT %>
+      </div>
+
+      <div class="admin-settings__checkboxes">
+        <label class="admin-settings__checkbox">
+          <%= f.check_box :show_brand_image %>
+          <span>
+            <strong>Show the logo next to the site name</strong>
+            <span class="api-tokens__detail">
+              In the header and on the log-in page: the site's <code>logo.png</code> when there is one, the app
+              icon otherwise. Turn it off to show only <%= REDIRECT_DOMAIN %>.
             </span>
           </span>
         </label>

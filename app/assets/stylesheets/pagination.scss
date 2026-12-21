@@ -2,57 +2,70 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
+// will_paginate: every page is a small raised button
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.75rem;
+  list-style: none;
+  font-size: 0.875rem;
+
+  > a,
+  > span,
+  > em {
+    @include button-default;
+    @include button-small;
+    min-width: 2rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  > .current,
+  > .current:hover {
+    border-color: $primary-edge;
+    background-color: map.get($colors, primary);
+    color: #fff;
+    cursor: default;
+    transform: none;
+    box-shadow: 0 2px 0 0 $primary-lip;
+  }
+
+  > .gap,
+  > .gap:hover {
+    min-width: auto;
+    padding-inline: 0.15rem;
+    border-color: transparent;
+    background: none;
+    color: $text-faint;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .previous_page.disabled,
+  .next_page.disabled {
+    display: none;
+  }
+}
+
+// The page links above and below the URL list are rows of its table
 .top_pagination,
 .bottom_pagination {
-  background-color: #fff;
-
   td {
     padding: 0;
-  }
-
-  &:hover {
+    border: 0;
     background-color: #fff;
   }
+}
 
-  .pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    list-style: none;
-    padding: 0.5rem;
-    margin: 20px 0;
+.top_pagination td:has(.pagination) {
+  border-bottom: 1px solid $border-subtle;
+}
 
-    > * {
-      @include button;
-      margin-right: 0.5rem;
-      white-space: nowrap;
-      background-color: #fff;
-      color: map.get($colors, primary);
-      margin-top: 0.25rem;
-
-      &.current {
-        background-color: map.get($colors, primary);
-        color: #fff;
-        cursor: default;
-      }
-
-      &.gap {
-        cursor: default;
-
-        &:hover {
-          background-color: #fff;
-          color: map.get($colors, primary);
-        }
-      }
-
-      &:hover {
-        color: #fff;
-      }
-    }
-
-    .previous_page.disabled,
-    .next_page.disabled {
-      display: none;
-    }
-  }
+.bottom_pagination td:has(.pagination) {
+  border-top: 1px solid $border-subtle;
 }

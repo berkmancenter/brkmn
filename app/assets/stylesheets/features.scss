@@ -2,62 +2,229 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-// Creation form enhancements
+// Creation form
 .add-form__heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-}
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.85rem;
 
-.add-form__bulk-link {
-  font-size: 0.9rem;
-  font-weight: bold;
-  color: map.get($colors, secondary);
-  padding-right: 0.5rem;
-
-  &:hover {
-    text-decoration: underline;
+  h4 {
+    margin-bottom: 0;
   }
 }
 
-.add-form__primary-row,
+// Other ways to add links: bulk import and the bookmarklet
+.add-form__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+}
+
+.add-form__bulk-link {
+  @include button-default;
+  @include button-small;
+
+  img {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+}
+
+.add-form__bookmarklet-hint {
+  color: $text-faint;
+  font-size: 0.8rem;
+}
+
+// Phones have no bookmarks bar to drag it to
+@media (max-width: 640px) {
+  .add-form__bookmarklet-hint,
+  .add-form__bookmarklet {
+    display: none !important;
+  }
+}
+
+// The bookmarklet is dragged to the bookmarks bar: a dashed tag with a grip
+.add-form__bookmarklet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.875rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.5rem;
+  border: 1px dashed rgba(137, 3, 9, 0.5);
+  border-radius: $radius-sm;
+  background-color: map.get($colors, primary-light);
+  color: map.get($colors, primary);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: grab;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background-color 0.15s ease;
+
+  img {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  // Grip dots (not text, so they are not in the bookmark's name)
+  &::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.8rem;
+    margin-left: 0.1rem;
+    background-image: radial-gradient(currentcolor 1px, transparent 1.4px);
+    background-size: 4px 4px;
+    opacity: 0.5;
+  }
+
+  &:hover {
+    border-style: solid;
+    background-color: #fff;
+    color: map.get($colors, primary);
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 0 0 rgba(137, 3, 9, 0.3);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.add-form__primary-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+
+  #url_to {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    font-size: 1.0625rem;
+  }
+
+  input[type="submit"] {
+    min-height: auto;
+    padding-inline: 1.5rem;
+    font-size: 1rem;
+  }
+}
+
 .add-form__shortcode-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem 0.75rem;
+}
+
+// The site address in front of the custom code field, joined to it
+.add-form__shortcode-field {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+
+  input[type="text"] {
+    flex: 1 1 auto;
+    width: 17rem;
+    min-width: 8rem;
+    border-radius: 0 $radius $radius 0;
+    font-family: map.get($fonts, mono);
+    font-size: 0.9rem;
+  }
 }
 
 .add-form__prefix {
-  color: #555;
-  font-family: monospace;
-  font-size: 0.95rem;
+  display: block;
+  flex: none;
+  min-width: 0;
+  max-width: 22rem;
+  padding: 0.55rem 0.7rem;
+  overflow: hidden;
+  border: 1px solid $border-strong;
+  border-right: 0;
+  border-radius: $radius 0 0 $radius;
+  background-color: map.get($colors, light-blue);
+  color: $text-muted;
+  font-family: map.get($fonts, mono);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // Phones: a long address is cut, the code field keeps its room
+  @media (max-width: 640px) {
+    flex: 0 1 auto;
+    max-width: 50%;
+  }
 }
 
 .shortcode-check__status {
-  font-size: 0.85rem;
-  font-weight: bold;
+  font-size: 0.8125rem;
+  font-weight: 700;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .shortcode-check__status--available {
-  color: #1d7a36;
+  @include pill($success, $success-bg, $success-border);
+
+  &::before {
+    content: '✓';
+  }
 }
 
 .shortcode-check__status--unavailable {
-  color: #c40b0b;
+  @include pill($danger-text, $danger-bg, $danger-border);
+  white-space: normal;
+
+  &::before {
+    content: '✕';
+  }
 }
 
 .add-form__details {
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
 
   summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: $text-muted;
+    font-size: 0.875rem;
+    font-weight: 650;
+    list-style: none;
     cursor: pointer;
-    color: map.get($colors, secondary);
-    font-size: 0.9rem;
-    font-weight: bold;
     user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: '';
+      width: 1rem;
+      height: 1rem;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6472' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") no-repeat center / contain;
+      transition: transform 0.15s ease;
+    }
+
+    &:hover {
+      color: map.get($colors, text);
+    }
+  }
+
+  &[open] summary::before {
+    transform: rotate(90deg);
   }
 }
 
@@ -75,18 +242,12 @@
 .add-form__optional-field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
   min-width: 0;
 
   input[type="text"],
   textarea {
-    box-sizing: border-box;
     width: 100%;
-    padding: 8px 10px;
-    border: 1px solid map.get($colors, light-border);
-    background-color: #fff;
-    font: inherit;
-    @include rounded-corners(0.5rem);
   }
 }
 
@@ -96,8 +257,9 @@
 
 // URL list filters bar
 .url-filters {
-  margin-bottom: 1rem;
+  margin-bottom: 1.75rem;
   @include box;
+  padding: 0.75rem 1rem;
 }
 
 .url-filters__form {
@@ -105,36 +267,52 @@
   flex-flow: row wrap;
   align-items: flex-end;
   gap: 0.75rem 1rem;
+
+  // Phones: two filters in a row
+  @media (max-width: 640px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    select {
+      width: 100%;
+      min-width: 0;
+    }
+  }
 }
 
 .url-filters__field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
 
   label {
-    font-size: 0.8rem;
+    @include eyebrow(0.68rem);
   }
 
   select {
-    padding: 0.4rem 0.6rem;
-    border: 1px solid map.get($colors, light-border);
-    background-color: #fff;
-    font: inherit;
-    font-size: 0.9rem;
-    @include rounded-corners(0.4rem);
+    min-width: 10rem;
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
   }
 }
 
 .url-filters__actions {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
   gap: 0.75rem;
+
+  input[type="submit"] {
+    @include button-default;
+    min-height: 2.25rem;
+    font-size: 0.875rem;
+  }
 }
 
 .url-filters__clear {
-  font-size: 0.9rem;
   color: map.get($colors, secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 // URL destination cell metadata & tags
@@ -142,51 +320,74 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  min-width: 14rem;
 }
 
-.url-destination__title {
-  font-weight: bold;
-  font-size: 0.9rem;
+.url-destination__link {
   color: map.get($colors, text);
+  font-weight: 500;
+
+  &:hover {
+    color: map.get($colors, primary);
+  }
+}
+
+// A title is the name of the link: it comes first, the address below it
+.url-destination__title {
+  order: -1;
+  color: map.get($colors, text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.url-destination:has(.url-destination__title) .url-destination__link {
+  color: $text-muted;
+  font-size: 0.85rem;
+
+  &:hover {
+    color: map.get($colors, primary);
+  }
 }
 
 .url-destination__note {
+  color: $text-muted;
   font-size: 0.82rem;
-  color: #555;
 }
 
 .url-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
 }
 
 .url-tag {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  font-size: 0.75rem;
-  border-radius: 999px;
-  border: 1px solid #c7d9ec;
-  background-color: #eef5fc;
-  color: map.get($colors, secondary);
-  white-space: nowrap;
+  @include pill(map.get($colors, secondary), #eef5fc, #c7d9ec);
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .url-tag--link {
   text-decoration: none;
+  box-shadow: 0 1px 0 0 #c7d9ec;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 
   &:hover {
     background-color: map.get($colors, secondary);
-    border-color: map.get($colors, secondary);
+    border-color: $secondary-dark;
     color: #fff;
+    text-decoration: none;
+    box-shadow: 0 1px 0 0 $secondary-dark;
   }
 }
 
 // Last clicked subtle caption & share badge
 .clicks-last {
+  color: $text-muted;
   font-size: 0.75rem;
-  color: #666;
+  font-weight: 400;
   white-space: nowrap;
 }
 
@@ -200,17 +401,18 @@
 
 .link_details_badge {
   position: absolute;
-  top: -0.3rem;
+  top: -0.35rem;
   right: -0.35rem;
-  min-width: 1.05rem;
-  height: 1.05rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
   padding: 0 0.25rem;
   border-radius: 999px;
   background-color: map.get($colors, primary);
+  box-shadow: 0 0 0 2px #fff;
   color: #fff;
   font-size: 0.68rem;
   font-weight: bold;
-  line-height: 1.05rem;
+  line-height: 1.1rem;
   text-align: center;
 }
 
@@ -225,7 +427,7 @@
 }
 
 .link_details__sep {
-  color: #999;
+  color: $text-faint;
 }
 
 .link_details__person_actions {
@@ -239,49 +441,35 @@
 }
 
 .link_details__button--small {
-  padding: 0.25rem 0.55rem;
-  font-size: 0.78rem;
+  @include button-small;
 }
 
 .link_details__ownership_form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 .link_details__checkbox {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  font-weight: normal;
   color: map.get($colors, text);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
-}
-
-.link_edit__fields textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid map.get($colors, light-border);
-  font: inherit;
-  @include rounded-corners(0.5rem);
-}
-
-.edit-form textarea {
-  width: 100%;
-  max-width: 600px;
-  padding: 10px;
-  border: 1px solid map.get($colors, light-border);
-  font: inherit;
-  @include rounded-corners(0.5rem);
 }
 
 .edit-form__meta {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  color: #555;
-  font-size: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px dashed $border-strong;
+  border-radius: $radius;
+  background-color: #fff;
+  color: $text-muted;
+  font-size: 0.875rem;
 }
 
 // Revision history
@@ -295,10 +483,11 @@
 }
 
 .link_details__revision_item {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 0.5rem;
-  background-color: #fafafa;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background-color: #fff;
+  box-shadow: 0 2px 0 0 rgba(31, 35, 51, 0.05);
   font-size: 0.85rem;
 }
 
@@ -306,15 +495,25 @@
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  color: #666;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
+  color: $text-muted;
+  font-size: 0.8rem;
 }
 
 .link_details__revision_diff {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.3rem;
+  font-family: map.get($fonts, mono);
+  font-size: 0.8rem;
   word-break: break-all;
+}
+
+.link_details__revision_old,
+.link_details__revision_new {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
 }
 
 .link_details__revision_old {
@@ -326,27 +525,38 @@
 }
 
 .link_details__revision_tag {
-  display: inline-block;
-  min-width: 2.5rem;
-  font-weight: bold;
-  font-size: 0.75rem;
-  text-transform: uppercase;
+  flex: none;
+  justify-content: center;
+  min-width: 3rem;
+  font-family: map.get($fonts, body);
+  font-size: 0.85rem !important;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+  word-break: normal;
+}
+
+.link_details__revision_old .link_details__revision_tag {
+  @include pill($danger-text, $danger-bg, $danger-border);
+}
+
+.link_details__revision_new .link_details__revision_tag {
+  @include pill($success, $success-bg, $success-border);
 }
 
 .link_details__revision_actions {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
 
   form {
     display: inline-block;
   }
 }
 
-// Click analytics inside details dialog
+// Click analytics
 .link_details__stat_grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
 
   @media (max-width: 520px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -356,43 +566,51 @@
 .link_details__stat {
   display: flex;
   flex-direction: column;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 0.5rem;
-  background-color: map.get($colors, light-blue);
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background-color: #fff;
+  box-shadow: 0 2px 0 0 $border;
 }
 
 .link_details__stat_value {
-  font-size: 1.1rem;
-  font-weight: bold;
   color: map.get($colors, primary);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .link_details__stat_label {
-  font-size: 0.72rem;
-  color: #555;
+  @include eyebrow(0.62rem);
 }
 
 .link_details__meta_line {
+  margin-bottom: 0.75rem !important;
+  color: $text-muted;
   font-size: 0.85rem;
-  color: #555;
-  margin-bottom: 0.75rem;
 }
 
 .link_details__chart {
-  padding: 0.65rem;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 0.5rem;
-  background-color: #fff;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background-color: map.get($colors, light-blue);
 }
 
 .link_details__chart_header,
 .link_details__chart_axis {
   display: flex;
   justify-content: space-between;
+  color: $text-muted;
   font-size: 0.78rem;
-  color: #666;
+}
+
+.link_details__chart_header {
+  font-weight: 650;
 }
 
 .link_details__sparkline {
@@ -407,22 +625,17 @@
 }
 
 .link_details__bar--empty {
-  fill: #e3e8ef;
+  fill: #dfe5ee;
 }
 
-.link_details__referrers {
-  h3 {
-    margin: 0 0 0.4rem;
-    font-size: 0.85rem;
-    font-weight: bold;
-    color: #555;
-  }
+.link_details__referrers h3 {
+  margin: 0 0 0.5rem;
 }
 
 .link_details__referrer_list {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -431,49 +644,52 @@
 .link_details__referrer_row {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 0.2rem;
   font-size: 0.82rem;
-  margin-bottom: 0.15rem;
 }
 
 .link_details__referrer_domain {
-  font-weight: bold;
   overflow: hidden;
+  font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .link_details__referrer_count {
-  color: #666;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .link_details__referrer_bar_track {
-  height: 0.35rem;
-  border-radius: 999px;
-  background-color: #e9eef5;
+  height: 0.45rem;
   overflow: hidden;
+  border-radius: 999px;
+  background-color: #e6ebf2;
+  box-shadow: inset 0 1px 0 0 rgba(31, 35, 51, 0.06);
 }
 
 .link_details__referrer_bar_fill {
   height: 100%;
-  background-color: map.get($colors, primary);
   border-radius: 999px;
+  background-color: map.get($colors, primary);
 }
 
-// Upgraded QR code dialog
+// QR code dialog
 .link_qr__body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
-  padding: 1rem 1.25rem;
+  gap: 0.85rem;
+  padding: 1.25rem;
 }
 
 .link_qr__preview {
-  padding: 0.6rem;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid $border-strong;
+  border-radius: $radius-lg;
   background-color: #fff;
+  box-shadow: 0 3px 0 0 $border-strong;
 
   svg {
     display: block;
@@ -485,20 +701,16 @@
 .link_qr__controls {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
 
   label {
-    font-weight: bold;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 650;
   }
 
   select {
-    padding: 0.35rem 0.6rem;
-    border: 1px solid map.get($colors, light-border);
-    border-radius: 0.4rem;
-    background-color: #fff;
-    font: inherit;
-    font-size: 0.9rem;
+    padding-block: 0.35rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -507,16 +719,12 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-
-  a.link_details__button {
-    text-decoration: none;
-  }
 }
 
 .link_qr__status {
   min-height: 1.25rem;
+  color: $secondary-dark;
   font-size: 0.85rem;
-  color: #135f8f;
   text-align: center;
 }
 
@@ -528,38 +736,38 @@
 }
 
 .link-preview__intro {
-  margin: 0.5rem 0 1rem;
-  color: #555;
+  margin: 0 0 1rem;
+  color: $text-muted;
 }
 
 .link-preview__card {
   @include box;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
   background-color: #fff;
 }
 
 .link-preview__field {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
 }
 
 .link-preview__label {
-  font-size: 0.78rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #666;
+  @include eyebrow;
 }
 
-.link-preview__short {
-  font-size: 1rem;
-  padding: 0.35rem 0.55rem;
-  border-radius: 0.4rem;
-  background-color: map.get($colors, light-blue);
+code.link-preview__short {
   align-self: flex-start;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgba(137, 3, 9, 0.25);
+  border-radius: $radius;
+  background-color: map.get($colors, primary-light);
+  color: map.get($colors, primary);
+  font-size: 0.95rem;
+  font-weight: 650;
 }
 
 .link-preview__title {
@@ -568,22 +776,23 @@
 }
 
 .link-preview__host {
-  font-size: 1.05rem;
   color: map.get($colors, primary);
+  font-size: 1.05rem;
 }
 
 .link-preview__scheme {
-  color: #666;
+  color: $text-muted;
   font-weight: normal;
 }
 
 .link-preview__destination {
-  padding: 0.65rem 0.75rem;
-  border: 1px solid map.get($colors, light-border);
-  border-radius: 0.4rem;
-  background-color: #fafafa;
-  font-family: monospace;
-  font-size: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background-color: map.get($colors, light-blue);
+  box-shadow: inset 0 2px 0 0 rgba(31, 35, 51, 0.04);
+  font-family: map.get($fonts, mono);
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 
@@ -593,30 +802,26 @@
 }
 
 .link-preview__meta {
+  color: $text-muted;
   font-size: 0.82rem;
-  color: #666;
 }
 
 .link-preview__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid map.get($colors, light-border);
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed $border-strong;
 }
 
 .link-preview__continue {
   @include button;
-  text-decoration: none;
-
-  &:hover {
-    color: #fff;
-  }
 }
 
 .link-preview__secondary {
   color: map.get($colors, secondary);
+  font-weight: 600;
 }
 
 // Bulk import page
@@ -633,11 +838,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+
+  h4 {
+    margin-bottom: 0;
+  }
 }
 
 .bulk-import__back {
-  color: map.get($colors, secondary);
-  font-weight: bold;
+  @include button-default;
+  @include button-small;
 }
 
 .bulk-import__box {
@@ -645,6 +854,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+
+  p {
+    max-width: 80ch;
+    margin: 0;
+  }
 }
 
 .bulk-import__form {
@@ -660,16 +874,12 @@
 .bulk-import__field {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
 
   textarea {
     width: 100%;
-    padding: 0.65rem;
-    border: 1px solid map.get($colors, light-border);
-    background-color: #fff;
-    font-family: monospace;
-    font-size: 0.9rem;
-    @include rounded-corners(0.5rem);
+    font-family: map.get($fonts, mono);
+    font-size: 0.875rem;
   }
 }
 
@@ -685,33 +895,34 @@
 }
 
 .bulk-import__error {
-  color: #c40b0b;
+  color: $danger;
   font-size: 0.85rem;
 }
 
 // Admin users & site settings
 .admin-users__reassign {
   display: inline-block;
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
 
   summary {
-    cursor: pointer;
-    font-size: 0.85rem;
     color: map.get($colors, secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
   }
 }
 
 .admin-users__reassign-form {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: center;
   gap: 0.4rem;
   margin-top: 0.4rem;
 
   input[type="email"] {
+    min-width: 13rem;
     padding: 0.35rem 0.55rem;
     font-size: 0.85rem;
-    min-width: 13rem;
   }
 }
 
@@ -719,7 +930,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .admin-users__orphan-form {
@@ -731,31 +942,64 @@
 .admin-settings__form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
 
   textarea {
-    font-family: monospace;
-    font-size: 0.9rem;
     max-width: 38rem;
+    font-family: map.get($fonts, mono);
+    font-size: 0.875rem;
+  }
+}
+
+// Groups of settings, the first one starts at the top of the box (after the
+// hidden fields of the form, so first-of-type)
+.admin-settings__heading {
+  @include eyebrow(0.75rem);
+  margin: 0.5rem 0 -0.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed $border-strong;
+
+  &:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
 .admin-settings__checkboxes {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.6rem;
+  max-width: 48rem;
 }
 
+// Each switch is a raised card, it gets the primary color when it is on
 .admin-settings__checkbox {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  font-weight: normal;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid $border-strong;
+  border-radius: $radius;
+  background-color: #fff;
+  box-shadow: 0 2px 0 0 $border-strong;
   color: map.get($colors, text);
+  font-weight: normal !important;
   cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:has(input:checked) {
+    border-color: rgba(137, 3, 9, 0.45);
+    background-color: #fdf9f9;
+    box-shadow: 0 2px 0 0 rgba(137, 3, 9, 0.35);
+  }
 
   input[type="checkbox"] {
-    margin-top: 0.25rem;
+    flex: none;
+    margin-top: 0.2rem;
   }
 
   > span {
