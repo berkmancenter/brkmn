@@ -55,6 +55,24 @@ input[type="submit"] {
   @include button;
 }
 
+// Rails wraps a field with an error (and its label) in this div. It must not
+// change the layout (the URL field fills its row, the code field stays joined
+// to the site address), it only marks the field.
+.field_with_errors {
+  display: contents;
+
+  > input:not([type="submit"]),
+  > textarea,
+  > select {
+    border-color: $danger;
+    background-color: #fffafa;
+  }
+
+  > label {
+    color: $danger-text;
+  }
+}
+
 form {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,11 @@
 <%# The site's name with its mark: the site's logo.png when there is one, the
-    app icon otherwise. Superadmins can turn the mark off in Site settings. %>
+    app's shorts otherwise (brand.png: the app icon without the white square
+    around it). Superadmins can turn the mark off in Site settings. %>
 <% if site_settings.show_brand_image? %>
   <% if File.exist?(Rails.root.join("app", "assets", "images", "logo.png")) %>
     <%= image_tag("logo.png", class: "header-logo-image", alt: "") %>
   <% else %>
-    <span class="brand-mark" aria-hidden="true"><%= image_tag("icon.png", alt: "") %></span>
+    <span class="brand-mark" aria-hidden="true"><%= image_tag("brand.png", alt: "") %></span>
   <% end %>
 <% end %>
 <span class="brand-name"><%= REDIRECT_DOMAIN %></span>

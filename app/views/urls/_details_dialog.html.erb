@@ -16,8 +16,6 @@
       <%= can?(:share, url) ? "Share edit access to" : "Edit access to" %> "<%= url.shortened %>"
     </h2>
     <p class="link_details__links">
-      <%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %>
-      <span class="link_details__sep" aria-hidden="true">·</span>
       <%= link_to "Preview page", preview_shortened_url(url.shortened), target: "_blank", rel: "noopener" %>
     </p>
   </div>

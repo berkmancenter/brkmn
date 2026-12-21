@@ -19,7 +19,6 @@
 
   <div class="link_details__header">
     <h2 id="link-edit-title-<%= url.id %>">Edit "<%= url.shortened %>"</h2>
-    <p><%= link_to shortened_url(url.shortened), shortened_url(url.shortened) %></p>
   </div>
 
   <%= form_with model: url, class: "link_edit__form" do |form| %>

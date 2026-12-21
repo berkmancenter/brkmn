@@ -282,12 +282,6 @@ tr.url-row {
   padding-right: 3.75rem;
   border-bottom: 1px solid $border;
   background-color: #fcfcfe;
-
-  // The short link under the title
-  > p > a:first-child {
-    font-family: map.get($fonts, mono);
-    font-size: 0.85rem;
-  }
 }
 
 .link_details__close {

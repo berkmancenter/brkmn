@@ -53,7 +53,6 @@
 
       .brand-mark {
         transform: rotate(-8deg) translateY(-1px);
-        box-shadow: 0 3px 0 0 $border-strong;
       }
     }
   }
@@ -64,23 +63,17 @@
   }
 }
 
-// The app icon in a small raised tile
+// The shorts on their own, they wiggle when the site name is hovered
 .brand-mark {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid $border-strong;
-  border-radius: 0.6rem;
-  background-color: #fff;
-  box-shadow: 0 2px 0 0 $border-strong;
-  transition:
-    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
-    box-shadow 0.25s ease;
+  width: 2rem;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 
   img {
-    width: 1.45rem;
+    display: block;
+    width: 100%;
     height: auto;
   }
 
@@ -157,7 +150,8 @@
     box-shadow: 0 2px 0 0 $border;
   }
 
-  img {
+  // Icons of the menu entries, not the site's logo or shorts
+  > :not(.site-title) img {
     flex-shrink: 0;
     width: 1.125rem;
     height: 1.125rem;
@@ -246,12 +240,7 @@
       }
 
       .brand-mark {
-        width: 2rem;
-        height: 2rem;
-
-        img {
-          width: 1.3rem;
-        }
+        width: 1.75rem;
       }
     }
 
