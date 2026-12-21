@@ -88,6 +88,11 @@ form, a filter toolbar, and two independently paginated lists:
   as an editor.
 - **All URLs** contains the other links in the installation.
 
+Each list heading shows how many links the list has on all its pages, with the
+current search and filters applied; adding a link updates the **My URLs**
+count without reloading. The Settings lists (Users, Orphaned links, API tokens,
+All API tokens) show their counts the same way.
+
 Each row displays the short code, destination URL, optional title, note excerpt,
 clickable tag pills, creation time, click total, and last-clicked time. Row
 actions let eligible users copy the short URL, open the QR code modal, edit

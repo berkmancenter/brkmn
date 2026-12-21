@@ -1,7 +1,7 @@
 <div id="api_tokens_page" class="api-tokens">
   <%= render "shared/settings_tabs", active_tab: :api_tokens %>
 
-  <h5 class="is-size-5">API tokens</h5>
+  <h5 class="is-size-5">API tokens <%= list_count(@tokens.size) %></h5>
 
   <div class="api-tokens__box">
     <p>

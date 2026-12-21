@@ -42,6 +42,8 @@ Below the creation form, links are grouped into two independently paginated list
 * **My URLs** — links you own and links shared with you as an editor.
 * **All URLs** — every other link in the installation.
 
+The number next to each list's heading is how many links it has on all its pages, with the current search and filters. The Users, Orphaned links, and API token lists in **Settings** show their count the same way.
+
 Use the **Search** button in the top menu to search across short codes, destinations, titles, notes, and tag names. Use the **filter toolbar** directly above the lists to narrow by:
 
 * **Show**: *All lists*, *Owned by me*, *Shared with me*, or *Orphaned (no owner)*.

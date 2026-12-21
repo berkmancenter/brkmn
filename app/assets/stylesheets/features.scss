@@ -1057,3 +1057,12 @@ code.link-preview__short {
     gap: 0.15rem;
   }
 }
+
+// How many items a list has (all pages together), next to its heading
+.list-count {
+  @include pill($text-muted, $tint, $border);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  vertical-align: middle;
+}

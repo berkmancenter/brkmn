@@ -36,6 +36,12 @@ module ApplicationHelper
     end
   end
 
+  # How many items a list has (all pages together, with the filters), next to
+  # its heading. `id` lets a Turbo Stream replace it when the list changes.
+  def list_count(count, id: nil)
+    tag.span(number_with_delimiter(count), id: id, class: "list-count")
+  end
+
   # The site settings for this page: the layout (footer, logo) asks more than once
   def site_settings
     @site_settings ||= AppSetting.current

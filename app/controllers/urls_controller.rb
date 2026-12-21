@@ -213,6 +213,7 @@ class UrlsController < ApplicationController
         partial: "urls/my_urls_wrapper",
         locals: {urls: @my_urls, changed_id: @url.id}
       )
+      streams << turbo_stream.replace("my_urls_count", helpers.list_count(@my_urls.total_entries, id: "my_urls_count"))
     end
     render turbo_stream: streams
   end
