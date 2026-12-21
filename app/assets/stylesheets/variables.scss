@@ -65,5 +65,5 @@ $layout-gutter: clamp(0.75rem, 3vw, 2rem);
 $layout-padding: clamp(1rem, 2vw, 1.5rem);
 
 // Below this width the header shows only Search and a Menu button,
-// the full row of header items needs about 1000px with a long email
-$header-menu-breakpoint: 1152px;
+// the full row of header items (with Tools) needs about 1100px with a long email
+$header-menu-breakpoint: 1200px;

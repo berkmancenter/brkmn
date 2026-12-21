@@ -127,7 +127,8 @@ RSpec.describe "Extended application features", type: :system do
     expect(page).to have_short_code("tagged-item")
     expect(page).to have_no_link("https://example.org/unused")
 
-    click_link "Bulk import"
+    click_link "Tools"
+    expect(page).to have_css(".api-tokens__settings-tabs li.is-active", text: "Bulk import")
     fill_in "Or paste URLs / CSV lines", with: "to,shortened,title\nhttps://example.org/b1,bulk-sys-1,Bulk One\n"
     click_button "Import URLs"
     expect(page).to have_text("Imported 1 link")

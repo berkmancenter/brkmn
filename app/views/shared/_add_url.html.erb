@@ -5,12 +5,9 @@
   <div class="add-form__heading">
     <h4 class="is-size-4">Shorten a URL</h4>
     <% unless from_bookmarklet %>
-      <%# Other ways to add links. The bookmarklet's text is the name of the bookmark, so only the site's name is in it. %>
+      <%# Bookmarklet: its text is the name of the bookmark, so only the site's name is in it.
+          Bulk import is in Tools in the header. %>
       <div class="add-form__tools">
-        <%= link_to bulk_urls_path, class: "add-form__bulk-link" do %>
-          <%= image_tag("upload.svg", alt: "") %>
-          Bulk import
-        <% end %>
         <span class="add-form__bookmarklet-hint">Drag to your bookmarks bar:</span>
         <a
           class="add-form__bookmarklet"

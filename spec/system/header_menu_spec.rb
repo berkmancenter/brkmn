@@ -24,6 +24,7 @@ RSpec.describe "Header menu", type: :system do
 
       expect(page).to have_css(".header-items-item-search > a", text: "Search")
       expect(page).to have_css("button[aria-expanded='false']", text: "Menu")
+      expect(page).to have_no_link("Tools")
       expect(page).to have_no_link("Settings")
       expect(page).to have_no_link("Sign out")
 
@@ -31,6 +32,7 @@ RSpec.describe "Header menu", type: :system do
 
       expect(page).to have_css("button[aria-expanded='true']", text: "Menu")
       expect(page).to have_text(user.email)
+      expect(page).to have_link("Tools")
       expect(page).to have_link("Settings")
 
       find("body").send_keys(:escape)
@@ -59,6 +61,7 @@ RSpec.describe "Header menu", type: :system do
       visit urls_path
 
       expect(page).to have_no_button("Menu")
+      expect(page).to have_link("Tools")
       expect(page).to have_link("Settings")
       expect(page).to have_link("Sign out")
       expect(page).to have_text(user.email)

@@ -1,0 +1,17 @@
+<%# Tools: a page for each tool, with tabs like Settings %>
+<% tabs = [
+     [:bulk_import, "Bulk import", bulk_urls_path]
+   ] %>
+<header class="api-tokens__settings-header">
+  <h4 class="is-size-4">Tools</h4>
+
+  <nav class="api-tokens__settings-tabs" aria-label="Tools">
+    <ul>
+      <% tabs.each do |key, label, path| %>
+        <li class="<%= "is-active" if key == active_tab %>">
+          <%= link_to label, path, aria: {current: ("page" if key == active_tab)} %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
+</header>

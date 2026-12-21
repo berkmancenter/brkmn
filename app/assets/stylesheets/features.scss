@@ -16,22 +16,12 @@
   }
 }
 
-// Other ways to add links: bulk import and the bookmarklet
+// The bookmarklet and its hint
 .add-form__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.6rem;
-}
-
-.add-form__bulk-link {
-  @include button-default;
-  @include button-small;
-
-  img {
-    width: 0.95rem;
-    height: 0.95rem;
-  }
 }
 
 .add-form__bookmarklet-hint {
@@ -802,31 +792,7 @@ code.link-preview__short {
   font-weight: 600;
 }
 
-// Bulk import page
-.bulk-import {
-  @include header;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.bulk-import__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-
-  h4 {
-    margin-bottom: 0;
-  }
-}
-
-.bulk-import__back {
-  @include button-default;
-  @include button-small;
-}
-
+// Bulk import page (in Tools, the page itself looks like Settings: .api-tokens)
 .bulk-import__box {
   @include box;
   display: flex;

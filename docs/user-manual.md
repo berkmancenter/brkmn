@@ -2,6 +2,8 @@
 
 This guide walks through everyday link management, collaboration, analytics, bulk imports, API tokens, and superadmin controls in **brkmn**.
 
+The menu at the top of every page has **Search**, the theme switch (**Classic** / **Light**), **Tools** (bulk import), **Settings** (API tokens and, for superadmins, administration), your account, and **Sign out**. On narrow screens these items are behind the **Menu** button.
+
 ## Contents
 
 1. [Getting started & creating links](#1-getting-started--creating-links)
@@ -29,7 +31,7 @@ Sign in to brkmn to open the main dashboard. The **Shorten a URL** box sits at t
 
 ![Shorten a URL form with live shortcode check and optional title, note, and tags](images/01-dashboard-and-create.png)
 
-> **Tip:** Drag **Shorten on &lt;host&gt;** (next to **Bulk import**, above the form) to your browser's bookmarks bar to shorten the current web page in one click.
+> **Tip:** Drag **Shorten on &lt;host&gt;** (on the right, above the form) to your browser's bookmarks bar to shorten the current web page in one click.
 
 ---
 
@@ -124,13 +126,13 @@ Choose **More actions → Statistics** on any link to inspect privacy-preserving
 
 ## 7. Bulk CSV import
 
-Need to create dozens of links for a conference program, syllabus, or campaign? Click **Bulk import** on the top right of the **Shorten a URL** box:
+Need to create dozens of links for a conference program, syllabus, or campaign? Click **Tools** in the top menu. Tools has tabs like **Settings**; **Bulk import** is the first one (and for now the only tool):
 
 1. Download the **sample CSV template** if you want a starting file, or paste lines directly into the text area.
 2. Supported CSV headers are `to,shortened,title,note,tags` (you can also paste plain URLs, one per line, and leave `shortened` blank to auto-generate codes). Up to 200 URLs can be imported per batch.
 3. Click **Import URLs**. Valid rows are created immediately while any invalid rows are flagged clearly in the per-row results table without cancelling the rest of the batch.
 
-![Bulk import page showing pasted CSV input and per-row created and error results](images/07-bulk-import.png)
+![Tools page with the Bulk import tab showing pasted CSV input and per-row created and error results](images/07-bulk-import.png)
 
 ---
 

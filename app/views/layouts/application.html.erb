@@ -73,6 +73,13 @@
               <div class="header-items-menu" id="header-items-menu">
                 <%= render 'theme/toggle_link' %>
 
+                <%= link_to bulk_urls_path, title: "Bulk import and other tools", class: "header-items-item-tools" do %>
+                  <span>
+                    <%= image_tag("tools.svg", alt: "") %>
+                  </span>
+                  <span>Tools</span>
+                <% end %>
+
                 <%= link_to settings_path, title: 'API and account settings', class: 'header-items-item-settings' do %>
                   <span>
                     <%= image_tag('settings.svg', alt: '') %>

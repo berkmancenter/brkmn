@@ -108,8 +108,10 @@ The user who creates the link becomes its owner.
 
 ### Bulk CSV import
 
-From **Shorten a URL → Bulk import** (`/urls/bulk`), users can create up to 200
-short links in one batch by uploading a CSV file or pasting URLs/CSV text:
+From **Tools → Bulk import** in the header (`/urls/bulk`), users can create up to 200
+short links in one batch by uploading a CSV file or pasting URLs/CSV text.
+**Tools** groups such helpers in tabs like **Settings**; bulk import is the only
+tool for now:
 
 - Supported header columns: `to` (or `url`/`destination`), `shortened` (or
   `code`), `title`, `note`, and `tags`. Plain headerless lines (one URL per
@@ -153,8 +155,8 @@ and click analytics records.
 
 ### Bookmarklet
 
-The **Shorten on &lt;host&gt;** link next to **Bulk import**, above the creation
-form, can be dragged to the browser's bookmarks toolbar. Running it from another page opens brkmn with that page's
+The **Shorten on &lt;host&gt;** link on the right above the creation
+form can be dragged to the browser's bookmarks toolbar. Running it from another page opens brkmn with that page's
 URL pre-filled in the creation form.
 
 ## Click analytics
@@ -279,13 +281,16 @@ Start with the [API quick start](api/README.md#quick-start), or use the
 
 ## Interface preferences and operational endpoints
 
-- Users can switch between the modern and classic themes (saved in a cookie for
-  one year).
+- Users can switch between the light and classic themes (saved in a cookie for
+  one year). Classic draws the page on black over a dark red background, with
+  warm grey boxes and table headers and red tags.
+- Header items: **Search**, theme switch, **Tools** (bulk import), **Settings**,
+  the signed-in account, and **Sign out**.
 - Pressing <kbd>/</kbd> anywhere outside a text field opens the search form
   below the header; <kbd>Esc</kbd> closes it.
-- On screens narrower than 1152 pixels the header shows the site name,
+- On screens narrower than 1200 pixels the header shows the site name,
   **Search**, and a **Menu** button holding the signed-in email, theme switch,
-  **Settings**, and **Sign out**.
+  **Tools**, **Settings**, and **Sign out**.
 - `GET /up` is a health endpoint for load balancers and uptime monitors.
 - When Sidekiq's web interface is enabled, it is mounted at `/sidekiq`; access
   should be restricted by the deployment.
