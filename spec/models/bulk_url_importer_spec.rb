@@ -53,4 +53,28 @@ RSpec.describe BulkUrlImporter do
     expect(result).not_to be_valid
     expect(result.error).to include("At most 2 URLs")
   end
+
+  it "stops parsing after enough rows to reject an oversized batch" do
+    stub_const("BulkUrlImporter::MAX_ITEMS", 2)
+    csv = <<~CSV
+      https://example.org/1,one
+      https://example.org/2,two
+      https://example.org/3,three
+      "malformed
+    CSV
+
+    result = described_class.import_csv(csv, user: user)
+
+    expect(result).not_to be_valid
+    expect(result.error).to eq("At most 2 URLs can be imported at once.")
+  end
+
+  it "rejects CSV input above the byte limit before parsing" do
+    stub_const("BulkUrlImporter::MAX_CSV_BYTES", 20)
+
+    result = described_class.import_csv("x" * 21, user: user)
+
+    expect(result).not_to be_valid
+    expect(result.error).to include("must not exceed")
+  end
 end

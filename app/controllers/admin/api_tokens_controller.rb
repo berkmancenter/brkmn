@@ -2,13 +2,11 @@
 
 module Admin
   # Superadmin view of every API token, plus tokens for external users.
-  class ApiTokensController < ApplicationController
+  class ApiTokensController < BaseController
     STATUSES = %w[active pending expired revoked].freeze
     KINDS = %w[internal external].freeze
     PER_PAGE = 50
 
-    before_action :authenticate_user!
-    before_action :require_superadmin!
     before_action :set_api_token, only: %i[revoke reissue]
 
     def index
@@ -59,12 +57,6 @@ module Admin
     end
 
     private
-
-    def require_superadmin!
-      return if current_user.superadmin?
-
-      redirect_to urls_path, alert: "Only superadmins can manage all API tokens.", status: :see_other
-    end
 
     def set_api_token
       @api_token = ApiToken.includes(:user).find(params[:id])

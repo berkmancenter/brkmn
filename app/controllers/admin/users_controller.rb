@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
 module Admin
-  class UsersController < ApplicationController
+  class UsersController < BaseController
     ROLES = %w[superadmin regular external].freeze
     STATUSES = %w[locked unconfirmed].freeze
     PER_PAGE = 50
 
-    before_action :authenticate_user!
-    before_action :require_superadmin!
     before_action :set_user, only: %i[toggle_superadmin unlock reassign_urls]
 
     def index
@@ -37,14 +35,14 @@ module Admin
           status: :see_other
       end
 
-      if @user.superadmin? && User.where(superadmin: true).count <= 1
+      role_change = toggle_superadmin_role
+      if role_change == :last_superadmin
         return redirect_back_or_to admin_users_path,
           alert: "At least one superadmin account must remain.",
           status: :see_other
       end
 
-      @user.update!(superadmin: !@user.superadmin?)
-      action = @user.superadmin? ? "granted superadmin privileges to" : "removed superadmin privileges from"
+      action = role_change == :granted ? "granted superadmin privileges to" : "removed superadmin privileges from"
       redirect_back_or_to admin_users_path,
         notice: "Successfully #{action} #{@user.email || @user.username}.",
         status: :see_other
@@ -105,12 +103,6 @@ module Admin
 
     private
 
-    def require_superadmin!
-      return if current_user.superadmin?
-
-      redirect_to urls_path, alert: "Only superadmins can manage users.", status: :see_other
-    end
-
     def set_user
       @user = User.find(params[:id])
     end
@@ -147,10 +139,22 @@ module Admin
     end
 
     def find_user_by_email(email)
-      normalized = email.to_s.strip.downcase
-      return nil if normalized.blank?
+      User.lookup_by_email(email)
+    end
 
-      User.where("LOWER(email) = ?", normalized).first
+    # Lock every current superadmin in a consistent order, so two admins can't
+    # demote each other at the same time and leave the site without an admin.
+    def toggle_superadmin_role
+      User.transaction do
+        User.where(superadmin: true).order(:id).lock.load
+        @user.reload
+        if @user.superadmin? && User.where(superadmin: true).count <= 1
+          :last_superadmin
+        else
+          @user.update!(superadmin: !@user.superadmin?)
+          @user.superadmin? ? :granted : :removed
+        end
+      end
     end
 
     def bulk_transfer_urls(scope, to:)

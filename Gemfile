@@ -6,6 +6,7 @@ gem 'activerecord-session_store'
 gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'cssbundling-rails'
+gem 'csv'
 gem 'devise'
 gem 'devise_cas_authenticatable', require: false
 gem 'devise_saml_authenticatable', require: false

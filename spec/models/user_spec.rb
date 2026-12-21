@@ -19,6 +19,48 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "email identity" do
+    it "normalizes email addresses and finds them case-insensitively" do
+      user = create(:user, email: "  Person@Example.ORG ")
+
+      expect(user.email).to eq("person@example.org")
+      expect(described_class.lookup_by_email("PERSON@example.org")).to eq(user)
+      expect(described_class.lookup_by_email(" ")).to be_nil
+    end
+
+    it "enforces case-insensitive uniqueness in the database" do
+      user = create(:user, email: "person@example.org")
+      now = Time.current
+      duplicate = {
+        username: "another-person",
+        email: user.email.upcase,
+        encrypted_password: "",
+        created_at: now,
+        updated_at: now
+      }
+
+      expect do
+        described_class.insert_all!([duplicate])
+      end.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "enforces username uniqueness in the database" do
+      user = create(:user, username: "person")
+      now = Time.current
+      duplicate = {
+        username: user.username,
+        email: "another-person@example.org",
+        encrypted_password: "",
+        created_at: now,
+        updated_at: now
+      }
+
+      expect do
+        described_class.insert_all!([duplicate])
+      end.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
+
   describe "#cas_extra_attributes=" do
     it "maps the CAS mail attribute to email" do
       user = described_class.new
@@ -105,7 +147,7 @@ RSpec.describe User, type: :model do
 
     it "keeps the SSO decision when matched to the stored account by email" do
       signing_in = described_class.new(username: "sso-name")
-      signing_in.cas_extra_attributes = {mail: api_user.email}
+      signing_in.cas_extra_attributes = {mail: api_user.email.upcase}
 
       signing_in.send(:match_existing_user)
       signing_in.save!

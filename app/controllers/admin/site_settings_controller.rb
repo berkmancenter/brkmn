@@ -1,10 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class SiteSettingsController < ApplicationController
-    before_action :authenticate_user!
-    before_action :require_superadmin!
-
+  class SiteSettingsController < BaseController
     def show
       @page_title = "Site settings - Settings - #{REDIRECT_DOMAIN}"
       @settings = AppSetting.current
@@ -23,12 +20,6 @@ module Admin
     end
 
     private
-
-    def require_superadmin!
-      return if current_user.superadmin?
-
-      redirect_to urls_path, alert: "Only superadmins can manage site settings.", status: :see_other
-    end
 
     def site_settings_params
       params.expect(

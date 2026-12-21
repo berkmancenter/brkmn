@@ -27,6 +27,7 @@ export default class extends Controller {
     // Expanded text is not cut, but the button must stay to make it short again
     if (this.element.classList.contains(this.expandedClass)) return
 
-    this.toggleTarget.hidden = this.textTarget.scrollWidth <= this.textTarget.clientWidth
+    this.toggleTarget.hidden =
+      this.textTarget.scrollWidth <= this.textTarget.clientWidth
   }
 }

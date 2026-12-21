@@ -50,6 +50,10 @@ class ExternalApiTokenInvitation
     copy_errors_from(e.record)
     @api_token = @claim_token = nil
     false
+  rescue ActiveRecord::RecordNotUnique
+    errors.add(:email, "already belongs to an account")
+    @api_token = @claim_token = nil
+    false
   end
 
   private
@@ -64,7 +68,7 @@ class ExternalApiTokenInvitation
   def email_not_taken
     return if email.blank?
 
-    existing = User.where("LOWER(email) = :email OR LOWER(username) = :email", email: email).first
+    existing = User.lookup_by_email(email) || User.where("LOWER(username) = ?", email).first
     return if existing.nil?
 
     errors.add(:email, existing_account_message(existing))

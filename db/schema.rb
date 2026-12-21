@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_094317) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_134729) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -183,11 +183,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_094317) do
     t.datetime "locked_at"
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
+    t.index "lower((email)::text)", name: "index_users_on_lower_email_unique", unique: true, where: "((email IS NOT NULL) AND ((email)::text <> ''::text))"
     t.index ["email"], name: "index_users_on_email"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["superadmin"], name: "index_users_on_superadmin"
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
-    t.index ["username"], name: "index_users_on_username"
+    t.index ["username"], name: "index_users_on_username_unique", unique: true
   end
 
   add_foreign_key "api_tokens", "users"

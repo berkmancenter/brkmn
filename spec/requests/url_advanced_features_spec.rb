@@ -266,6 +266,17 @@ RSpec.describe "URL advanced web features", type: :request do
       expect(Url.count).to eq(0)
     end
 
+    it "rejects an oversized upload without reading it all into the form" do
+      stub_const("BulkUrlImporter::MAX_CSV_BYTES", 20)
+      upload = Rack::Test::UploadedFile.new(StringIO.new("x" * 30), "text/csv", original_filename: "large.csv")
+
+      post bulk_urls_path, params: {csv_file: upload}
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("CSV input must not exceed")
+      expect(response.body).not_to include("x" * 21)
+    end
+
     it "filters the index by tag, clicks, code type, and ownership" do
       tagged = create(:url, user: user, shortened: "tagged-hit", clicks: 4, tag_list: "research")
       unused = create(:url, user: user, shortened: nil, clicks: 0)

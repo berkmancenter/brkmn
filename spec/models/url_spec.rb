@@ -14,20 +14,19 @@ RSpec.describe Url, type: :model do
       expect(url).not_to be_valid
     end
 
-    it 'does not allow localhost' do
-      url = Url.new(to: 'http://localhost.com')
-      expect(url).not_to be_valid
-
-      url = Url.new(to: 'https://localhost.com')
-      expect(url).not_to be_valid
+    it 'does not allow localhost, including a URL with user information' do
+      expect(Url.new(to: 'http://localhost')).not_to be_valid
+      expect(Url.new(to: 'https://person@localhost/path')).not_to be_valid
     end
 
-    it 'does not allow brk.mn, no infinite redirects for you' do
-      url = Url.new(to: 'http://brk.mn')
-      expect(url).not_to be_valid
+    it 'does not allow brk.mn, including a URL with user information' do
+      expect(Url.new(to: "http://#{REDIRECT_DOMAIN}")).not_to be_valid
+      expect(Url.new(to: "https://person@#{REDIRECT_DOMAIN}/path")).not_to be_valid
+    end
 
-      url = Url.new(to: 'https://brk.mn')
-      expect(url).not_to be_valid
+    it 'does not reject unrelated hosts that only share a protected prefix' do
+      expect(Url.new(to: 'https://localhost.com')).to be_valid
+      expect(Url.new(to: "https://#{REDIRECT_DOMAIN}.example/path")).to be_valid
     end
 
     it 'ensures that the protocol appears in the URL exactly once' do
@@ -114,6 +113,13 @@ RSpec.describe Url, type: :model do
         url = Url.new(shortened: shortcode, to: 'https://google.com')
         expect(url).not_to be_valid
       end
+    end
+
+    it 'disallows codes longer than the database column' do
+      url = Url.new(shortened: 'x' * (Url::SHORTCODE_MAX_LENGTH + 1), to: 'https://google.com')
+
+      expect(url).not_to be_valid
+      expect(url.errors[:shortened]).to include("is too long (maximum is #{Url::SHORTCODE_MAX_LENGTH} characters)")
     end
 
     it 'disallows codes taken by the health check, PWA, API and settings routes' do

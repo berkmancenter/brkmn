@@ -72,10 +72,7 @@ class UrlOwnershipController < ApplicationController
   def find_user
     return find_collaborator(params[:user_id]) if params[:user_id].present?
 
-    email = params[:email].to_s.strip.downcase
-    return if email.blank?
-
-    User.where("LOWER(email) = ?", email).first
+    User.lookup_by_email(params[:email])
   end
 
   def find_collaborator(user_id)

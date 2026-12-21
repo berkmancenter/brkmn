@@ -23,7 +23,7 @@ module Api
         email = collaborator_email
         return render_error(:bad_request, "bad_request", "Missing parameter: email.") if email.blank?
 
-        user = User.where("LOWER(email) = ?", email).first
+        user = User.lookup_by_email(email)
         return render_email_error("No user was found with that email address.") if user.blank?
         return render_email_error("The owner already has full access to this link.") if @url.owned_by?(user)
 

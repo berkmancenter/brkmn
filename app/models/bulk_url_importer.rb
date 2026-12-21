@@ -6,6 +6,7 @@ require "csv"
 # Each row is validated independently so valid entries still succeed.
 class BulkUrlImporter
   MAX_ITEMS = 200
+  MAX_CSV_BYTES = 5.megabytes
   DESTINATION_HEADERS = %w[to url destination].freeze
   HEADER_KEYS = %w[to url destination shortened code title note tags].freeze
 
@@ -60,7 +61,12 @@ class BulkUrlImporter
   end
 
   def import_csv(text)
-    content = self.class.normalize_text(text).strip
+    raw_content = text.to_s
+    if raw_content.bytesize > MAX_CSV_BYTES
+      return Result.new(items: [], error: "CSV input must not exceed #{MAX_CSV_BYTES / 1.megabyte} MB.")
+    end
+
+    content = self.class.normalize_text(raw_content).strip
     return Result.new(items: [], error: "Provide at least one URL to import.") if content.blank?
 
     rows = parse_csv_rows(content)
@@ -87,12 +93,25 @@ class BulkUrlImporter
   private
 
   def parse_csv_rows(content)
-    raw_rows = CSV.parse(content, skip_blanks: true).reject { |row| row.all?(&:blank?) }
+    raw_rows = limited_csv_rows(content)
     return [] if raw_rows.empty?
     return map_positional_rows(raw_rows) unless header_row?(raw_rows.first)
 
     headers = raw_rows.shift.map { |cell| cell.to_s.strip.downcase }
     raw_rows.map { |row| map_header_row(headers, row) }
+  end
+
+  def limited_csv_rows(content)
+    raw_rows = []
+    header_rows = nil
+    CSV.parse(content, skip_blanks: true) do |row|
+      next if row.all?(&:blank?)
+
+      raw_rows << row
+      header_rows ||= header_row?(row) ? 1 : 0
+      break if raw_rows.size > MAX_ITEMS + header_rows
+    end
+    raw_rows
   end
 
   def map_positional_rows(rows)

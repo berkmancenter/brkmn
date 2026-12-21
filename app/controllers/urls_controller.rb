@@ -54,8 +54,13 @@ class UrlsController < ApplicationController
 
   def bulk_create
     @page_title = "Bulk import URLs - #{REDIRECT_DOMAIN}"
-    @csv_text = bulk_input_text
-    @bulk_result = BulkUrlImporter.import_csv(@csv_text, user: current_user)
+    raw_input = bulk_input
+    @bulk_result = BulkUrlImporter.import_csv(raw_input, user: current_user)
+    @csv_text = if raw_input.to_s.bytesize > BulkUrlImporter::MAX_CSV_BYTES
+                  ""
+                else
+                  BulkUrlImporter.normalize_text(raw_input)
+                end
     status = @bulk_result.valid? ? :ok : :unprocessable_content
     render :bulk, status: status
   end
@@ -259,9 +264,10 @@ class UrlsController < ApplicationController
   end
 
   # The text goes back into the form, so an upload is turned into UTF-8 here.
-  def bulk_input_text
-    text = params[:csv_file].respond_to?(:read) ? params[:csv_file].read : params[:csv_text]
-    BulkUrlImporter.normalize_text(text)
+  def bulk_input
+    return params[:csv_text] unless params[:csv_file].respond_to?(:read)
+
+    params[:csv_file].read(BulkUrlImporter::MAX_CSV_BYTES + 1)
   end
 
   def shortcode_unavailable_payload(message)

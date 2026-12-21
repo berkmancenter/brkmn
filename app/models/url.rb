@@ -4,6 +4,8 @@ class Url < ApplicationRecord
   include UrlTagging
   include UrlFiltering
 
+  SHORTCODE_MAX_LENGTH = 255
+
   SHARING_ASSOCIATIONS = [
     :user,
     :tags,
@@ -31,6 +33,7 @@ class Url < ApplicationRecord
   validates :title, length: {maximum: 255}
   validates :note, length: {maximum: 2_000}
   validate :validate_destination
+  validates :shortened, length: {maximum: SHORTCODE_MAX_LENGTH}, allow_blank: true
   validates :shortened, shortcode: true, on: %i[create update]
 
   scope :auto, -> { where(auto: true) }
@@ -163,14 +166,16 @@ class Url < ApplicationRecord
   def validate_destination
     return if to.blank?
 
-    errors.add(:to, "cannot be 'localhost' or '#{REDIRECT_DOMAIN}'.") if to.match?(PROTECTED_REDIRECT_REGEX)
-
     uri = parsed_destination_uri
     # Browsers decode a percent-encoded host (%65vil.com is evil.com), the
     # domain rules would only see the encoded one.
     unless uri.is_a?(URI::HTTP) && uri.host.present? && uri.host.exclude?("%")
       errors.add(:to, "must be a valid url")
       return
+    end
+
+    if protected_destination_host?(uri.host)
+      errors.add(:to, "cannot be 'localhost' or '#{REDIRECT_DOMAIN}'.")
     end
 
     # Domain rules can change after a link was saved, a link to a now blocked
@@ -185,6 +190,12 @@ class Url < ApplicationRecord
     elsif !settings.domain_allowed?(host)
       errors.add(:to, "must point to an allowed domain.")
     end
+  end
+
+  def protected_destination_host?(host)
+    normalized_host = AppSetting.normalize_host(host)
+    protected_hosts = ["localhost", AppSetting.normalize_host(REDIRECT_DOMAIN)]
+    protected_hosts.include?(normalized_host)
   end
 
   def parsed_destination_uri

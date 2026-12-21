@@ -1,4 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
   toggle(event) {
@@ -18,7 +18,10 @@ export default class extends Controller {
     const imageSpan = this.element.querySelector('span:first-child img')
     const textSpan = this.element.querySelector('span:last-child')
 
-    imageSpan.src = newMode === 'classic' ? this.element.dataset.classicImage : this.element.dataset.lightImage
+    imageSpan.src =
+      newMode === 'classic'
+        ? this.element.dataset.classicImage
+        : this.element.dataset.lightImage
     textSpan.textContent = newMode === 'classic' ? 'Light' : 'Classic'
 
     // Update the data attribute

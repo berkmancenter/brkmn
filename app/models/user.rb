@@ -35,6 +35,8 @@ require "securerandom"
 #
 
 class User < ApplicationRecord
+  before_validation :normalize_email
+
   has_many :urls, dependent: :nullify
   has_many :url_collaborators, dependent: :destroy
   has_many :granted_url_collaborations,
@@ -107,6 +109,7 @@ class User < ApplicationRecord
     end
   end
 
+  validates :email, uniqueness: {case_sensitive: false}, allow_blank: true
   validates :username, uniqueness: true
 
   # External users created for API access can't sign in to the website.
@@ -167,16 +170,32 @@ class User < ApplicationRecord
   end
 
   def self.from_auth_headers(email:, name:)
-    normalized_email = email.strip.downcase
-    user = where("LOWER(email) = ?", normalized_email).first_or_initialize
-    user.email = normalized_email
-    user.username = header_username(name.strip, user: user)
-    user.api_only = false
-    user.set_random_password
-    user.skip_confirmation! if user.respond_to?(:skip_confirmation!) && !user.confirmed?
-    # This runs on every request, so only write when something changed.
-    user.save! if user.changed?
-    user
+    retries = 0
+
+    begin
+      normalized_email = normalize_email(email)
+      user = lookup_by_email(normalized_email) || new(email: normalized_email)
+      user.username = header_username(name.strip, user: user)
+      user.api_only = false
+      user.set_random_password
+      user.skip_confirmation! if user.respond_to?(:skip_confirmation!) && !user.confirmed?
+      # This runs on every request, so only write when something changed.
+      user.save! if user.changed?
+      user
+    rescue ActiveRecord::RecordNotUnique
+      raise if (retries += 1) > 1
+
+      retry
+    end
+  end
+
+  def self.lookup_by_email(value)
+    normalized = normalize_email(value)
+    where("LOWER(email) = ?", normalized).first if normalized.present?
+  end
+
+  def self.normalize_email(value)
+    value.to_s.strip.downcase.presence
   end
 
   # Display names are not unique, usernames are. When another user already has
@@ -197,6 +216,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def normalize_email
+    self.email = self.class.normalize_email(email)
+  end
 
   def assign_external_attributes(email: nil, username: nil)
     self.email = email if email.present?
@@ -223,7 +246,7 @@ class User < ApplicationRecord
   end
 
   def match_existing_user
-    existing_user = User.where(email: email).first
+    existing_user = self.class.lookup_by_email(email)
 
     unless existing_user.nil?
       # api_only is decided by the sign-in hooks above, not by the stored row.

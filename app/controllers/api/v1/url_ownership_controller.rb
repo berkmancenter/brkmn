@@ -13,7 +13,7 @@ module Api
         email = ownership_email
         return render_error(:bad_request, "bad_request", "Missing parameter: email.") if email.blank?
 
-        new_owner = User.where("LOWER(email) = ?", email).first
+        new_owner = User.lookup_by_email(email)
         return render_email_error("No user was found with that email address.") if new_owner.blank?
         return render_email_error("That user already owns this link.") if @url.owned_by?(new_owner)
 
