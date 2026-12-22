@@ -212,7 +212,8 @@
     }
   }
 
-  &[open] summary::before {
+  // The accordion controller slides it open and closed
+  &[open]:not(.add-form__details--closing) summary::before {
     transform: rotate(90deg);
   }
 }

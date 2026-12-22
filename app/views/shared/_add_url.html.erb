@@ -48,8 +48,12 @@
       <%= f.submit("Shorten", tabindex: 3, id: "submit") %>
     </div>
 
-    <details class="add-form__details" <%= "open" if has_optional_data %>>
-      <summary>Optional short code, title, note &amp; tags</summary>
+    <details
+      class="add-form__details"
+      data-controller="accordion"
+      data-accordion-closing-class="add-form__details--closing"
+      <%= "open" if has_optional_data %>>
+      <summary data-accordion-target="summary" data-action="click->accordion#toggle">Optional short code, title, note &amp; tags</summary>
       <div class="add-form__optional-fields">
         <div class="add-form__optional-field add-form__optional-field--full">
           <%= f.label :shortened, "Short code" %>
@@ -61,7 +65,7 @@
               <span class="add-form__prefix" title="<%= root_url %>"><%= root_url %></span>
               <%= f.text_field(
                     :shortened,
-                    placeholder: "Leave blank for a random code",
+                    placeholder: "Random if left blank",
                     tabindex: 2,
                     autocomplete: "off",
                     data: {shortcode_check_target: "input", action: "input->shortcode-check#check"}
