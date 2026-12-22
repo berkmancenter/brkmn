@@ -1,0 +1,7 @@
+<div class="user-manual">
+  <h4 class="is-size-4"><%= @manual.title %></h4>
+
+  <article class="user-manual__text">
+    <%= sanitize @manual.html, tags: UserManual::ALLOWED_TAGS, attributes: UserManual::ALLOWED_ATTRIBUTES %>
+  </article>
+</div>

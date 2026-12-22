@@ -26,6 +26,7 @@ RSpec.describe "Header menu", type: :system do
       expect(page).to have_css("button[aria-expanded='false']", text: "Menu")
       expect(page).to have_no_link("Tools")
       expect(page).to have_no_link("Settings")
+      expect(page).to have_no_link("Help")
       expect(page).to have_no_link("Sign out")
 
       click_button "Menu"
@@ -34,6 +35,7 @@ RSpec.describe "Header menu", type: :system do
       expect(page).to have_text(user.email)
       expect(page).to have_link("Tools")
       expect(page).to have_link("Settings")
+      expect(page).to have_link("Help")
 
       find("body").send_keys(:escape)
       expect(page).to have_no_link("Settings")
@@ -63,8 +65,18 @@ RSpec.describe "Header menu", type: :system do
       expect(page).to have_no_button("Menu")
       expect(page).to have_link("Tools")
       expect(page).to have_link("Settings")
+      expect(page).to have_link("Help")
       expect(page).to have_link("Sign out")
       expect(page).to have_text(user.email)
+    end
+
+    it "opens the user manual from Help" do
+      visit urls_path
+      click_link "Help"
+
+      expect(page).to have_current_path(user_manual_path)
+      expect(page).to have_css(".user-manual h4", text: "brkmn User Manual")
+      expect(page).to have_css("img[src='/help/images/01-dashboard-and-create.png']")
     end
   end
 end

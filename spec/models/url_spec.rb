@@ -122,8 +122,8 @@ RSpec.describe Url, type: :model do
       expect(url.errors[:shortened]).to include("is too long (maximum is #{Url::SHORTCODE_MAX_LENGTH} characters)")
     end
 
-    it 'disallows codes taken by the health check, PWA, API and settings routes' do
-      %w[up manifest service-worker api settings].each do |shortcode|
+    it 'disallows codes taken by the health check, PWA, API, settings and help routes' do
+      %w[up manifest service-worker api settings help].each do |shortcode|
         expect(Url.new(shortened: shortcode, to: 'https://google.com')).not_to be_valid
       end
     end

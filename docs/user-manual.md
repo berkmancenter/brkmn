@@ -2,7 +2,7 @@
 
 This guide walks through everyday link management, collaboration, analytics, bulk imports, API tokens, and superadmin controls in **brkmn**.
 
-The menu at the top of every page has **Search**, the theme switch (**Classic** / **Light**), **Tools** (bulk import), **Settings** (API tokens and, for superadmins, administration), your account, and **Sign out**. On narrow screens these items are behind the **Menu** button.
+The menu at the top of every page has **Search**, the theme switch (**Classic** / **Light**), **Tools** (bulk import), **Settings** (API tokens and, for superadmins, administration), **Help** (this manual), your account, and **Sign out**. On narrow screens these items are behind the **Menu** button.
 
 ## Contents
 

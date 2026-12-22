@@ -88,6 +88,13 @@
                   <span>Settings</span>
                 <% end %>
 
+                <%= link_to user_manual_path, title: 'User manual', class: 'header-items-item-help' do %>
+                  <span>
+                    <%= image_tag('help.svg', alt: '') %>
+                  </span>
+                  <span>Help</span>
+                <% end %>
+
                 <span class="header-items-item-account" title="<%= current_user.email %>">
                   <span class="header-items-avatar" aria-hidden="true"><%= user_email_initial(current_user) %></span>
                   <span class="header-items-item-user">

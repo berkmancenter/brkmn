@@ -9,7 +9,8 @@ JSON API.
 ## Guides
 
 - [User manual](user-manual.md) is an illustrated step-by-step guide covering
-  every website workflow for everyday users and superadmins.
+  every website workflow for everyday users and superadmins. Signed-in users
+  also read it in the app: **Help** in the header opens it.
 - [Application functionality](app-functionality.md) is the concise feature and
   permission reference for the website, redirector, analytics, sharing,
   administration, and API.
@@ -34,3 +35,11 @@ JSON API.
 | Integrate a script or application | [API quick start](api/README.md#quick-start) |
 | Give an external user API access | [Tokens for external users](api/external-users.md) |
 | Configure the API and defaults in production | [Server configuration](api/configuration.md) |
+
+## Writing the user manual
+
+The help page at `/help` shows `user-manual.md` with the pictures of `images`,
+so write it for GitHub and it works in both places. The headings get the same
+anchors as on GitHub, and links to other documents of `docs` open them on
+GitHub. The app shows no raw HTML from the file. A test checks that every link
+of the contents leads to a heading and that every picture exists.

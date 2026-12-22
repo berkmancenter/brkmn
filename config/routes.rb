@@ -103,6 +103,10 @@ Rails.application.routes.draw do
 
   get '/toggle_mode' => 'theme#toggle_mode'
 
+  # The user manual (docs/user-manual.md) and its pictures (docs/images).
+  get "help" => "user_manual#show", as: :user_manual
+  get "help/images/*path" => "user_manual#image", as: :user_manual_image, format: false
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check

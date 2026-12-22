@@ -303,11 +303,14 @@ Start with the [API quick start](api/README.md#quick-start), or use the
   one year). Classic draws the page on black over a dark red background, with
   warm grey boxes and table headers and red tags.
 - Header items: **Search**, theme switch, **Tools** (bulk import), **Settings**,
-  the signed-in account, and **Sign out**.
+  **Help**, the signed-in account, and **Sign out**.
+- **Help** (`/help`) opens the [user manual](user-manual.md) in the app, with
+  its pictures. Links to the other documents, such as the API documentation,
+  open them on GitHub.
 - **Search** opens the search form below the header; <kbd>Esc</kbd> closes it.
-- On screens narrower than 1200 pixels the header shows the site name,
+- On screens narrower than 1280 pixels the header shows the site name,
   **Search**, and a **Menu** button holding the signed-in email, theme switch,
-  **Tools**, **Settings**, and **Sign out**.
+  **Tools**, **Settings**, **Help**, and **Sign out**.
 - `GET /up` is a health endpoint for load balancers and uptime monitors.
 - When Sidekiq's web interface is enabled, it is mounted at `/sidekiq`; access
   should be restricted by the deployment.
