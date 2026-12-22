@@ -13,6 +13,8 @@ RSpec.describe "Extended application features", type: :system do
     sign_in(owner)
     visit urls_path
 
+    expect(page).to have_no_field("url_shortened")
+    find("summary", text: "Optional short code, title, note & tags").click
     fill_in "url_shortened", with: "taken-code"
     expect(page).to have_css(".shortcode-check__status--unavailable", text: "already in use")
 
@@ -26,7 +28,6 @@ RSpec.describe "Extended application features", type: :system do
     fill_in "url_shortened", with: "fresh-doc"
     expect(page).to have_css(".shortcode-check__status--available", text: "Available")
 
-    find("summary", text: "Optional title, note & tags").click
     fill_in "Title", with: "Fresh Document"
     fill_in "Tags", with: "research, docs"
     fill_in "Note", with: "Important lab document"

@@ -105,7 +105,9 @@ and holds **Delete**.
 ### Create a link
 
 Enter a destination and, optionally, a custom short code, title, note, and
-comma-separated tags.
+comma-separated tags. The optional fields are folded away under **Optional
+short code, title, note & tags**; they open by themselves when the form comes
+back with one of them filled in or with an error in one of them.
 
 - A destination must be an HTTP or HTTPS URL with a host and may be up to 10 KB.
 - If the scheme is omitted, brkmn adds `https://`.

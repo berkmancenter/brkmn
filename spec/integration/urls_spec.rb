@@ -147,7 +147,8 @@ RSpec.describe 'Urls', type: :feature do
 
       visit urls_path
       fill_in 'URL to shorten', with: 'https://a.new.url'
-      fill_in 'OPTIONAL: shorten to. . . ', with: 'new'
+      # The field is in the folded optional fields, this driver can't open them
+      fill_in 'Short code', with: 'new', visible: :all
       click_on 'Shorten'
 
       expect(Url.count).to eq(orig_count + 1)

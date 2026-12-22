@@ -234,8 +234,9 @@
   gap: 0.3rem;
   min-width: 0;
 
-  input[type="text"],
-  textarea {
+  // Not the short code field, it is as wide as a code next to the site address
+  > input[type="text"],
+  > textarea {
     width: 100%;
   }
 }

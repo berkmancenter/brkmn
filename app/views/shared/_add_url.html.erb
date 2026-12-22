@@ -1,6 +1,8 @@
 <% form_url = local_assigns[:new_url] || Url.new(to: new_url_destination) %>
 <% from_bookmarklet = local_assigns[:from_bookmarklet] %>
-<% has_optional_data = form_url.title.present? || form_url.note.present? || form_url.tag_list.present? || form_url.errors[:title].any? || form_url.errors[:note].any? || form_url.errors[:tags].any? %>
+<%# The optional fields are folded away, but stay open when they were filled in or have an error %>
+<% has_optional_data = [form_url.shortened, form_url.title, form_url.note, form_url.tag_list].any?(&:present?) ||
+     %i[shortened title note tags].any? { |field| form_url.errors[field].any? } %>
 <div id="add_url_form" class="add-form">
   <div class="add-form__heading">
     <h4 class="is-size-4">Shorten a URL</h4>
@@ -45,29 +47,32 @@
       <%= f.text_field(:to, placeholder: "URL to shorten", tabindex: 1) %>
       <%= f.submit("Shorten", tabindex: 3, id: "submit") %>
     </div>
-    <div
-      class="add-form__shortcode-row"
-      data-controller="shortcode-check"
-      data-shortcode-check-url-value="<%= check_shortcode_urls_path %>">
-      <div class="add-form__shortcode-field">
-        <span class="add-form__prefix" title="<%= root_url %>"><%= root_url %></span>
-        <%= f.text_field(
-              :shortened,
-              placeholder: "OPTIONAL: shorten to. . . ",
-              tabindex: 2,
-              autocomplete: "off",
-              data: {shortcode_check_target: "input", action: "input->shortcode-check#check"}
-            ) %>
-      </div>
-      <span
-        class="shortcode-check__status"
-        aria-live="polite"
-        data-shortcode-check-target="status"></span>
-    </div>
 
     <details class="add-form__details" <%= "open" if has_optional_data %>>
-      <summary>Optional title, note &amp; tags</summary>
+      <summary>Optional short code, title, note &amp; tags</summary>
       <div class="add-form__optional-fields">
+        <div class="add-form__optional-field add-form__optional-field--full">
+          <%= f.label :shortened, "Short code" %>
+          <div
+            class="add-form__shortcode-row"
+            data-controller="shortcode-check"
+            data-shortcode-check-url-value="<%= check_shortcode_urls_path %>">
+            <div class="add-form__shortcode-field">
+              <span class="add-form__prefix" title="<%= root_url %>"><%= root_url %></span>
+              <%= f.text_field(
+                    :shortened,
+                    placeholder: "Leave blank for a random code",
+                    tabindex: 2,
+                    autocomplete: "off",
+                    data: {shortcode_check_target: "input", action: "input->shortcode-check#check"}
+                  ) %>
+            </div>
+            <span
+              class="shortcode-check__status"
+              aria-live="polite"
+              data-shortcode-check-target="status"></span>
+          </div>
+        </div>
         <div class="add-form__optional-field">
           <%= f.label :title, "Title" %>
           <%= f.text_field :title, placeholder: "Human-readable label (optional)", maxlength: 255 %>

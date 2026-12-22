@@ -56,6 +56,56 @@ RSpec.describe "Urls", type: :request do
       expect(flash[:error]).to include("must be a valid url")
       expect(response).to redirect_to(urls_path)
     end
+
+    # The short code, title, note and tags are folded away in the form
+    context "with the optional fields of the form" do
+      let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html"} }
+
+      def optional_fields
+        Nokogiri::HTML5(response.body).at_css("details.add-form__details")
+      end
+
+      it "folds them away on the page" do
+        get urls_path
+
+        expect(optional_fields["open"]).to be_nil
+        expect(optional_fields.at_css("summary").text).to eq("Optional short code, title, note & tags")
+        expect(optional_fields.at_css("input#url_shortened")).to be_present
+      end
+
+      it "keeps them open when the form comes back with a custom code" do
+        post urls_path, params: {url: {to: "https://ex ample.org", shortened: "kept-code"}}, headers: turbo_stream
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(optional_fields["open"]).not_to be_nil
+        expect(optional_fields.at_css("input#url_shortened")["value"]).to eq("kept-code")
+      end
+
+      it "opens them when the custom code is the error" do
+        create(:url, shortened: "taken-code")
+
+        post urls_path, params: {url: {to: "https://example.org", shortened: "taken-code"}}, headers: turbo_stream
+
+        expect(response.body).to include("(taken-code) is already in use")
+        expect(optional_fields["open"]).not_to be_nil
+      end
+
+      it "keeps them folded when only the destination is wrong" do
+        post urls_path, params: {url: {to: "https://ex ample.org", shortened: ""}}, headers: turbo_stream
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(optional_fields["open"]).to be_nil
+      end
+
+      it "folds them again in the empty form after a link was created" do
+        post urls_path,
+          params: {url: {to: "https://example.org", shortened: "new-code", title: "New"}},
+          headers: turbo_stream
+
+        expect(Url.find_by(shortened: "new-code")).to be_present
+        expect(optional_fields["open"]).to be_nil
+      end
+    end
   end
 
   describe "PATCH /urls/:id" do

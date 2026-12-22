@@ -25,7 +25,8 @@ RSpec.describe "Managing short links", type: :system do
   it "creates a custom short link, edits its destination, and deletes it from the list" do
     visit urls_path
     fill_in "URL to shorten", with: "https://example.org/original"
-    fill_in "url_shortened", with: "browser-demo"
+    find("summary", text: "Optional short code, title, note & tags").click
+    fill_in "Short code", with: "browser-demo"
     click_button "Shorten"
 
     within "#my_urls" do

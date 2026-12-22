@@ -25,11 +25,12 @@ The menu at the top of every page has **Search**, the theme switch (**Classic** 
 Sign in to brkmn to open the main dashboard. The **Shorten a URL** box sits at the top of the page:
 
 1. Paste any HTTP or HTTPS destination into **URL to shorten** (if you omit `https://`, brkmn adds it automatically).
-2. Optionally type a custom short code in the second field. As you type, brkmn checks availability live and tells you whether the code is **Available**, already taken, reserved by the site, or contains unsupported characters. Leave it blank to generate a random six-letter code.
-3. Expand **Optional title, note & tags** to give the link a human-readable title, team context note, and comma-separated tags (for example `fellowships, spring-2026`).
-4. Click **Shorten**. The new link is added immediately to **My URLs**. If a validation error occurs, brkmn keeps what you typed so you can fix it without re-entering the form.
+2. Optionally expand **Optional short code, title, note & tags** (folded away by default):
+   * Type a custom **Short code**. As you type, brkmn checks availability live and tells you whether the code is **Available**, already taken, reserved by the site, or contains unsupported characters. Leave it blank to generate a random six-letter code.
+   * Give the link a human-readable **Title**, comma-separated **Tags** (for example `fellowships, spring-2026`), and a team context **Note**.
+3. Click **Shorten**. The new link is added immediately to **My URLs**. If a validation error occurs, brkmn keeps what you typed so you can fix it without re-entering the form.
 
-![Shorten a URL form with live shortcode check and optional title, note, and tags](images/01-dashboard-and-create.png)
+![Shorten a URL form with the optional short code (live check), title, note, and tags expanded](images/01-dashboard-and-create.png)
 
 > **Tip:** Drag **Shorten on &lt;host&gt;** (on the right, above the form) to your browser's bookmarks bar to shorten the current web page in one click.
 
