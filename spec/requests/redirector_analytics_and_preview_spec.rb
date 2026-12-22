@@ -54,9 +54,20 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
     end
   end
 
+  it "redirects browsers at once by default, the countdown is off" do
+    get "/SpringTalk", headers: {"User-Agent" => "Mozilla/5.0 Firefox/130.0", "Accept" => "text/html,*/*;q=0.8"}
+
+    expect(AppSetting.current.redirect_countdown_seconds).to eq(0)
+    expect(response).to redirect_to("https://events.example.org/spring-talk")
+    expect(url.reload.clicks).to eq(1)
+  end
+
   describe "redirect page with a countdown" do
     let(:browser) { {"User-Agent" => "Mozilla/5.0 Firefox/130.0", "Accept" => "text/html,*/*;q=0.8"} }
     let(:doc) { response.parsed_body }
+
+    # A superadmin turned the countdown on
+    before { AppSetting.current.update!(redirect_countdown_seconds: 10) }
 
     it "shows browsers where the link leads, counts down from the setting and counts the click" do
       get "/SpringTalk", headers: browser
@@ -144,7 +155,7 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
     it "still opens the link and counts a direct click for a malformed or non-web Referer" do
       ["http://[broken", "not a url", "android-app://com.example.app/"].each do |referer|
         get "/SpringTalk", headers: {"User-Agent" => "Mozilla/5.0 Firefox/130.0", "Referer" => referer}
-        expect(response).to have_http_status(:ok)
+        expect(response).to redirect_to("https://events.example.org/spring-talk")
       end
 
       expect(url.reload.clicks).to eq(3)
@@ -189,8 +200,7 @@ RSpec.describe "Redirector analytics and public preview", type: :request do
 
     it "looks codes up case-insensitively by default, and only exactly when turned off" do
       get "/springtalk"
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("https://events.example.org/spring-talk")
+      expect(response).to redirect_to("https://events.example.org/spring-talk")
 
       AppSetting.current.update!(case_insensitive_shortcodes: false)
       get "/springtalk"

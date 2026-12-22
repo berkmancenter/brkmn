@@ -40,15 +40,16 @@ A short link is public and does not require an account. Visiting
 `https://<brkmn-host>/<short-code>` records the hit atomically and leads to its
 saved destination:
 
-- Browsers get a redirect page first: one box in the middle of the screen,
-  without the header bar. It shows the destination domain, the full
-  destination URL, and the title (the note and tags only to signed-in users),
-  counts down, and then opens the destination. **Go now** opens it right
-  away. The page replaces itself in the browser history, so Back returns to
-  the page before the short link. Without JavaScript a `<meta refresh>`
-  opens the destination after the same time.
-- The countdown is the **Redirect countdown (seconds)** site setting (`0`–`60`,
-  default `10`). `0` turns the page off and redirects at once.
+- By default every visitor is redirected at once (`302`).
+- With a countdown set, browsers get a redirect page first: one box in the
+  middle of the screen, without the header bar. It shows the destination
+  domain, the full destination URL, and the title (the note and tags only to
+  signed-in users), counts down, and then opens the destination. **Go now**
+  opens it right away. The page replaces itself in the browser history, so
+  Back returns to the page before the short link. Without JavaScript a
+  `<meta refresh>` opens the destination after the same time.
+- The countdown is the **Redirect countdown (seconds)** site setting (`0`–`60`).
+  The default `0` leaves the page off and redirects at once.
 - `HEAD` requests, known crawlers and link-preview unfurlers, and clients that
   don't ask for `text/html` (`curl`, scripts, link checkers) always get an
   immediate `302` redirect, so chat apps still unfurl the destination itself.
@@ -280,8 +281,9 @@ Superadmins have four administrative tabs under **Settings**:
 - **Site settings** (`/settings/admin/site_settings`): Configures reserved
   shortcodes, optional destination domain blocklist and allowlist,
   case-insensitive shortcode matching, bot/link-preview click filtering, the
-  redirect countdown in seconds (`0` redirects at once), the footer text (blank
-  hides the footer), and whether the logo is shown next to the site name.
+  redirect countdown in seconds (`0`, the default, redirects at once), the
+  footer text (blank hides the footer), and whether the logo is shown next to
+  the site name.
 
 ## JSON API
 

@@ -11,9 +11,7 @@ RSpec.describe "URL Redirection", type: :request do
     url.destroy
   end
 
-  it 'redirects when given a known url and the countdown is off' do
-    AppSetting.current.update!(redirect_countdown_seconds: 0)
-
+  it 'redirects at once when given a known url, the countdown is off by default' do
     get "/#{url.shortened}"
 
     expect(response).to have_http_status(302)

@@ -141,9 +141,9 @@ Need to create dozens of links for a conference program, syllabus, or campaign? 
 
 ## 8. Redirect page & public link preview
 
-Opening a short link in a browser first shows where it leads: the destination domain, the full URL, and the title. After a countdown (10 seconds by default, set in **Site settings**) the browser goes on to the destination by itself; **Go now** goes there right away. The visit counts as a click when the page opens. Back in the browser returns to the page before the short link, not to the countdown.
+By default a short link redirects at once. A superadmin can turn on a redirect page by setting a countdown in **Site settings**. Then opening a short link in a browser first shows where it leads: the destination domain, the full URL, and the title. After the countdown the browser goes on to the destination by itself; **Go now** goes there right away. The visit counts as a click when the page opens. Back in the browser returns to the page before the short link, not to the countdown.
 
-Bots and chat link-preview unfurlers (so Slack, LinkedIn, and others still show the destination's own preview), `HEAD` checks, and scripts that don't ask for an HTML page (like `curl`) are redirected at once. With the countdown set to `0`, everyone is redirected at once.
+Bots and chat link-preview unfurlers (so Slack, LinkedIn, and others still show the destination's own preview), `HEAD` checks, and scripts that don't ask for an HTML page (like `curl`) are always redirected at once.
 
 ![Redirect page with a countdown ring, the destination domain, a Go now button, and the link details](images/08-redirect-page.png)
 
@@ -198,7 +198,7 @@ Open **Settings → Site settings** to configure installation-wide validation an
 * **Blocked destination domains**: Optional blocklist of destination domains. Blocking `example.org` also blocks subdomains such as `sub.example.org`. `localhost` and your brkmn host remain blocked at all times. Write internationalized domains in their ASCII form (`xn--...`).
 * **Allowed destination domains (optional allowlist)**: Leave blank to allow any non-blocked HTTP/HTTPS destination, or list allowed domains/subdomains to restrict shortening to approved hosts.
 * **Case-insensitive shortcode matching**: Enabled by default, so `/Spring` and `/spring` resolve to the same link, and new custom codes cannot differ only by letter case. Links that already differ only by letter case keep working: an exact match is always checked first.
-* **Redirect countdown (seconds)**: How long the redirect page shows where a short link leads before it opens the destination (`0`–`60`, default `10`). `0` redirects at once, without the page.
+* **Redirect countdown (seconds)**: How long the redirect page shows where a short link leads before it opens the destination (`0`–`60`). The default `0` redirects at once, without the page.
 * **Filter bot & link-preview hits from click counts**: Enabled by default so search crawlers, HEAD probes, and social/chat preview unfurlers (Slack, Twitter/X, LinkedIn, Discord, WhatsApp, etc.) are counted separately as bot hits instead of inflating human click counts.
 * **Footer text**: The line at the bottom of every page. Leave it blank to hide the footer.
 * **Show the logo next to the site name**: Enabled by default. Turn it off to show only the site name in the header and on the log-in page.

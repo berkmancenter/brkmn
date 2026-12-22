@@ -22,6 +22,8 @@ RSpec.describe "Following a short link", type: :system do
   end
 
   it "goes right away with Go now" do
+    AppSetting.current.update!(redirect_countdown_seconds: 10)
+
     visit shortened_path(url.shortened)
     expect(page).to have_css(".link-redirect__lead", text: "in 10 seconds.")
 

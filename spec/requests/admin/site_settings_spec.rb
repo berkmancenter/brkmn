@@ -100,6 +100,7 @@ RSpec.describe "Admin Site Settings", type: :request do
   end
 
   it "refuses a redirect countdown outside 0 to 60 whole seconds" do
+    AppSetting.current.update!(redirect_countdown_seconds: 7)
     sign_in(superadmin)
 
     ["-1", "61", "2.5", ""].each do |value|
@@ -108,7 +109,7 @@ RSpec.describe "Admin Site Settings", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Redirect countdown seconds")
     end
-    expect(AppSetting.current.redirect_countdown_seconds).to eq(10)
+    expect(AppSetting.current.redirect_countdown_seconds).to eq(7)
   end
 end
 # rubocop:enable Metrics/BlockLength

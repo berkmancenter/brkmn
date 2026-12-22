@@ -47,7 +47,7 @@
         <%= f.label :redirect_countdown_seconds, "Redirect countdown (seconds)" %>
         <p class="api-tokens__detail">
           A short link first shows where it leads and opens the destination after this many seconds, with a
-          <strong>Go now</strong> button to go right away. <code>0</code> redirects at once, without the page.
+          <strong>Go now</strong> button to go right away. <code>0</code> (the default) redirects at once, without the page.
           Bots, link-preview unfurlers and scripts (like <code>curl</code>) are always redirected at once.
         </p>
         <%= f.number_field :redirect_countdown_seconds,

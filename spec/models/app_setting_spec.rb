@@ -11,6 +11,8 @@ RSpec.describe AppSetting, type: :model do
       expect(settings.reserved_shortcodes_list).to include("sidekiq", "settings", "preview", ".", "..")
       expect(settings.case_insensitive_shortcodes?).to be(true)
       expect(settings.filter_bot_clicks?).to be(true)
+      # No redirect page, short links redirect at once
+      expect(settings.redirect_countdown_seconds).to eq(0)
     end
 
     it "uses the defaults when a boolean env var is set but empty" do
