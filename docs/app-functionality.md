@@ -305,7 +305,7 @@ Start with the [API quick start](api/README.md#quick-start), or use the
 
 - Users can switch between the light and classic themes (saved in a cookie for
   one year). Classic draws the page on black over a dark red background, with
-  warm grey boxes and table headers and red tags.
+  warm grey boxes, table headers and tags (tags with red text).
 - Header items: **Search**, theme switch, **Tools** (bulk import), **Settings**,
   **Help**, the signed-in account, and **Sign out**.
 - **Help** (`/help`) opens the [user manual](user-manual.md) in the app, with
