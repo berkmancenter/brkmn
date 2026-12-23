@@ -41,9 +41,8 @@ Allowing every origin (`*`) is safe from a cross-site request forgery point of v
 
 ## Email
 
-Superadmins' **Create token for external user** and **Send new link** actions send email through the background job queue (Sidekiq in production). Make sure:
+Superadmins' **Create token for external user** and **Send new link** actions send email in the background from the web process (Active Job's `:async` adapter), so no Redis or separate worker is needed. Emails still waiting when the app restarts are lost, and failed deliveries are not retried: use **Send new link** if an email did not arrive. Make sure:
 
-* Sidekiq is running.
 * SMTP is configured (the `SMTP_*` variables).
 * `HOST` is set, so the links point at your site.
 
@@ -59,5 +58,5 @@ If brkmn runs behind an authenticating proxy (`DEVISE_AUTH_TYPE=headers`), the p
 
 * **No plaintext secrets stored:** brkmn stores only SHA-256 fingerprints of tokens and claim links.
 * **Claim links:** the token in a claim link is sent as a `token` query parameter, which Rails replaces with `[FILTERED]` in request logs. The claim pages are served with `Cache-Control: no-store` and `Referrer-Policy: no-referrer`.
-* **Claim emails in the job queue:** while a claim email waits in the queue, the job's arguments (including the link) are stored in Redis. If delivery fails, Sidekiq keeps the job in its retry or dead sets. The link is single-use and expires after 72 hours either way.
+* **Claim emails in the job queue:** while a claim email waits to be sent, the job's arguments (including the link) are kept only in the web process's memory. The link is single-use and expires after 72 hours either way.
 * **API-only accounts** can't sign in to the website or receive password reset emails. Signing in through CAS, SAML, or the header-authentication proxy turns them into regular accounts.

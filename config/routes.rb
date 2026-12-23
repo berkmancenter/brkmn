@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  mount Sidekiq::Web => "/sidekiq" if defined?(Sidekiq)
   devise_for :users, controllers: { registrations: 'registrations' }
 
   resources :urls do

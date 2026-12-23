@@ -59,7 +59,3 @@ group :test do
   gem 'vcr'
   gem 'webmock'
 end
-
-group :production do
-  gem 'sidekiq', '~> 7.0'
-end

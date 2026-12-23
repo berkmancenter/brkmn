@@ -302,8 +302,6 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    redis-client (0.31.0)
-      connection_pool
     regexp_parser (2.13.1)
     reline (0.7.0)
       io-console (~> 0.5)
@@ -377,12 +375,6 @@ GEM
       websocket (~> 1.0)
     shoulda-matchers (8.0.1)
       activesupport (>= 7.2)
-    sidekiq (7.3.9)
-      base64
-      connection_pool (>= 2.3.0)
-      logger
-      rack (>= 2.2.4)
-      redis-client (>= 0.22.2)
     smart_properties (1.17.0)
     sprockets (4.4.1)
       concurrent-ruby (~> 1.1)
@@ -473,7 +465,6 @@ DEPENDENCIES
   sassc
   selenium-webdriver
   shoulda-matchers
-  sidekiq (~> 7.0)
   sprockets-rails
   stimulus-rails
   turbo-rails

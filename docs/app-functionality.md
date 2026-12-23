@@ -316,5 +316,3 @@ Start with the [API quick start](api/README.md#quick-start), or use the
   **Search**, and a **Menu** button holding the signed-in email, theme switch,
   **Tools**, **Settings**, **Help**, and **Sign out**.
 - `GET /up` is a health endpoint for load balancers and uptime monitors.
-- When Sidekiq's web interface is enabled, it is mounted at `/sidekiq`; access
-  should be restricted by the deployment.

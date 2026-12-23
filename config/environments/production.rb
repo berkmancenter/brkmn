@@ -72,9 +72,7 @@ Rails.application.configure do
   # Use a different cache store in production.
   # config.cache_store = :mem_cache_store
 
-  # Use a real queuing backend for Active Job.
-  config.active_job.queue_adapter = :sidekiq
-  config.active_job.queue_name_prefix = nil # Not supported by sidekiq
+  config.active_job.queue_adapter = :async
 
   # Disable caching for Action Mailer templates even if Action Controller
   # caching is enabled.

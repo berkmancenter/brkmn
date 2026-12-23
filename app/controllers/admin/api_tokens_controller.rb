@@ -80,8 +80,8 @@ module Admin
       )
     end
 
-    # Sent through the job queue (Sidekiq in production), which retries failed
-    # deliveries. Only a failure to enqueue is reported back to the admin.
+    # Sent in the background by the web process, failed deliveries are not
+    # retried. Only a failure to enqueue is reported back to the admin.
     def send_claim_link(api_token, claim_token, verb:)
       ApiTokenMailer.with(api_token: api_token, claim_token: claim_token).claim_instructions.deliver_later
       flash[:notice] = "Token “#{api_token.name}” #{verb}. " \
